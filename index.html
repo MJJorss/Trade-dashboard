@@ -1968,6 +1968,11 @@
   .res-flag-warn-amber { background: rgba(var(--amber-rgb),0.22); color: var(--amber); border: 1px solid var(--amber); font-weight: 700; }
   .res-flag-warn-red   { background: rgba(var(--red-rgb),0.20); color: var(--red); border: 1px solid var(--red); font-weight: 700; }
   .res-mc150 { font-size: 11px; color: var(--muted); margin: 0 0 8px; }
+  .res-cov { flex-basis: 100%; font-size: 11px; }
+  .res-cov summary { cursor: pointer; color: var(--amber); }
+  .res-cov table { margin-top: 6px; border-collapse: collapse; font-size: 10.5px; }
+  .res-cov td { padding: 2px 8px 2px 0; vertical-align: top; color: var(--text); }
+  .res-cov td.num { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
   .res-mc150 b { color: var(--text-strong); font-family: var(--font-head); }
   .res-mc150 .falling { color: var(--red); } .res-mc150 .strong { color: var(--green); }
   .res-pe3 { font-size: 10px; color: var(--muted); white-space: nowrap; }
@@ -8455,6 +8460,19 @@ function resBanner() {
     h += '<div class="res-stale">⚠️ This data was last updated ' + resWhen(m.run_time)
       + ' — more than ' + (m.stale_after_days || 2) + ' days ago, during results season. Check the Results Scanner run.</div>';
   }
+  // Coverage check (after the filing deadline): large companies on AMFI's list that the tab does not show.
+  const cc = m.coverage_check;
+  if (cc && cc.active && cc.missing_count > 0) {
+    h += '<details class="res-cov"><summary>' + cc.missing_count + ' large companies missing (see list)</summary>'
+      + '<div class="td-muted" style="margin-top:4px">' + resEsc(cc.list || '') + (cc.amfi_window_end ? ' (AMFI average to ' + resEsc(cc.amfi_window_end) + ')' : '')
+      + '; checked after the filing deadline (' + resWhen(cc.after) + ').</div><table>'
+      + (cc.missing || []).map(function (x) {
+          return '<tr><td><b>' + resEsc(x.symbol) + '</b></td><td class="num">' + resCr(x.amfi_mcap_cr) + '</td><td>' + resEsc(x.reason) + '</td></tr>';
+        }).join('') + '</table>'
+      + ((cc.below_line || []).length ? '<div class="td-muted" style="margin-top:6px">Also on AMFI’s list but under ₹1,000 Cr today (not counted above): '
+        + cc.below_line.map(function (x) { return resEsc(x.symbol) + ' ' + resCr(x.amfi_mcap_cr).replace(' Cr', '') + '→' + resEsc(String(x.reason).replace(/^below Rs 1,000 Cr today \(/, '').replace(/\)$/, '')); }).join(' · ') + '</div>' : '')
+      + '</details>';
+  }
   document.getElementById('resBanner').innerHTML = h;
   const cv = m.coverage || [];
   let foot = 'Updated ' + resWhen(m.run_time) + ' IST. Core profit = profit before tax − exceptional items − other income. '
@@ -8674,7 +8692,12 @@ function resDetail(r) {
   meta += '<br>' + resGrowerLine(r);
   if (r.filing_type === 'Revision') meta += '<br>Revised filing (the latest version is shown)';
   if (r.period === 'Half year') meta += '<br>Half-yearly results: six months compared with the same six months a year earlier; no quarter-on-quarter figure.';
-  if (r.source === 'screener') meta += '<br>BSE-only company: figures from its Screener page (BSE blocks automated access). Other income there includes exceptional items. Filing date = when the scanner first saw the result.';
+  if (r.source === 'screener' && r.listing === 'NSE, files on BSE') {
+    meta += '<br><b>Results via Screener</b>: listed on NSE, but it files its results on BSE only (nothing on NSE\'s Integrated Filing feed), so the figures come from its Screener page. Other income there includes exceptional items. Filing date = when the scanner first saw the result.';
+  } else if (r.source === 'screener') {
+    meta += '<br>BSE-only company: figures from its Screener page (BSE blocks automated access). Other income there includes exceptional items. Filing date = when the scanner first saw the result.';
+  }
+  if (resNum(r.mcap_cr) !== null) meta += '<br>Market cap ' + resCr(r.mcap_cr) + (r.mcap_source ? ' — ' + resEsc(r.mcap_source) : '');
   if (r.data_notes && r.data_notes.length) meta += '<br>Data note: ' + r.data_notes.map(resEsc).join('; ');
   if (r.filing_link) meta += '<br><a href="' + resEsc(r.filing_link) + '" target="_blank" rel="noopener">'
     + (r.source === 'screener' ? 'Open the result PDF (via Screener) ↗' : 'Open the filing on NSE ↗') + '</a>';

@@ -1964,6 +1964,15 @@
   .res-flag-oneoff{ background: rgba(var(--teal-rgb),0.10); color: var(--teal); border: 1px solid rgba(var(--teal-rgb),0.25); }
   .res-flag-both  { background: rgba(var(--green-rgb),0.10); color: var(--green); border: 1px solid rgba(var(--green-rgb),0.25); }
   .res-flag-half  { background: rgba(var(--ink-rgb),0.04); color: var(--muted); border: 1px solid rgba(var(--ink-rgb),0.14); }
+  /* Far-from-high warning on consistent growers (inbox 049): stronger than the info flags */
+  .res-flag-warn-amber { background: rgba(var(--amber-rgb),0.22); color: var(--amber); border: 1px solid var(--amber); font-weight: 700; }
+  .res-flag-warn-red   { background: rgba(var(--red-rgb),0.20); color: var(--red); border: 1px solid var(--red); font-weight: 700; }
+  .res-mc150 { font-size: 11px; color: var(--muted); margin: 0 0 8px; }
+  .res-mc150 b { color: var(--text-strong); font-family: var(--font-head); }
+  .res-mc150 .falling { color: var(--red); } .res-mc150 .strong { color: var(--green); }
+  .res-pe3 { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .res-hi-fb { font-size: 9px; color: var(--muted); margin-left: 3px; cursor: help; }
+  .res-table th.res-nosort { cursor: help; }
   .res-table.trade-table tbody tr.res-detail td, .res-table.trade-table tbody tr.res-detail:hover td { background: var(--surface); box-shadow: none; }
   .res-table tr.res-detail td { background: var(--surface); white-space: normal; position: static; box-shadow: none; max-width: none; }
   .res-detail-inner { position: sticky; left: 12px; max-width: calc(100vw - 60px); width: 640px; padding: 4px 0; }
@@ -3067,6 +3076,15 @@
       <button class="filter-btn" data-f="hide" onclick="resToggle(this)">Hide small base / turnaround</button>
       <span class="res-count" id="resCount"></span>
     </div>
+    <div class="res-filters filter-group" id="resGrowToggles">
+      <button class="filter-btn" data-f="grownp" onclick="resToggle(this)"
+        title="Sales and net profit above the year-ago quarter in each of the last 4 quarters (both profits positive), and the latest quarter above the previous one. Needs 8 quarters on one statement (consolidated or standalone). Not applied to banks &amp; finance or half-yearly filers.">Consistent grower: sales + net profit</button>
+      <button class="filter-btn" data-f="growop" onclick="resToggle(this)"
+        title="Sales and operating profit (profit before tax − exceptional items − other income) above the year-ago quarter in each of the last 4 quarters, and the latest quarter above the previous one. A year-ago operating loss counts only if sales are at least 1.5x and operating profit is now positive. Needs 8 quarters on one statement.">Consistent grower: sales + operating profit</button>
+      <button class="filter-btn" data-f="near" onclick="resToggle(this)"
+        title="Growers within 10% of their high beat the Midcap 150 in every PE group in both test periods (#67, #44). Growers more than 15% below lost in every PE group.">Within 10% of 52-week high</button>
+    </div>
+    <div class="res-mc150" id="resMc150"></div>
 
     <div class="res-table-wrap" id="resWrap"><table class="trade-table res-table" id="resTable"></table></div>
     <div class="empty-state" id="resEmpty" style="display:none">No results data yet</div>
@@ -8325,7 +8343,10 @@ function renderShadowGates(days) {
 let _res = null;
 let _resSection = 'non-financial';
 let _resSort = { key: 'yoy_score', dir: -1 };
-const _resFlags = { both: false, vcp: false, rs: false, hide: false };
+const _resFlags = { both: false, vcp: false, rs: false, hide: false, grownp: false, growop: false, near: false };
+// Core PE is information only: no sort preset, no toggle, no header sort (inbox 049 / research #67).
+const RES_PE_TIP = 'Information, not a signal. A PE filter failed testing (#67). Near the 52-week high, cheap growers did a little better than expensive ones, but not reliably.';
+const RES_FAR_TIP = 'Growers more than 15% below their high lost to the Midcap 150 over the next 6 months: about -5% on average and 1 in 3 beat it in a falling market; -3% and about 1 in 3 in other markets (#67).';
 let _resOpen = {};
 
 const RES_COLS = [
@@ -8344,6 +8365,8 @@ const RES_COLS = [
   { key: 'radar',             label: 'Radar',               type: 'radar' },
   { key: 'in_vcp_scan',       label: 'In VCP scan',         type: 'bool' },
   { key: 'pct_from_52w_high', label: '% from 52-week high', type: 'num' },
+  { key: 'core_pe',           label: 'Core PE',             type: 'pe',  nosort: true, tip: RES_PE_TIP },
+  { key: 'pe_vs_sector',      label: 'PE vs sector',        type: 'pe3', nosort: true, tip: RES_PE_TIP },
   { key: 'trigger_score',     label: 'Trigger score',       type: 'num' }
 ];
 const RES_RS_ORDER = { HIGH: 3, MID: 2, LOW: 1 };
@@ -8438,6 +8461,15 @@ function resBanner() {
     + 'Banks &amp; finance: profit after tax; sales = net interest income (banks, lending NBFCs) or net premium (insurers). '
     + 'Ranking: base-quarter profit ≤ 0 → sales growth; below ₹5 Cr → lower of profit and sales growth; capped at +300% for scoring.'
     + ' BSE-only companies come from their Screener pages; SME companies mostly report half-yearly and are compared with the same half a year earlier.';
+  foot += '<br>Consistent growers need 8 quarters on one statement (this quarter and seven back; Dec 2024 comes from NSE\'s older results format). '
+    + 'Core PE = market cap ÷ (last 4 quarters\' core profit × 0.75): information only. † = 52-week high from a fallback, not the last 252 sessions.';
+  const gc = m.growers || {};
+  if (gc.either !== undefined) {
+    const hs = gc.high_source || {};
+    foot += '<br>Consistent growers: ' + (gc.sales_and_net_profit || 0) + ' (sales + net profit), ' + (gc.sales_and_operating_profit || 0)
+      + ' (sales + operating profit), ' + (gc.either_within_10pct_of_high || 0) + ' of ' + (gc.either || 0) + ' within 10% of the high · history incomplete '
+      + (gc.history_incomplete_net_profit || 0) + ' · 52-week high: ' + Object.keys(hs).map(function (k) { return resEsc(k) + ' ' + hs[k]; }).join(', ');
+  }
   if (cv.length) {
     foot += '<br>Quarters in store: ' + cv.map(function (x) { return resEsc(x.quarter) + ' ' + x.companies; }).join(' · ');
   }
@@ -8470,6 +8502,7 @@ function resSortPreset(key) {
 
 function resSortBy(key) {
   const col = RES_COLS.filter(function (c) { return c.key === key; })[0];
+  if (col && col.nosort) return;
   if (_resSort.key === key) _resSort.dir = -_resSort.dir;
   else _resSort = { key: key, dir: col && col.type === 'text' && !col.dir ? 1 : -1 };
   resRender();
@@ -8516,6 +8549,9 @@ function resRows() {
     if (_resFlags.vcp && !r.in_vcp_scan) return false;
     if (_resFlags.rs && r.rs_tier !== 'HIGH') return false;
     if (_resFlags.hide && (flags.indexOf('Small base') >= 0 || flags.indexOf('Turnaround from loss') >= 0)) return false;
+    if (_resFlags.grownp && r.grower_np !== 'yes') return false;
+    if (_resFlags.growop && r.grower_op !== 'yes') return false;
+    if (_resFlags.near && !(resNum(r.pct_from_52w_high) !== null && r.pct_from_52w_high >= -10)) return false;
     if (q && (String(r.company).toLowerCase().indexOf(q) < 0 && String(r.symbol).toLowerCase().indexOf(q) < 0)) return false;
     return true;
   });
@@ -8564,7 +8600,22 @@ function resCell(r, col) {
   if (col.score) return resGrowthCell(r, col);
   if (col.key === 'mcap_cr') return '<td class="res-num">' + resCr(v) + '</td>';
   if (col.key === 'filing_date') return '<td>' + resWhen(v) + '</td>';
-  if (col.key === 'flags') return '<td class="res-flags">' + resFlagTags(v) + '</td>';
+  if (col.key === 'flags') {
+    let warn = '';
+    if (r.high_warning && r.high_warning.text) {
+      warn = '<span class="res-flag ' + (r.high_warning.level === 'red' ? 'res-flag-warn-red' : 'res-flag-warn-amber')
+        + '" title="' + resEsc(RES_FAR_TIP) + '">⚠ ' + resEsc(r.high_warning.text) + '</span>';
+    }
+    return '<td class="res-flags">' + warn + resFlagTags(v) + '</td>';
+  }
+  if (col.key === 'core_pe') {
+    if (r.section === 'financial' || resNum(v) === null) return '<td class="td-muted res-num">—</td>';
+    return '<td class="res-num">' + v.toFixed(1) + '</td>';
+  }
+  if (col.key === 'pe_vs_sector') {
+    if (!v) return '<td class="td-muted">—</td>';
+    return '<td class="res-pe3" title="Among ' + resEsc(r.pe_sector_label || 'its sector') + ' companies above ₹1,000 Cr with a valid core PE">' + resEsc(v) + '</td>';
+  }
   if (col.key === 'listing') {
     const tags = resListingTags(r);
     if (!tags.length) return '<td class="td-muted">NSE</td>';
@@ -8593,7 +8644,11 @@ function resCell(r, col) {
   if (col.type === 'num') {
     const n = resNum(v);
     const cls = n === null ? '' : (n > 0 ? ' res-pos' : (n < 0 ? ' res-neg' : ''));
-    return '<td class="res-num' + (col.key === 'pct_from_52w_high' ? '' : cls) + '">' + resPct(n) + '</td>';
+    let fb = '';
+    if (col.key === 'pct_from_52w_high' && n !== null && r.high_source && r.high_source !== '252 sessions') {
+      fb = '<span class="res-hi-fb" title="52-week high from ' + resEsc(r.high_source) + ', not the 252-session figure">†</span>';
+    }
+    return '<td class="res-num' + (col.key === 'pct_from_52w_high' ? '' : cls) + '">' + resPct(n) + fb + '</td>';
   }
   return '<td>' + resEsc(v) + '</td>';
 }
@@ -8616,6 +8671,7 @@ function resDetail(r) {
     meta += ' · Profit before tax ' + resCr(r.pbt_cr) + (r.pbt_derived ? ' (derived)' : '')
       + ' · Other income ' + resCr(r.other_income_cr) + ' · Exceptional items ' + resCr(r.exceptional_cr);
   }
+  meta += '<br>' + resGrowerLine(r);
   if (r.filing_type === 'Revision') meta += '<br>Revised filing (the latest version is shown)';
   if (r.period === 'Half year') meta += '<br>Half-yearly results: six months compared with the same six months a year earlier; no quarter-on-quarter figure.';
   if (r.source === 'screener') meta += '<br>BSE-only company: figures from its Screener page (BSE blocks automated access). Other income there includes exceptional items. Filing date = when the scanner first saw the result.';
@@ -8627,8 +8683,42 @@ function resDetail(r) {
     + '<div class="res-hist">' + g + '</div><div class="res-meta">' + meta + '</div></div></td></tr>';
 }
 
+// Consistent-grower status and the growth record for the row detail.
+function resGrowerLine(r) {
+  const word = function (v) {
+    if (v === 'yes') return '<b>yes</b>';
+    if (v === 'no') return 'no';
+    if (v === 'history incomplete') return 'history incomplete (needs 8 quarters on one statement)';
+    return '—';
+  };
+  if (r.grower_np === '-' || r.grower_np === undefined) {
+    return 'Consistent grower: — (not applied to banks &amp; finance or half-yearly filers)';
+  }
+  let t = 'Consistent grower — sales + net profit: ' + word(r.grower_np) + ' · sales + operating profit: ' + word(r.grower_op);
+  const g = r.growth_record;
+  if (g && g.of) {
+    t += '<br>Growth record (' + resEsc(g.statement || r.statement) + '): sales up YoY ' + g.sales + ' of ' + g.of
+      + ' quarters, net profit ' + g.net_profit + ' of ' + g.of + ', operating profit ' + g.op_profit + ' of ' + g.of;
+  }
+  if (resNum(r.core_pe) !== null) {
+    t += '<br>Core PE ' + r.core_pe.toFixed(1) + (r.pe_vs_sector ? ' · ' + resEsc(r.pe_vs_sector) + ' (' + resEsc(r.pe_sector_label) + ')' : '')
+      + ' — information, not a signal';
+  }
+  if (r.high_source && r.high_source !== '252 sessions') t += '<br>52-week high from ' + resEsc(r.high_source) + ', not the 252-session figure';
+  return t;
+}
+
+function resMc150() {
+  const el = document.getElementById('resMc150');
+  const x = (_res.meta || {}).midcap150_6m;
+  if (!x || resNum(x.return_pct) === null) { el.innerHTML = ''; return; }
+  el.innerHTML = 'Midcap 150, 6 months: <b class="' + resEsc(x.label) + '">' + resPct(x.return_pct) + ' (' + resEsc(x.label) + ')</b>'
+    + ' <span title="126 sessions to ' + resEsc(x.as_of) + '. Falling below 0, mild 0–15%, strong above 15%. The far-from-high badge turns red in a falling market.">ⓘ</span>';
+}
+
 function resRender() {
   if (!_res) return;
+  resMc150();
   const rows = resRows();
   document.getElementById('resSortYoy').classList.toggle('active', _resSort.key === 'yoy_score');
   document.getElementById('resSortQoq').classList.toggle('active', _resSort.key === 'qoq_score');
@@ -8637,6 +8727,7 @@ function resRender() {
     const on = _resSort.key === c.key || _resSort.key === c.score;
     const arrow = on ? (_resSort.dir < 0 ? ' ▼' : ' ▲') : '';
     const label = c.key === 'margin_pct' ? marginLabel : c.label;
+    if (c.nosort) return '<th class="res-nosort" title="' + resEsc(c.tip || '') + '">' + label + ' ⓘ</th>';
     return '<th class="' + (on ? 'res-sorted' : '') + '" onclick="resSortBy(\'' + c.key + '\')">' + label + arrow + '</th>';
   }).join('') + '</tr></thead><tbody>';
   rows.forEach(function (r) {

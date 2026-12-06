@@ -1360,6 +1360,27 @@
   .sh-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 11px; color: var(--muted); }
   .sh-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
   .sh-note { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  /* RS rating 1-99 and industries (rs_rating.json; information only, 6 Dec 2026) */
+  .ind-line { font-size: 9.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; font-weight: 400; }
+  .rs-card-sector .ind-line { flex-basis: 100%; margin-top: 0; }
+  .rsr { display: inline-block; font-family: var(--font-mono); font-size: 9px; padding: 1px 5px; border-radius: 4px;
+         border: 1px solid var(--border); color: var(--muted); white-space: nowrap; cursor: help; }
+  .rsr.hi { color: var(--green); border-color: rgba(var(--green-rgb),0.35); }
+  .rsr.mid { color: var(--text); }
+  .rsr-legend { font-size: 10px; color: var(--muted); margin: 2px 0 4px; }
+  .rsr-legend span { margin-right: 14px; cursor: help; border-bottom: 1px dotted var(--border); }
+  .rsr-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 10px; color: var(--muted); }
+  .rsr-filters label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  .ind-info { font-size: 11px; color: var(--muted); margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+  .ind-wrap { overflow-x: auto; }
+  .ind-tbl th { cursor: pointer; white-space: nowrap; }
+  .ind-tbl td.num, .ind-tbl th.num { text-align: right; }
+  .ind-tbl tr.ind-row { cursor: pointer; }
+  .ind-tbl tr.ind-row.open td { background: rgba(var(--ink-rgb),0.04); }
+  .ind-tbl tr.ind-sub > td { padding: 4px 6px 12px 16px; }
+  .ind-sub table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .ind-sub th, .ind-sub td { padding: 3px 6px; text-align: left; }
+  .ind-sub th { color: var(--muted); font-weight: 600; font-size: 10.5px; cursor: default; }
   .sh-table-wrap { overflow-x: auto; margin-bottom: 16px; -webkit-overflow-scrolling: touch; }
   .sh-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   .sh-tbl th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11px;
@@ -2293,6 +2314,11 @@
 
   <!-- ══ RS UNIVERSE TAB ════════════════════════════ -->
   <div class="tab-panel" id="tab-rs">
+    <div class="filter-group" id="rsViewToggle" style="margin-bottom:10px">
+      <button class="filter-btn active" onclick="rsSetView('stocks',this)">Stocks</button>
+      <button class="filter-btn" onclick="rsSetView('industries',this)">Industries</button>
+    </div>
+    <div id="rsStocksView">
     <div class="summary-strip">
       <div class="stat-card green">
         <div class="stat-label">🟢 HIGH RS</div>
@@ -2350,10 +2376,36 @@
         </div>
         <div id="rsResultCount" style="font-size:10px;color:var(--muted);margin-left:auto"></div>
       </div>
+      <!-- Row 3: RS rating and industry (rs_rating.json; information only) -->
+      <div class="rsr-filters">
+        <label for="rsMinRating">RS rating at least</label>
+        <select class="res-select" id="rsMinRating" onchange="rsrSelectChanged('rs')">
+          <option value="0" selected>Off</option><option value="50">50</option><option value="60">60</option>
+          <option value="70">70</option><option value="80">80</option><option value="90">90</option>
+        </select>
+        <button class="filter-btn" id="rs80Chip" onclick="rsrToggle80('rs')">80+</button>
+        <label for="rsIndustry">Industry</label>
+        <select class="res-select" id="rsIndustry" onchange="renderRS()"><option value="">All industries</option></select>
+      </div>
+      <div class="rsr-legend" id="rsLegend"></div>
     </div>
     <div class="rs-vol-updated" id="rsVolUpdated"></div>
     <div class="rs-grid" id="rsGrid">
       <div class="loading-state"><div class="spinner"></div><div class="loading-text">Loading RS universe…</div></div>
+    </div>
+    </div>
+    <!-- Industries view (rs_rating.json; information only, under test #68) -->
+    <div id="rsIndView" style="display:none">
+      <div class="ind-info" id="indInfo">Information only. Our rules rank strength across 29 sectors (tested). Industry-level strength is under test (#68).</div>
+      <div class="section-header" style="margin-bottom:8px">
+        <div class="section-title"><span class="icon">🏭</span>Industries <span class="section-sub" id="indSub" style="font-size:10px;color:var(--muted);font-family:var(--font-mono);font-weight:400"></span></div>
+        <div class="filter-group" id="indLevel">
+          <button class="filter-btn active" onclick="indSetLevel('industry',this)">Industry</button>
+          <button class="filter-btn" onclick="indSetLevel('basic',this)">Basic industry</button>
+        </div>
+      </div>
+      <div class="ind-wrap"><table class="sh-tbl ind-tbl" id="indTable"></table></div>
+      <div class="sh-note" id="indNote"></div>
     </div>
   </div>
 
@@ -3077,6 +3129,16 @@
       <select class="res-select" id="resSector" onchange="resRender()"><option value="">All sectors</option></select>
       <input class="rd-search" id="resSearch" placeholder="Search company…" oninput="resRender()" style="max-width:170px">
     </div>
+    <div class="res-filters">
+      <label for="resMinRating">RS rating at least</label>
+      <select class="res-select" id="resMinRating" onchange="rsrSelectChanged('res')">
+        <option value="0" selected>Off</option><option value="50">50</option><option value="60">60</option>
+        <option value="70">70</option><option value="80">80</option><option value="90">90</option>
+      </select>
+      <button class="filter-btn" id="res80Chip" onclick="rsrToggle80('res')">80+</button>
+      <label for="resIndustry">Industry</label>
+      <select class="res-select" id="resIndustry" onchange="resRender()"><option value="">All industries</option></select>
+    </div>
     <div class="res-filters filter-group" id="resToggles">
       <button class="filter-btn" data-f="both" onclick="resToggle(this)">Both year-on-year and quarter-on-quarter up</button>
       <button class="filter-btn" data-f="vcp" onclick="resToggle(this)">In VCP scan</button>
@@ -3545,7 +3607,7 @@ function rdCard(s) {
     '<div class="rd-pillars">' + bars + '</div>' +
     '<div class="rd-meta"><span>' + rdEsc(s.nse_sector || '') + '</span>' +
     '<span>' + rdSigned(s.pct_from_52w_high, 1, '% vs high') + '</span>' +
-    '<span>' + rdNum(s.vol_ratio, 1, '× vol') + '</span></div></div>';
+    '<span>' + rdNum(s.vol_ratio, 1, '× vol') + '</span></div>' + rsrIndLine(s.symbol) + '</div>';
 }
 
 function rdSetFilter(states, btn) {
@@ -3762,7 +3824,7 @@ async function loadAllData() {
 
   // Concall growth-trigger badges are read by several tabs, so load them first;
   // the index lines and sector ranks are read by several charts and tables.
-  await Promise.allSettled([loadCatalystCards(), bmLoad(), secLoad()]);
+  await Promise.allSettled([loadCatalystCards(), bmLoad(), secLoad(), rsrLoad()]);
 
   await Promise.allSettled([
     loadFCIS(),
@@ -4798,6 +4860,108 @@ function _rsVolPillLabel(label, ratio) {
   return ratio ? base + ' ' + ratio.toFixed(2) + '\u00d7' : base;
 }
 
+// ─── RS rating 1-99 and NSE industries (rs_rating.json) ──────────────────
+// Built after the close in the Results Scanner's 9 pm run (rs_rating.py).
+// Information only (MJ, 6 Dec 2026): no trading rule, basket, Swing, alert or
+// ranking reads it. Labels: NSE's industry > basic industry, with the source.
+var _rsr = null, _rsrText = null;
+var RSR_TIER_TIP = 'RS tier: last 20/60 days vs a size-matched index (used by Swing)';
+async function rsrLoad() {
+  try {
+    var t = await ghFetch('rs_rating.json');
+    if (t !== _rsrText) { _rsr = JSON.parse(t); _rsrText = t; }
+  } catch (e) {
+    console.warn('[rs rating] ' + e.message);
+    _rsr = null; _rsrText = null;
+  }
+  return _rsr;
+}
+function rsrEsc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function rsrRatingTip() {
+  return 'RS rating: 12 months, latest 3 months double-weighted, 1-99 across ' +
+    (_rsr && _rsr.count ? _rsr.count.toLocaleString('en-IN') : 'N') +
+    ' liquid stocks (information; under test, #68)' + (_rsr && _rsr.date ? ' · as of ' + _rsr.date : '');
+}
+function rsrRating(sym) {
+  if (!_rsr || !_rsr.ratings) return null;
+  var v = _rsr.ratings[String(sym || '').toUpperCase()];
+  return (typeof v === 'number') ? v : null;
+}
+function rsrBadge(sym) {
+  var v = rsrRating(sym);
+  if (v === null) return '';
+  return '<span class="rsr ' + (v >= 80 ? 'hi' : (v >= 50 ? 'mid' : '')) + '" title="' + rsrEsc(rsrRatingTip()) + '">RS ' + v + '</span>';
+}
+// [industry, basic industry, source] or null
+function rsrLabel(sym) {
+  if (!_rsr || !_rsr.labels) return null;
+  return _rsr.labels[String(sym || '').toUpperCase()] || null;
+}
+function rsrSourceName(src) {
+  var m = (_rsr && _rsr.label_sources) || {};
+  return m[src] || src || '';
+}
+function rsrIndText(ind, basic) {
+  if (!ind) return '';
+  return rsrEsc(ind) + (basic && basic !== ind ? ' &gt; ' + rsrEsc(basic) : '');
+}
+// The small grey "Industry > Basic industry" line under a sector.
+function rsrIndLine(sym, ind, basic, src) {
+  if (!ind) {
+    var l = rsrLabel(sym);
+    if (!l) return '';
+    ind = l[0]; basic = l[1]; src = l[2];
+  }
+  return '<div class="ind-line" title="NSE industry &gt; basic industry' + (src ? ' · source: ' + rsrEsc(rsrSourceName(src)) : '') + '">' +
+    rsrIndText(ind, basic) + '</div>';
+}
+// Industry dropdown: one group per industry, its basic industries nested.
+function rsrIndustryOptions(pairs, keep) {
+  var tree = {};
+  pairs.forEach(function (p) {
+    if (!p || !p[0]) return;
+    if (!tree[p[0]]) tree[p[0]] = {};
+    if (p[1]) tree[p[0]][p[1]] = 1;
+  });
+  var inds = Object.keys(tree).sort();
+  return '<option value="">All industries (' + inds.length + ')</option>' + inds.map(function (ind) {
+    var v = 'i:' + ind;
+    return '<optgroup label="' + rsrEsc(ind) + '"><option value="' + rsrEsc(v) + '"' + (v === keep ? ' selected' : '') + '>All ' + rsrEsc(ind) + '</option>' +
+      Object.keys(tree[ind]).sort().map(function (b) {
+        var bv = 'b:' + b;
+        return '<option value="' + rsrEsc(bv) + '"' + (bv === keep ? ' selected' : '') + '>' + rsrEsc(b) + '</option>';
+      }).join('') + '</optgroup>';
+  }).join('');
+}
+function rsrIndMatch(sel, ind, basic) {
+  if (!sel) return true;
+  if (sel.charAt(0) === 'i') return ind === sel.slice(2);
+  return basic === sel.slice(2);
+}
+function rsrMinRating(prefix) {
+  var el = document.getElementById(prefix + 'MinRating');
+  return el ? (parseInt(el.value, 10) || 0) : 0;
+}
+function rsrSelectChanged(prefix) {
+  var chip = document.getElementById(prefix + '80Chip');
+  if (chip) chip.classList.toggle('active', rsrMinRating(prefix) === 80);
+  if (prefix === 'rs') renderRS(); else resRender();
+}
+function rsrToggle80(prefix) {
+  var el = document.getElementById(prefix + 'MinRating');
+  if (!el) return;
+  el.value = rsrMinRating(prefix) === 80 ? '0' : '80';
+  rsrSelectChanged(prefix);
+}
+function rsrPassesMin(sym, min) {
+  if (!min) return true;
+  var v = rsrRating(sym);
+  return v !== null && v >= min;
+}
+
 // symbol → master_universe entry, for tabs that need a stock's NSE sector or
 // size class (FCIS cards logged before Sep 2026 have none of their own)
 var rsUniverseBySym = {};
@@ -4859,7 +5023,9 @@ async function loadRS() {
 
     // Reset filter state on fresh load
     rsFilterState = { tier: 'HIGH', cap: 'all', qual: 'all' };
+    rsFillIndustries();
     renderRS();
+    if (_rsView === 'industries') indRender();
 
   } catch(e) {
     grid.innerHTML = '<div class="error-state" style="grid-column:1/-1">\u26a0\ufe0f ' + e.message + '</div>';
@@ -4886,6 +5052,162 @@ function setRsQual(val, btn) {
   document.querySelectorAll('#rsQualFilter .filter-btn').forEach(function(b) { b.classList.remove('active'); });
   btn.classList.add('active');
   renderRS();
+}
+
+function rsFillIndustries() {
+  var el = document.getElementById('rsIndustry');
+  if (!el) return;
+  el.innerHTML = rsrIndustryOptions(allRsData.map(function(s) { return [s.nse_industry, s.nse_basic_industry]; }), el.value);
+}
+
+function rsLegend() {
+  var el = document.getElementById('rsLegend');
+  if (!el) return;
+  el.innerHTML = '<span title="' + rsrEsc(RSR_TIER_TIP) + '">RS tier ⓘ</span>' +
+    '<span title="' + rsrEsc(rsrRatingTip()) + '">RS rating ⓘ</span>' +
+    (_rsr ? '' : '<span>RS rating not published yet (built after the close)</span>');
+}
+
+// ─── Industries view (inside the RS Universe tab) ───────────────────────
+var _rsView = 'stocks', _indLevel = 'industry', _indSort = { key: 'pct_80', dir: -1 }, _indOpen = {};
+var IND_COLS = [
+  { key: 'name',            label: 'Industry',                    type: 'text', tip: 'NSE industry (basic industry when toggled); 3 or more tracked stocks' },
+  { key: 'tracked',         label: 'Stocks tracked',              type: 'num',  tip: 'RS Universe stocks in it (master_universe)' },
+  { key: 'pct_80',          label: '% RS 80+',                    type: 'pct',  tip: 'Share of its rated stocks with an RS rating of 80 or more' },
+  { key: 'pct_near_high',   label: '% within 5% of 52w high',     type: 'pct',  tip: 'Share closing within 5% of their 252-session high' },
+  { key: 'pct_new_3m_high', label: '% at new 3-month high',       type: 'pct',  tip: 'Share that closed at their highest close of the last 63 sessions' },
+  { key: 'median_rating',   label: 'Median RS rating',            type: 'num',  tip: 'Median RS rating of its rated stocks' },
+  { key: 'chg_pct_80',      label: '1-month change in % RS 80+',  type: 'chg',  tip: '% RS 80+ now minus 21 sessions ago (same stocks)' },
+  { key: 't10_rank',        label: 'Parent sector (T10 rank)',    type: 't10',  tip: 'The sector most of its stocks sit in, in the 29-sector T10 ranking our rules use (1 = strongest)' }
+];
+
+function rsSetView(v, btn) {
+  _rsView = v;
+  document.querySelectorAll('#rsViewToggle .filter-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  document.getElementById('rsStocksView').style.display = v === 'stocks' ? '' : 'none';
+  document.getElementById('rsIndView').style.display = v === 'industries' ? '' : 'none';
+  if (v === 'industries') indRender();
+}
+
+function indSetLevel(level, btn) {
+  _indLevel = level;
+  _indOpen = {};
+  document.querySelectorAll('#indLevel .filter-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  indRender();
+}
+
+function indSortBy(key) {
+  if (_indSort.key === key) _indSort.dir = -_indSort.dir;
+  else _indSort = { key: key, dir: key === 'name' || key === 't10_rank' ? 1 : -1 };
+  indRender();
+}
+
+function indToggleEl(el) {
+  var k = el.getAttribute('data-k');
+  _indOpen[k] = !_indOpen[k];
+  indRender();
+}
+
+function indPct(v) { return (typeof v === 'number') ? v.toFixed(0) + '%' : '—'; }
+
+function indT10(sector, rank) {
+  if (!sector) return '<span class="td-muted">—</span>';
+  var of = (_rsr && _rsr.t10) ? _rsr.t10.of : 0;
+  var tier = !rank || !of ? 'middle' : (rank <= of / 3 ? 'top' : (rank > 2 * of / 3 ? 'bottom' : 'middle'));
+  return '<span class="sec-chip ' + tier + '" title="T10 rank of ' + rsrEsc(sector) + ' on ' + rsrEsc((_rsr.t10 || {}).date || '') +
+    ' (1 = strongest of ' + of + ')">' + rsrEsc(sector) + (rank ? ' · #' + rank + '/' + of : ' · no T10') + '</span>';
+}
+
+function indCell(r, c) {
+  var v = r[c.key];
+  if (c.key === 'name') {
+    return '<td><b>' + rsrEsc(r.name) + '</b>' + (r.parent ? '<div class="ind-line">' + rsrEsc(r.parent) + '</div>' : '') + '</td>';
+  }
+  if (c.type === 'pct') return '<td class="num">' + indPct(v) + '</td>';
+  if (c.type === 'chg') {
+    if (typeof v !== 'number') return '<td class="num td-muted">—</td>';
+    return '<td class="num" style="color:' + (v > 0 ? 'var(--green)' : (v < 0 ? 'var(--red)' : 'var(--muted)')) + '">' +
+      (v > 0 ? '+' : '') + v.toFixed(0) + ' pts</td>';
+  }
+  if (c.type === 't10') return '<td>' + indT10(r.t10_sector, r.t10_rank) + '</td>';
+  if (c.key === 'tracked') {
+    return '<td class="num" title="' + r.tracked + ' tracked, ' + r.rated + ' with an RS rating">' + r.tracked + '</td>';
+  }
+  if (c.key === 'median_rating') return '<td class="num">' + (typeof v === 'number' ? v.toFixed(0) : '—') + '</td>';
+  return '<td class="num">' + rsrEsc(v) + '</td>';
+}
+
+function indStocks(r) {
+  var ranks = (_rsr && _rsr.t10 && _rsr.t10.ranks) || {};
+  var list = r.symbols.map(function(sym) {
+    var u = rsUniverseBySym[sym] || {};
+    var tr = (_rsr.tracked || {})[sym] || [null, null];
+    return { sym: sym, rating: rsrRating(sym), tier: (u.rs_tier || '').toUpperCase(), hi: tr[0],
+             mcap: u.market_cap_cr, sector: u.sector || '', basic: u.nse_basic_industry || '' };
+  });
+  list.sort(function(a, b) {
+    if (a.rating === b.rating) return (b.mcap || 0) - (a.mcap || 0);
+    if (a.rating === null) return 1;
+    if (b.rating === null) return -1;
+    return b.rating - a.rating;
+  });
+  return '<tr class="ind-sub"><td colspan="' + IND_COLS.length + '"><div class="ind-sub"><table><thead><tr>' +
+    '<th>Stock</th><th title="' + rsrEsc(rsrRatingTip()) + '">RS rating</th><th title="' + rsrEsc(RSR_TIER_TIP) + '">RS tier</th>' +
+    '<th class="num">% from 52-week high</th><th class="num">Market cap (₹ Cr)</th><th>Sector (T10 rank)</th></tr></thead><tbody>' +
+    list.map(function(x) {
+      var tierCls = x.tier === 'HIGH' ? 'tag-rs-high' : (x.tier === 'MID' ? 'tag-rs-mid' : 'tag-rs-low');
+      return '<tr><td><b>' + rsrEsc(x.sym) + '</b>' + (_indLevel === 'industry' && x.basic ? '<div class="ind-line">' + rsrEsc(x.basic) + '</div>' : '') + '</td>' +
+        '<td>' + (x.rating === null ? '<span class="td-muted" title="Not rated: under 252 sessions of history or under Rs 1 Cr median traded value">—</span>' : rsrBadge(x.sym)) + '</td>' +
+        '<td>' + (x.tier ? '<span class="tag ' + tierCls + '" style="font-size:8px;padding:1px 5px">' + rsrEsc(x.tier) + '</span>' : '—') + '</td>' +
+        '<td class="num">' + (typeof x.hi === 'number' ? x.hi.toFixed(1) + '%' : '—') + '</td>' +
+        '<td class="num">' + (x.mcap ? Math.round(x.mcap).toLocaleString('en-IN') : '—') + '</td>' +
+        '<td>' + indT10(x.sector, ranks[x.sector]) + '</td></tr>';
+    }).join('') + '</tbody></table></div></td></tr>';
+}
+
+function indRender() {
+  var tbl = document.getElementById('indTable');
+  var note = document.getElementById('indNote');
+  var sub = document.getElementById('indSub');
+  if (!tbl) return;
+  if (!_rsr || !_rsr.industries) {
+    tbl.innerHTML = '';
+    sub.textContent = '';
+    note.textContent = 'rs_rating.json has not been published yet: it is built after the close, in the Results Scanner\'s 9 pm run.';
+    return;
+  }
+  if (_rsr.info) document.getElementById('indInfo').textContent = _rsr.info;
+  var rows = ((_indLevel === 'industry' ? _rsr.industries : _rsr.basic_industries) || []).slice();
+  var k = _indSort.key, dir = _indSort.dir;
+  rows.sort(function(a, b) {
+    var x = a[k], y = b[k];
+    if (k === 'name') { x = String(x).toLowerCase(); y = String(y).toLowerCase(); }
+    if (x === y) return String(a.name).localeCompare(String(b.name));
+    if (x === null || x === undefined) return 1;
+    if (y === null || y === undefined) return -1;
+    return (x < y ? -1 : 1) * dir;
+  });
+  var h = '<thead><tr>' + IND_COLS.map(function(c) {
+    var on = _indSort.key === c.key;
+    var label = c.key === 'name' ? (_indLevel === 'industry' ? 'Industry' : 'Basic industry') : c.label;
+    return '<th class="' + (c.type === 'text' || c.type === 't10' ? '' : 'num') + (on ? ' res-sorted' : '') + '" title="' + rsrEsc(c.tip) +
+      '" onclick="indSortBy(\'' + c.key + '\')">' + label + (on ? (dir < 0 ? ' ▼' : ' ▲') : '') + '</th>';
+  }).join('') + '</tr></thead><tbody>';
+  rows.forEach(function(r) {
+    var open = !!_indOpen[r.name];
+    h += '<tr class="ind-row' + (open ? ' open' : '') + '" data-k="' + rsrEsc(r.name) + '" onclick="indToggleEl(this)">' +
+      IND_COLS.map(function(c) { return indCell(r, c); }).join('') + '</tr>';
+    if (open) h += indStocks(r);
+  });
+  if (!rows.length) h += '<tr><td colspan="' + IND_COLS.length + '" class="td-muted">No industry has 3 or more tracked stocks.</td></tr>';
+  tbl.innerHTML = h + '</tbody>';
+  sub.textContent = '— ' + rows.length + (_indLevel === 'industry' ? ' industries' : ' basic industries') + ' · ratings of ' + _rsr.date;
+  var unl = Object.keys(_rsr.no_label || {}).length;
+  note.innerHTML = 'Tracked = the RS Universe\'s stocks. Each row needs 3 or more. % RS 80+ is among its rated stocks; the 1-month change compares with ratings on ' +
+    rsrEsc(_rsr.date_1m) + '. Tap a row to list its stocks. ' + rsrEsc(rsrRatingTip()) + '.' +
+    (unl ? ' ' + unl + ' tracked stock' + (unl === 1 ? ' has' : 's have') + ' no NSE industry and appear in no row.' : '');
 }
 
 function renderRS(capFilter) {
@@ -4936,6 +5258,13 @@ function renderRS(capFilter) {
     });
   }
 
+  // ── RS rating and industry (information only) ──
+  var minRating = rsrMinRating('rs');
+  if (minRating) base = base.filter(function(s) { return rsrPassesMin(s.symbol, minRating); });
+  var indSel = (document.getElementById('rsIndustry') || {}).value || '';
+  if (indSel) base = base.filter(function(s) { return rsrIndMatch(indSel, s.nse_industry, s.nse_basic_industry); });
+  rsLegend();
+
   // Update result count
   var countEl = document.getElementById('rsResultCount');
   if (countEl) countEl.textContent = base.length + ' stock' + (base.length !== 1 ? 's' : '');
@@ -4972,7 +5301,6 @@ function renderRS(capFilter) {
     // NSE's sector, industry and size class (master_universe, Sep 2026);
     // older files fall back to what the enricher or the universe carried.
     var sector   = s.nse_sector || (v ? v.sector : s.sector) || '—';
-    var industry = (s.nse_industry && s.nse_industry !== sector) ? s.nse_industry : '';
     var capRaw   = s.cap_class || (v ? v.cap : (s.cap_category || s.cap || '—'));
     var cap      = capRaw.replace(' Cap', '').toUpperCase();
 
@@ -5038,7 +5366,7 @@ function renderRS(capFilter) {
     var rsTierHtml = '';
     if (rsFilterState.tier !== 'HIGH') {
       var rsCls = rsTier === 'HIGH' ? 'tag-rs-high' : (rsTier === 'MID' ? 'tag-rs-mid' : 'tag-rs-low');
-      rsTierHtml = '<span class="tag ' + rsCls + '" style="font-size:8px;padding:1px 5px">' + rsTier + '</span>';
+      rsTierHtml = '<span class="tag ' + rsCls + '" style="font-size:8px;padding:1px 5px" title="' + rsrEsc(RSR_TIER_TIP) + '">' + rsTier + '</span>';
     }
 
     // Pullback zone badge — stock has pulled back into rising 9/21 EMA band on contracting volume
@@ -5061,12 +5389,13 @@ function renderRS(capFilter) {
       + '<div class="rs-card-name">' + name + '</div>'
       + '<div class="rs-card-sector" style="display:flex;align-items:center;gap:5px;margin-bottom:8px;flex-wrap:wrap">'
       + sector
-      + (industry ? '<span style="color:var(--muted);font-size:9px" title="NSE industry">· ' + industry + '</span>' : '')
       + (cap ? ' <span class="tag tag-cap" style="font-size:8px;padding:1px 5px">' + cap + '</span>' : '')
       + qtHtml
       + rsTierHtml
+      + rsrBadge(name)
       + rsMjHtml
       + catChip(name)
+      + rsrIndLine(name, s.nse_industry, s.nse_basic_industry, s.nse_industry ? 'nse' : '')
       + '</div>'
       + priceHtml
       + volHtml
@@ -6964,7 +7293,7 @@ function renderSSHold() {
   el.innerHTML = '<table class="sh-tbl ss-hold"><thead><tr>' + cols.map(function (cl) {
     return '<th class="ss-sort' + (cl[2] ? ' num' : '') + (cl[0] === k ? ' ss-on' : '') + '" data-k="' + cl[0] + '">' + cl[1] + '</th>'; }).join('') +
     '</tr></thead><tbody>' + rows.map(function (r) {
-      return '<tr><td><b>' + shEsc(r.symbol) + '</b></td><td>' + secChip(r.sector, r.symbol) + '</td>' +
+      return '<tr><td><b>' + shEsc(r.symbol) + '</b></td><td>' + secChip(r.sector, r.symbol) + rsrIndLine(r.symbol) + '</td>' +
         '<td class="num">' + (r.shares === null ? '—' : r.shares.toFixed(2)) + '</td><td>' + shEsc(r.entry_date) + '</td>' +
         '<td class="num">' + shInr(r.entry_price) + '</td>' +
         '<td class="num">₹' + r.px.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) +
@@ -7233,7 +7562,7 @@ function renderSSHalves() {
     '<th class="num">Entry price</th><th class="num">Price now</th><th class="num">Gain or loss (₹)</th><th class="num">Gain or loss (%)</th>' +
     '<th class="num">Value in the half</th><th class="num">% of the mix</th><th>Phase</th><th>Stop or exit rule</th></tr></thead><tbody>';
   html += H.length ? H.map(function (h) {
-    return '<tr><td><b>' + shEsc(h.symbol) + '</b></td><td>' + shEsc(h.sector) + '</td><td class="num">' + (+h.shares_in_half).toFixed(2) +
+    return '<tr><td><b>' + shEsc(h.symbol) + '</b></td><td>' + shEsc(h.sector) + rsrIndLine(h.symbol) + '</td><td class="num">' + (+h.shares_in_half).toFixed(2) +
       '</td><td>' + shEsc(h.entry_date) + '</td><td class="num">' + shInr(h.entry_price) + '</td><td class="num">₹' +
       (+h.price_now).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '<div class="ss-tag">run ' + shEsc(runT) +
       '</div></td><td class="num" style="color:' + shPctCol(h.pnl_inr) + '">' + ssRs(h.pnl_inr) + '</td><td class="num" style="color:' +
@@ -7274,7 +7603,7 @@ function renderSSHalves() {
     '<th class="num">Together</th><th class="num">% of the mix</th></tr></thead><tbody>' + rows.map(function (r) {
       const flag = r.swing > 0 && r.basket > 0;
       return '<tr' + (flag ? ' class="ss-both"' : '') + '><td><b>' + shEsc(r.symbol) + '</b>' + (flag ? ' <span class="sh-pill warn">BOTH</span>' : '') +
-        '</td><td>' + shEsc(r.sector) + '</td><td class="num">' + (r.swing ? shInr(r.swing) : '—') + '</td><td class="num">' +
+        '</td><td>' + shEsc(r.sector) + rsrIndLine(r.symbol) + '</td><td class="num">' + (r.swing ? shInr(r.swing) : '—') + '</td><td class="num">' +
         (r.basket ? shInr(r.basket) : '—') + '</td><td class="num"><b>' + shInr(r.total) + '</b></td><td class="num">' + pct(r.total) + '</td></tr>'; }).join('') +
     '</tbody></table><div class="sh-note">Stocks only, at the ' + shEsc(runT) + ' run\'s prices; the sleeve funds and cash are in the tables above.</div>';
 }
@@ -8390,6 +8719,7 @@ const RES_COLS = [
   { key: 'margin_pct',        label: 'Core margin',         type: 'num' },
   { key: 'flags',             label: 'Flags',               type: 'flags' },
   { key: 'rs_tier',           label: 'RS tier',             type: 'rs' },
+  { key: 'rs_rating',         label: 'RS rating',           type: 'rsr' },
   { key: 'radar',             label: 'Radar',               type: 'radar' },
   { key: 'in_vcp_scan',       label: 'In VCP scan',         type: 'bool' },
   { key: 'pct_from_52w_high', label: '% from 52-week high', type: 'num' },
@@ -8459,6 +8789,7 @@ async function loadResults() {
   document.getElementById('resWrap').style.display = '';
   resBanner();
   resFillSectors();
+  resFillIndustries();
   resRender();
 }
 
@@ -8533,7 +8864,7 @@ function resSetSection(sec, btn) {
   document.querySelectorAll('#resSectionGroup .filter-btn').forEach(function (b) { b.classList.remove('active'); });
   btn.classList.add('active');
   _resOpen = {};
-  if (_res) { resFillSectors(); resRender(); }
+  if (_res) { resFillSectors(); resFillIndustries(); resRender(); }
 }
 
 function resSortPreset(key) {
@@ -8566,8 +8897,28 @@ function resRadar(r) {
   return (typeof _rdIndex !== 'undefined' && _rdIndex[r.symbol]) || null;
 }
 
+// The row's NSE industry: the scanner's own fields (with their source), else
+// rs_rating.json's label for the symbol.
+function resIndustry(r) {
+  if (r.industry) return [r.industry, r.basic_industry || '', r.industry_source || ''];
+  return rsrLabel(r.symbol) || ['', '', ''];
+}
+
+function resFillIndustries() {
+  const el = document.getElementById('resIndustry');
+  if (!el) return;
+  el.innerHTML = rsrIndustryOptions(_res.rows.filter(function (r) { return r.section === _resSection; }).map(resIndustry), el.value);
+}
+
+function resColTip(c) {
+  if (c.key === 'rs_tier') return RSR_TIER_TIP;
+  if (c.key === 'rs_rating') return rsrRatingTip();
+  return c.tip || '';
+}
+
 function resSortValue(r, key) {
   if (key === 'rs_tier') return RES_RS_ORDER[r.rs_tier] || 0;
+  if (key === 'rs_rating') return rsrRating(r.symbol);
   if (key === 'radar') { const x = resRadar(r); return x ? x.score : null; }
   if (key === 'in_vcp_scan') return r.in_vcp_scan ? 1 : 0;
   if (key === 'flags') return (r.flags || []).length;
@@ -8581,6 +8932,8 @@ function resRows() {
   const minCap = parseFloat(document.getElementById('resMinCap').value) || 0;
   const sector = document.getElementById('resSector').value;
   const q = (document.getElementById('resSearch').value || '').trim().toLowerCase();
+  const minRating = rsrMinRating('res');
+  const indSel = (document.getElementById('resIndustry') || {}).value || '';
   const rows = _res.rows.filter(function (r) {
     if (r.section !== _resSection) return false;
     if ((r.mcap_cr || 0) < minCap) return false;
@@ -8594,6 +8947,8 @@ function resRows() {
     if (_resFlags.growop && r.grower_op !== 'yes') return false;
     if (_resFlags.near && !(resNum(r.pct_from_52w_high) !== null && r.pct_from_52w_high >= -10)) return false;
     if (q && (String(r.company).toLowerCase().indexOf(q) < 0 && String(r.symbol).toLowerCase().indexOf(q) < 0)) return false;
+    if (minRating && !rsrPassesMin(r.symbol, minRating)) return false;
+    if (indSel) { const li = resIndustry(r); if (!rsrIndMatch(indSel, li[0], li[1])) return false; }
     return true;
   });
   const key = _resSort.key, dir = _resSort.dir;
@@ -8663,6 +9018,14 @@ function resCell(r, col) {
     return '<td>' + tags.map(function (t) {
       return '<span class="res-flag ' + (t === 'SME' ? 'res-flag-turn' : 'res-flag-small') + '">' + resEsc(t) + '</span>';
     }).join('') + '</td>';
+  }
+  if (col.key === 'sector') {
+    const li = resIndustry(r);
+    return '<td>' + resEsc(v) + rsrIndLine(r.symbol, li[0], li[1], li[2]) + '</td>';
+  }
+  if (col.key === 'rs_rating') {
+    const b = rsrBadge(r.symbol);
+    return b ? '<td>' + b + '</td>' : '<td class="td-muted" title="Not rated: under 252 sessions of NSE history, under Rs 1 Cr median traded value, or not an NSE EQ stock">—</td>';
   }
   if (col.key === 'rs_tier') {
     if (!v || v === 'UNKNOWN') return '<td class="td-muted">—</td>';
@@ -8774,7 +9137,9 @@ function resRender() {
     const arrow = on ? (_resSort.dir < 0 ? ' ▼' : ' ▲') : '';
     const label = c.key === 'margin_pct' ? marginLabel : c.label;
     if (c.nosort) return '<th class="res-nosort" title="' + resEsc(c.tip || '') + '">' + label + ' ⓘ</th>';
-    return '<th class="' + (on ? 'res-sorted' : '') + '" onclick="resSortBy(\'' + c.key + '\')">' + label + arrow + '</th>';
+    const tip = resColTip(c);
+    return '<th class="' + (on ? 'res-sorted' : '') + '"' + (tip ? ' title="' + resEsc(tip) + '"' : '') +
+      ' onclick="resSortBy(\'' + c.key + '\')">' + label + (tip ? ' ⓘ' : '') + arrow + '</th>';
   }).join('') + '</tr></thead><tbody>';
   rows.forEach(function (r) {
     const open = !!_resOpen[r.symbol];

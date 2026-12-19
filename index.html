@@ -537,6 +537,20 @@
   .trg-line b    { color: var(--text); font-weight: 600; }
   .trg-line a    { color: var(--accent); }
   .trg-deliver   { font-size: 10px; color: var(--green); margin-top: 4px; }
+  /* FCIS cards (Dec 2026): category, size badge, concall chips, filing line */
+  .tag-cat       { background: rgba(var(--ink-rgb),0.04); color: var(--text); border: 1px solid rgba(var(--ink-rgb),0.14); text-transform: none; letter-spacing: 0; }
+  .tag-size      { text-transform: none; letter-spacing: 0; white-space: nowrap; cursor: help; }
+  .tag-size-t    { background: rgba(var(--red-rgb),0.10); color: var(--red); border: 1px solid rgba(var(--red-rgb),0.28); }
+  .tag-size-m    { background: rgba(var(--amber-rgb),0.12); color: var(--amber); border: 1px solid rgba(var(--amber-rgb),0.28); }
+  .tag-size-s    { background: rgba(var(--gold-rgb),0.12); color: var(--gold); border: 1px solid rgba(var(--gold-rgb),0.28); }
+  .tag-cc        { text-transform: none; letter-spacing: 0; white-space: nowrap; }
+  .tag-cc-up     { background: rgba(var(--green-rgb),0.10); color: var(--green); border: 1px solid rgba(var(--green-rgb),0.25); }
+  .tag-cc-flat   { background: rgba(var(--ink-rgb),0.04); color: var(--muted); border: 1px solid rgba(var(--ink-rgb),0.12); }
+  .tag-cc-down   { background: rgba(var(--red-rgb),0.10); color: var(--red); border: 1px solid rgba(var(--red-rgb),0.25); }
+  .tag-late      { background: rgba(var(--purple-rgb),0.10); color: var(--purple); border: 1px solid rgba(var(--purple-rgb),0.25); text-transform: none; letter-spacing: 0; }
+  .fcis-filed    { font-size: 10px; color: var(--muted); margin-top: 5px; }
+  .fcis-filed a, .fcis-also a { color: var(--accent); }
+  .fcis-also     { font-size: 10px; color: var(--muted); margin-top: 3px; }
   .score-block { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   .score-num {
     font-family: var(--font-head); font-weight: 800; font-size: 24px;
@@ -4044,6 +4058,9 @@ async function loadFCIS() {
   try {
     const text = await ghFetch('announcements_log.csv');
     const rows = parseCSV(text);
+    // One row per event (Dec 2026): later copies of an event (dup_of, set by
+    // fcis_dups.py) are not listed or counted; the kept row links them.
+    fcisIndexDups(rows);
     // The last FCIS_WINDOW_DAYS calendar days, the same window as the
     // Telegram morning report (morning_report.LOOKBACK_DAYS = 7, about five
     // trading days). Until Oct 2026 a cutoff was computed here but never
@@ -4052,7 +4069,7 @@ async function loadFCIS() {
 
     allFcisData = rows.filter(r => {
       const score = parseFloat(r.final_score || r.score || 0);
-      return score >= 40 && String(r.date || '').slice(0, 10) >= cutoff;
+      return score >= 40 && String(r.date || '').slice(0, 10) >= cutoff && !fcisIsDup(r);
     }).sort((a,b) => parseFloat(b.final_score||b.score||0) - parseFloat(a.final_score||a.score||0));
 
     renderFCIS(allFcisData);
@@ -4115,53 +4132,147 @@ function renderFCIS(data, rsFilter=null) {
   renderStockList('radarList',     radar,     'radar');
 }
 
+// ─── FCIS cards (Dec 2026) ─────────────────────────────
+// Each card shows the AI summary (else the filing's own title), its category,
+// a size badge for big events, the filing date and link, concall chips, the
+// other copies of the same event ("also filed") and a late-BSE label.
+// Plain string building on purpose: older Android Chrome (MJ's tablet) fails
+// on ?? / ?. and nested template literals.
+var FCIS_BSE_PDF = 'https://www.bseindia.com/xml-data/corpfiling/AttachLive/';
+var FCIS_SIZE = {TRANSFORMATIVE: ['🔴', 'tag-size-t'], MAJOR: ['🟠', 'tag-size-m'], SIGNIFICANT: ['🟡', 'tag-size-s']};
+var FCIS_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var _fcisAlso = {};   // kept ann_id → later copies of the same event
+
+function fcisVal(v) {
+  var s = String(v == null ? '' : v).trim();
+  var l = s.toLowerCase();
+  return (l === 'nan' || l === 'none' || l === 'null' || l === 'undefined') ? '' : s;
+}
+function fcisUrl(link) {
+  // NSE rows store a full URL, BSE rows only the PDF's file name
+  var s = fcisVal(link);
+  if (!s) return '';
+  return /^https?:\/\//i.test(s) ? s : FCIS_BSE_PDF + s;
+}
+function fcisWhen(r) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(fcisVal(r.filed_at) || fcisVal(r.date));
+  if (!m) return '';
+  return parseInt(m[3], 10) + ' ' + FCIS_MON[parseInt(m[2], 10) - 1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '');
+}
+function fcisText(r) {
+  var s = fcisVal(r.summary);
+  if (!s || /^gemini unavailable/i.test(s)) s = fcisVal(r.headline) || fcisVal(r.announcement);
+  return s;
+}
+function fcisSizeBadge(r) {
+  // only for big events: hidden for N/A, unknown, MODERATE and IMMATERIAL
+  var lab = fcisVal(r.materiality_label).toUpperCase();
+  var b = FCIS_SIZE[lab];
+  var pct = parseFloat(r.materiality_pct);
+  if (!b || !(pct >= 0)) return '';
+  return '<span class="tag tag-size ' + b[1] + '" title="' + lab.charAt(0) + lab.slice(1).toLowerCase()
+    + ': the event is worth about ' + pct.toFixed(1) + '% of the company\'s market value">'
+    + b[0] + ' ' + pct.toFixed(1) + '% of company value</span>';
+}
+function fcisConcallChips(r) {
+  var g = fcisVal(r.guidance_direction).toLowerCase();
+  var t = fcisVal(r.management_tone).toLowerCase();
+  var h = '';
+  if (g && g !== 'not_discussed' && g !== 'n/a' && g !== 'unknown') {
+    var gc = /rais|up|improv|beat/.test(g) ? 'tag-cc-up' : /low|cut|down|reduc|miss/.test(g) ? 'tag-cc-down' : 'tag-cc-flat';
+    h += '<span class="tag tag-cc ' + gc + '">Guidance ' + catEsc(g.replace(/_/g, ' ')) + '</span>';
+  }
+  if (t && t !== 'n/a' && t !== 'unknown') {
+    var tc = /confident|optimis|positive|strong/.test(t) ? 'tag-cc-up' : /cautious|negative|weak|defensive/.test(t) ? 'tag-cc-down' : 'tag-cc-flat';
+    h += '<span class="tag tag-cc ' + tc + '">Tone ' + catEsc(t.replace(/_/g, ' ')) + '</span>';
+  }
+  return h;
+}
+function fcisFiledLine(r) {
+  var when = fcisWhen(r);
+  var src = fcisVal(r.source);
+  var url = fcisUrl(r.link);
+  var bits = [];
+  if (when) bits.push('Filed ' + catEsc(when));
+  if (src) bits.push(catEsc(src));
+  if (url) bits.push('<a href="' + catEsc(url) + '" target="_blank" rel="noopener">Open filing ↗</a>');
+  return bits.length ? '<div class="fcis-filed">' + bits.join(' · ') + '</div>' : '';
+}
+function fcisIsDup(r) { return fcisVal(r.dup_of) !== ''; }
+function fcisIndexDups(rows) {
+  _fcisAlso = {};
+  rows.forEach(function (r) {
+    var k = fcisVal(r.dup_of);
+    if (!k) return;
+    if (!_fcisAlso[k]) _fcisAlso[k] = [];
+    _fcisAlso[k].push(r);
+  });
+}
+function fcisAlsoFiled(r) {
+  var list = _fcisAlso[fcisVal(r.ann_id)];
+  if (!list || !list.length) return '';
+  var links = list.map(function (d) {
+    var label = (fcisVal(d.source) || 'copy') + ' ' + fcisWhen(d);
+    var u = fcisUrl(d.link);
+    return u ? '<a href="' + catEsc(u) + '" target="_blank" rel="noopener">' + catEsc(label) + '</a>' : catEsc(label);
+  });
+  return '<div class="fcis-also">also filed: ' + links.join(', ') + '</div>';
+}
+
 function renderStockList(containerId, items, type) {
   const el = document.getElementById(containerId);
   if (!items.length) {
     el.innerHTML = '<div class="empty-state">No ' + type + ' signals in the last ' + FCIS_WINDOW_DAYS + ' days</div>';
     return;
   }
-  el.innerHTML = items.map((r,i) => {
-    const score  = parseFloat(r.final_score || r.score || 0);
-    const symbol = r.symbol || r.stock || r.company || 'Unknown';
+  el.innerHTML = items.map(function (r, i) {
+    var score  = parseFloat(r.final_score || r.score || 0);
+    var symbol = r.symbol || r.stock || r.company || 'Unknown';
     // Rows logged before Sep 2026 carry no sector; borrow NSE's from the
     // universe once it has loaded (loadRS re-renders this list when it has).
-    const uni    = rsUniverseBySym[String(symbol).toUpperCase()] || {};
-    const sector = r.sector || uni.nse_sector || '—';
-    const rs     = (r.rs_tier || r.rs || '').toUpperCase();
-    const cap    = (r.cap_category || r.cap || uni.cap_class || '').toUpperCase();
-    const hc     = (r.quality_tier || '').toUpperCase().includes('HC');
-    const headline = r.headline || r.announcement || '';
-    const pct    = Math.min(100, (score/100)*100);
-    const cardId = `ck-card-${containerId}-${i}`;
+    var uni    = rsUniverseBySym[String(symbol).toUpperCase()] || {};
+    var sector = fcisVal(r.sector) || uni.nse_sector || '';
+    var rs     = fcisVal(r.rs_tier || r.rs).toUpperCase();
+    var cap    = fcisVal(r.cap_category || r.cap || uni.cap_class).toUpperCase();
+    var hc     = fcisVal(r.quality_tier).toUpperCase().indexOf('HC') >= 0;
+    var text   = fcisText(r);
+    var pct    = Math.min(100, (score / 100) * 100);
+    var cardId = 'ck-card-' + containerId + '-' + i;
+    var meta   = [sector, cap].filter(Boolean).join(' · ');
+    var cat    = fcisVal(r.category);
+    var late   = fcisVal(r.arrived_late).toLowerCase() === 'true';
+    var promise = fcisVal(r.promise_match);
 
-    return `<div class="stock-card ${type} animate-in" id="${cardId}" style="animation-delay:${i*0.04}s">
-      <div class="left-bar"></div>
-      <div style="padding-left:8px;flex:1;">
-        <div class="stock-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span>${symbol}</span>${ssBadge(symbol)}
-          ${hc ? '<span class="tag tag-hc">HC</span>' : ''}
-          <span id="ckprice-${cardId}" style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">—</span>
-        </div>
-        ${(sector && sector !== '—') || cap
-            ? `<div class="stock-meta">${[sector !== '—' ? sector : null, cap].filter(Boolean).join(' · ')}</div>`
-            : ''}
-        <div class="stock-tags">
-          ${rs ? `<span class="tag tag-rs-${rs.toLowerCase()}">${rs} RS</span>` : ''}
-          ${r.scanner ? `<span class="tag tag-scanner">${r.scanner}</span>` : ''}
-          ${catChip(symbol)}
-        </div>
-        ${headline ? `<div class="announce-text">${headline.substring(0,120)}${headline.length>120?'…':''}</div>` : ''}
-        ${r.promise_match && r.promise_match !== 'nan'
-            ? `<div class="trg-deliver">✅ Delivers a promised project: ${catEsc(r.promise_match)}</div>` : ''}
-        ${catLine(symbol)}
-      </div>
-      <div class="score-block">
-        <div class="score-num ${type}">${Math.round(score)}</div>
-        <div class="score-label">Score</div>
-        <div class="score-bar-wrap"><div class="score-bar ${type}" style="width:${pct}%"></div></div>
-      </div>
-    </div>`;
+    return '<div class="stock-card ' + type + ' animate-in" id="' + cardId + '" style="animation-delay:' + (i * 0.04) + 's">'
+      + '<div class="left-bar"></div>'
+      + '<div style="padding-left:8px;flex:1;">'
+      +   '<div class="stock-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
+      +     '<span>' + catEsc(symbol) + '</span>' + ssBadge(symbol)
+      +     (hc ? '<span class="tag tag-hc">HC</span>' : '')
+      +     '<span id="ckprice-' + cardId + '" style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">—</span>'
+      +   '</div>'
+      +   (meta ? '<div class="stock-meta">' + catEsc(meta) + '</div>' : '')
+      +   '<div class="stock-tags">'
+      +     (cat ? '<span class="tag tag-cat">' + catEsc(cat) + '</span>' : '')
+      +     fcisSizeBadge(r)
+      +     (rs ? '<span class="tag tag-rs-' + rs.toLowerCase() + '">' + catEsc(rs) + ' RS</span>' : '')
+      +     (r.scanner ? '<span class="tag tag-scanner">' + catEsc(r.scanner) + '</span>' : '')
+      +     fcisConcallChips(r)
+      +     (late ? '<span class="tag tag-late" title="Filed on BSE in a window already read; the laptop feed brought it in later">📥 BSE, arrived late</span>' : '')
+      +     catChip(symbol)
+      +   '</div>'
+      +   (text ? '<div class="announce-text">' + catEsc(text.length > 240 ? text.substring(0, 240) + '…' : text) + '</div>' : '')
+      +   fcisFiledLine(r)
+      +   fcisAlsoFiled(r)
+      +   (promise ? '<div class="trg-deliver">✅ Delivers a promised project: ' + catEsc(promise) + '</div>' : '')
+      +   catLine(symbol)
+      + '</div>'
+      + '<div class="score-block">'
+      +   '<div class="score-num ' + type + '">' + Math.round(score) + '</div>'
+      +   '<div class="score-label">Score</div>'
+      +   '<div class="score-bar-wrap"><div class="score-bar ' + type + '" style="width:' + pct + '%"></div></div>'
+      + '</div>'
+      + '</div>';
   }).join('');
 
   // Fetch live prices for all cards asynchronously
@@ -4329,17 +4440,28 @@ function renderFcisQuality() {
     h += '</tr>';
     if (open) {
       h += '<tr class="res-detail"><td colspan="' + FQ_COLS.length + '"><div class="res-detail-inner">'
-        + '<div class="res-comment">' + fqEsc(r.headline || r.category || '') + '</div>'
+        + '<div class="res-comment">' + fqEsc(fcisText(r) || r.category || '') + '</div>'
         + '<div class="res-scored">' + fqEsc(r.category || '') + ' · filed ' + fqEsc(r.filed) + (r.filed_time ? ' ' + fqEsc(r.filed_time) : '')
         + ' · ₹' + Number(r.entry_close).toLocaleString('en-IN') + ' (' + fqEsc(r.entry_day) + ') → ₹'
         + Number(r.last_close).toLocaleString('en-IN') + ' (' + fqEsc(r.last_day) + ')'
         + ' · Midcap ' + pct(r.midcap_chg_pct) + '%</div>'
-        + (r.link ? '<div style="margin-top:6px"><a href="' + fqEsc(r.link) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--accent);font-size:12px">Open filing ↗</a></div>' : '')
+        + (fcisUrl(r.link) ? '<div style="margin-top:6px"><a href="' + fqEsc(fcisUrl(r.link)) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--accent);font-size:12px">Open filing ↗</a></div>' : '')
+        + fqAlsoFiled(r)
         + '</div></td></tr>';
     }
   });
   h += '</tbody></table>';
   wrap.innerHTML = h;
+}
+
+function fqAlsoFiled(r) {
+  // fcis_quality.json (Dec 2026): the other copies of the event shown
+  var list = r.also_filed || [];
+  if (!list.length) return '';
+  return '<div class="fcis-also" style="font-size:12px">also filed: ' + list.map(function (d) {
+    var label = (d.source || 'copy') + ' ' + String(d.filed || '').slice(5).replace('-', '/');
+    return d.link ? '<a href="' + fqEsc(d.link) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' + fqEsc(label) + '</a>' : fqEsc(label);
+  }).join(', ') + '</div>';
 }
 
 function filterFcis(filter, btn) {
@@ -5590,7 +5712,22 @@ function initChartObserver() {
 /* This script tag sits at the END of <body>, so DOMContentLoaded has normally
    already fired by the time it executes — a listener for it would never run.
    Check readyState instead of assuming. */
+// Open a tab from the address, e.g. …/#fcis (the Telegram morning report's link).
+function openTabFromHash() {
+  var name = String(location.hash || '').replace(/^#/, '');
+  if (!/^[a-z0-9_-]+$/i.test(name) || !document.getElementById('tab-' + name)) return;
+  var btns = document.querySelectorAll('.tab-btn');
+  for (var i = 0; i < btns.length; i++) {
+    if ((btns[i].getAttribute('onclick') || '').indexOf("switchTab('" + name + "'") === 0) {
+      switchTab(name, btns[i]);
+      return;
+    }
+  }
+}
+window.addEventListener('hashchange', openTabFromHash);
+
 function initUiEnhancements() {
+  openTabFromHash();
   loadSmallStrongHeld();
   initNavScrollHint();
   initChartObserver();

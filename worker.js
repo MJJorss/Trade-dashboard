@@ -20,6 +20,7 @@
  *   POST /api/capital                      -> save MJ's Swing or basket capital (capital.json)
  *   POST /api/capital/selftest             -> the same write path on capital_selftest.json, then delete it
  *   GET /api/bse-test?day=YYYYMMDD         -> does BSE answer Cloudflare? one day's announcements (Dec 2026)
+ *   GET /api/bse/day?day=YYYYMMDD          -> one day's BSE announcements for FCIS; X-FCIS-Key header, no session
  *   GET|POST /login, GET /logout           -> the password gate
  * Anything else falls through to the static assets.
  *
@@ -721,6 +722,90 @@ function setCookies(res) {
   return one ? [one] : [];
 }
 
+/** BSE's Akamai cookies from its announcements page, as one Cookie header. */
+async function bseCookies() {
+  const r = await fetch(BSE_COOKIE_PAGE, { headers: { "User-Agent": BSE_UA, "Accept": "text/html" }, redirect: "follow" });
+  const jar = setCookies(r).map((c) => c.split(";")[0]).filter(Boolean);
+  return { status: r.status, names: jar.map((c) => c.split("=")[0]), header: jar.join("; ") };
+}
+
+/** One page (50 filings) of a day: { status, rows } with rows null when BSE refused. */
+async function bsePage(day, page, cookie) {
+  const headers = {
+    "User-Agent": BSE_UA, "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9",
+    "Referer": "https://www.bseindia.com/", "Origin": "https://www.bseindia.com",
+    "Sec-Fetch-Site": "same-site", "Sec-Fetch-Mode": "cors", "Sec-Fetch-Dest": "empty",
+  };
+  if (cookie) headers.Cookie = cookie;
+  const q = new URLSearchParams({ pageno: String(page), strCat: "-1", strPrevDate: day, strScrip: "",
+    strSearch: "P", strToDate: day, strType: "C", subcategory: "-1" });
+  const r = await fetch(BSE_API + "?" + q.toString(), { headers });
+  const text = await r.text();
+  if (r.status !== 200) return { status: r.status, rows: null, note: text.slice(0, 80) };
+  try {
+    return { status: 200, rows: JSON.parse(text).Table || [] };
+  } catch (e) {
+    return { status: 200, rows: null, note: "not JSON: " + text.slice(0, 80) };
+  }
+}
+
+/* ─── BSE for FCIS (Dec 2026) ───────────────────────────────────────────────
+   The FCIS run on GitHub asks here first for each BSE day of its window (the
+   laptop feed is the backup). Not behind the password gate (GitHub has no
+   session cookie): the X-FCIS-Key header must equal the FCIS_BSE_KEY secret,
+   set in Cloudflare and in trade-alerts' GitHub secrets. Without that secret
+   the endpoint is off (503).
+   GET /api/bse/day?day=YYYYMMDD&from_page=1 → up to BSE_DAY_PAGES pages:
+   { day, from_page, rows, complete, next_page, refused }. complete = the day's
+   last page was reached; next_page = ask again from there (busy results days
+   run past one call's 50-subrequest cap). Rows carry only what FCIS reads. */
+const BSE_DAY_PAGES = 40;
+const BSE_FIELDS = ["NEWSID", "SCRIP_CD", "DT_TM", "NEWS_DT", "HEADLINE", "NEWSSUB",
+  "CATEGORYNAME", "SUBCATNAME", "ATTACHMENTNAME"];
+
+async function handleBseDay(request, env, url) {
+  const noStore = { "cache-control": "no-store" };
+  if (!env.FCIS_BSE_KEY) return json({ error: "not configured" }, 503, noStore);
+  if (request.method !== "GET") return json({ error: "method not allowed" }, 405, noStore);
+  if (!(await sameString(request.headers.get("x-fcis-key") || "", env.FCIS_BSE_KEY))) {
+    return json({ error: "bad key" }, 401, noStore);
+  }
+  const day = url.searchParams.get("day") || "";
+  if (!/^20\d{6}$/.test(day)) return json({ error: "day must be YYYYMMDD" }, 400, noStore);
+  const fromPage = parseInt(url.searchParams.get("from_page") || "1", 10);
+  if (!(fromPage >= 1 && fromPage <= 400)) return json({ error: "from_page must be 1-400" }, 400, noStore);
+
+  const out = { day, from_page: fromPage, rows: [], complete: false, next_page: null, refused: false, pages: 0 };
+  let cookie = "";
+  try {
+    cookie = (await bseCookies()).header;
+  } catch (e) { /* the API sometimes answers without them */ }
+  let page = fromPage;
+  for (; page < fromPage + BSE_DAY_PAGES; page++) {
+    let res;
+    try {
+      res = await bsePage(day, page, cookie);
+    } catch (e) {
+      res = { status: "error", rows: null, note: String(e && e.message || e).slice(0, 80) };
+    }
+    out.pages++;
+    if (res.rows === null) {
+      out.refused = true;
+      out.note = "page " + page + ": " + res.status + (res.note ? " " + res.note : "");
+      break;
+    }
+    if (!res.rows.length) { out.complete = true; break; }
+    for (const x of res.rows) {
+      const keep = {};
+      for (const f of BSE_FIELDS) if (x[f] != null) keep[f] = x[f];
+      out.rows.push(keep);
+    }
+  }
+  if (!out.complete && !out.refused) out.next_page = page;
+  out.filings = out.rows.length;
+  return json(out, 200, noStore);
+}
+
 async function handleBseTest(request, url) {
   if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
   const day = url.searchParams.get("day") || "";
@@ -732,53 +817,38 @@ async function handleBseTest(request, url) {
 
   let cookie = "";
   try {
-    const r = await fetch(BSE_COOKIE_PAGE, { headers: { "User-Agent": BSE_UA, "Accept": "text/html" }, redirect: "follow" });
-    out.cookie_page = r.status;
-    const jar = setCookies(r).map((c) => c.split(";")[0]).filter(Boolean);
-    out.cookie_names = jar.map((c) => c.split("=")[0]);
-    cookie = jar.join("; ");
+    const c = await bseCookies();
+    out.cookie_page = c.status;
+    out.cookie_names = c.names;
+    cookie = c.header;
   } catch (e) {
     out.cookie_page = "error: " + String(e && e.message || e).slice(0, 120);
   }
 
-  const headers = {
-    "User-Agent": BSE_UA, "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9",
-    "Referer": "https://www.bseindia.com/", "Origin": "https://www.bseindia.com",
-    "Sec-Fetch-Site": "same-site", "Sec-Fetch-Mode": "cors", "Sec-Fetch-Dest": "empty",
-  };
-  if (cookie) headers.Cookie = cookie;
   for (let page = 1; page <= pagesWanted; page++) {
-    const q = new URLSearchParams({ pageno: String(page), strCat: "-1", strPrevDate: day, strScrip: "",
-      strSearch: "P", strToDate: day, strType: "C", subcategory: "-1" });
     const rec = { page, status: null, rows: 0 };
+    let res;
     try {
-      const r = await fetch(BSE_API + "?" + q.toString(), { headers });
-      rec.status = r.status;
-      const text = await r.text();
-      if (r.status === 200) {
-        let rows = [];
-        try { rows = (JSON.parse(text).Table || []); } catch (e) { rec.note = "not JSON: " + text.slice(0, 80); }
-        rec.rows = rows.length;
-        out.filings += rows.length;
-        if (rows.length) {
-          const pick = (x) => ({ newsid: x.NEWSID, time: x.DT_TM || x.NEWS_DT, scrip: x.SCRIP_CD,
-            headline: String(x.HEADLINE || x.NEWSSUB || "").slice(0, 90) });
-          if (!out.first) out.first = pick(rows[0]);
-          out.last = pick(rows[rows.length - 1]);
-        }
-        out.pages.push(rec);
-        if (!rows.length || rec.note) break;
-      } else {
-        rec.note = text.slice(0, 80);
-        out.pages.push(rec);
-        break;
-      }
+      res = await bsePage(day, page, cookie);
     } catch (e) {
-      rec.status = "error";
-      rec.note = String(e && e.message || e).slice(0, 120);
+      res = { status: "error", rows: null, note: String(e && e.message || e).slice(0, 120) };
+    }
+    rec.status = res.status;
+    if (res.rows === null) {
+      rec.note = res.note || "";
       out.pages.push(rec);
       break;
     }
+    rec.rows = res.rows.length;
+    out.filings += res.rows.length;
+    if (res.rows.length) {
+      const pick = (x) => ({ newsid: x.NEWSID, time: x.DT_TM || x.NEWS_DT, scrip: x.SCRIP_CD,
+        headline: String(x.HEADLINE || x.NEWSSUB || "").slice(0, 90) });
+      if (!out.first) out.first = pick(res.rows[0]);
+      out.last = pick(res.rows[res.rows.length - 1]);
+    }
+    out.pages.push(rec);
+    if (!res.rows.length) break;
   }
   out.answered = out.pages.length > 0 && out.pages[0].status === 200 && !out.pages[0].note;
   out.verdict = out.answered
@@ -791,6 +861,9 @@ async function handleBseTest(request, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    // FCIS on GitHub: its own key instead of a session (see handleBseDay)
+    if (url.pathname === "/api/bse/day") return handleBseDay(request, env, url);
 
     if (env.DASHBOARD_PASSWORD) {
       if (url.pathname === "/login") return handleLogin(request, env, url);

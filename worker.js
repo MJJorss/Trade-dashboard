@@ -17,6 +17,8 @@
  *   GET /api/prices?symbols=RELIANCE,TCS   -> { "RELIANCE": {...}, ... }
  *   GET /api/price?symbol=RELIANCE         -> { price, changePct, prev, source }
  *   GET /api/data/<file>                   -> a file from the data repo
+ *   POST /api/capital                      -> save MJ's Swing or basket capital (capital.json)
+ *   POST /api/capital/selftest             -> the same write path on capital_selftest.json, then delete it
  *   GET|POST /login, GET /logout           -> the password gate
  * Anything else falls through to the static assets.
  *
@@ -416,6 +418,276 @@ async function handleData(request, env, url) {
   });
 }
 
+// ─── CAPITAL (MJ, 19 Dec 2026) ──────────────────────────────────────────────
+// MJ sets two figures on the page: Swing capital and Small-strong basket
+// capital. They are saved as capital.json in the data repo, which the live bot
+// reads every run (trade-alerts capital_setting.py). This is the only writer.
+//
+//   POST /api/capital           {which: "swing"|"basket", amount,
+//                                free_cash_entered, open_cost_at_save (Swing),
+//                                confirm_big_change}
+//   POST /api/capital/selftest  the same write path against capital_selftest.json,
+//                               which it then deletes; never touches capital.json
+//
+// Rules: the password gate must be on (DASHBOARD_PASSWORD), a session is
+// needed (the gate above returns 401 without one), the Origin header must be
+// this site's own, whole rupees between Rs 1,00,000 and Rs 5,00,00,000, and a
+// change of more than 25% from the saved figure needs confirm_big_change.
+// Written with the GitHub contents API and the current sha, retrying once on a
+// 409 conflict, using CAPITAL_WRITE_TOKEN (or GITHUB_TOKEN). No token is ever
+// sent to the browser. Reading stays on GET /api/data/capital.json.
+
+const CAPITAL_PATH = "capital.json";
+const CAPITAL_SELFTEST_PATH = "capital_selftest.json";
+const CAPITAL_MIN = 100000;          // Rs 1,00,000
+const CAPITAL_MAX = 50000000;        // Rs 5,00,00,000
+const CAPITAL_BIG_CHANGE = 0.25;     // more than 25% needs confirm_big_change
+const CAPITAL_HISTORY_MAX = 500;
+
+function noStore(body, status) {
+  return json(body, status || 200, { "cache-control": "no-store" });
+}
+
+/** "2026-12-21 09:05" in IST. */
+function istStamp(d) {
+  return new Date((d || new Date()).getTime() + 330 * 60000).toISOString().slice(0, 16).replace("T", " ");
+}
+
+function utf8ToB64(s) {
+  const bytes = enc.encode(s);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function b64ToUtf8(b64) {
+  const bin = atob(String(b64 || "").replace(/\s/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function isWholeRupees(v) {
+  return typeof v === "number" && Number.isInteger(v);
+}
+
+/** Checks a save request against the saved file. Returns {error, status, ...}
+ *  or {record, historyRow}. Pure: the self-test and the real save share it. */
+function capitalChange(body, current, nowStamp) {
+  if (!body || typeof body !== "object") return { status: 400, error: "send a JSON object" };
+  const which = body.which;
+  if (which !== "swing" && which !== "basket") return { status: 400, error: "which must be \"swing\" or \"basket\"" };
+  const amount = body.amount;
+  if (!isWholeRupees(amount)) return { status: 400, error: "amount must be whole rupees" };
+  if (amount < CAPITAL_MIN || amount > CAPITAL_MAX) {
+    return { status: 400, error: "amount must be between Rs 1,00,000 and Rs 5,00,00,000" };
+  }
+  const record = { amount: amount };
+  if (which === "swing") {
+    const free = body.free_cash_entered, open = body.open_cost_at_save;
+    if (!isWholeRupees(free) || free < 0) return { status: 400, error: "free_cash_entered must be whole rupees, 0 or more" };
+    if (!isWholeRupees(open) || open < 0) return { status: 400, error: "open_cost_at_save must be whole rupees, 0 or more" };
+    if (Math.abs(free + open - amount) > 1) {
+      return { status: 400, error: "amount must equal free_cash_entered + open_cost_at_save" };
+    }
+    record.free_cash_entered = free;
+    record.open_cost_at_save = open;
+  }
+  const prev = current && current[which] && isWholeRupees(current[which].amount) ? current[which].amount : null;
+  if (prev && Math.abs(amount - prev) / prev > CAPITAL_BIG_CHANGE && body.confirm_big_change !== true) {
+    return { status: 409, error: "confirm_big_change", needs_confirm: true, old: prev, new: amount,
+             change_pct: Math.round((amount - prev) / prev * 1000) / 10 };
+  }
+  record.set_at_ist = nowStamp;
+  record.set_by = "website";
+  return { which: which, record: record, historyRow: { which: which, old: prev, new: amount, at_ist: nowStamp } };
+}
+
+function capitalToken(env) {
+  if (env.CAPITAL_WRITE_TOKEN) return { token: env.CAPITAL_WRITE_TOKEN, name: "CAPITAL_WRITE_TOKEN" };
+  if (env.GITHUB_TOKEN) return { token: env.GITHUB_TOKEN, name: "GITHUB_TOKEN" };
+  return { token: "", name: null };
+}
+
+/** What kind of key it is, from its prefix only (the value never leaves here). */
+function keyKind(token) {
+  if (!token) return "none";
+  if (token.indexOf("github_pat_") === 0) return "fine-grained";
+  if (token.indexOf("ghp_") === 0) return "classic";
+  return "other";
+}
+
+async function ghContents(env, token, path, method, payload) {
+  const owner = env.DATA_OWNER || DATA_DEFAULTS.owner;
+  const repo = env.DATA_REPO || DATA_DEFAULTS.repo;
+  const branch = env.DATA_BRANCH || DATA_DEFAULTS.branch;
+  let url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+  if (method === "GET") url += `?ref=${encodeURIComponent(branch)}`;
+  const init = {
+    method: method,
+    headers: { "User-Agent": "mj-trading-worker", Accept: "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28", Authorization: `Bearer ${token}` },
+  };
+  if (payload) {
+    init.headers["content-type"] = "application/json";
+    init.body = JSON.stringify(Object.assign({ branch: branch }, payload));
+  }
+  return withTimeout((signal) => fetch(url, Object.assign(init, { signal: signal })), 15000);
+}
+
+/** {status, sha, data}: status 200 (read), 404 (no file) or the error status. */
+async function readRepoJson(env, token, path) {
+  const res = await ghContents(env, token, path, "GET");
+  if (res.status === 404) return { status: 404, sha: null, data: null };
+  if (!res.ok) return { status: res.status, sha: null, data: null };
+  const meta = await res.json();
+  let data = null;
+  try { data = JSON.parse(b64ToUtf8(meta.content)); } catch (_) { data = null; }
+  return { status: 200, sha: meta.sha || null, data: data };
+}
+
+/** Read, build, write with the current sha; on a 409 conflict read again and
+ *  retry once. build(current) returns {error...} to refuse, or the next file.
+ *  firstSha (self-test only) forces a stale sha on the first attempt. */
+async function writeRepoJson(env, token, path, message, build, firstSha) {
+  const log = [];
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const cur = await readRepoJson(env, token, path);
+    log.push({ read: cur.status });
+    if (cur.status !== 200 && cur.status !== 404) return { status: cur.status, error: "read failed", log: log };
+    const next = build(cur.data);
+    if (next && next.error) return Object.assign({ refused: true }, next, { log: log });
+    const sha = attempt === 1 && firstSha ? firstSha : cur.sha;
+    const payload = { message: message, content: utf8ToB64(JSON.stringify(next, null, 2) + "\n") };
+    if (sha) payload.sha = sha;
+    const put = await ghContents(env, token, path, "PUT", payload);
+    log.push({ write: put.status });
+    if (put.status === 200 || put.status === 201) return { status: put.status, file: next, log: log };
+    if (put.status === 409 && attempt === 1) continue;
+    return { status: put.status, error: "write failed", log: log };
+  }
+  return { status: 409, error: "write conflict twice", log: log };
+}
+
+function nextCapitalFile(current, change) {
+  const out = current && typeof current === "object" ? JSON.parse(JSON.stringify(current)) : {};
+  out[change.which] = change.record;
+  out.history = (Array.isArray(out.history) ? out.history : []).concat([change.historyRow]).slice(-CAPITAL_HISTORY_MAX);
+  return out;
+}
+
+/** Same-site requests only: the browser's Origin must be this site's. */
+function capitalGuard(request, env, url) {
+  if (!env.DASHBOARD_PASSWORD) {
+    return noStore({ error: "saving is off: the password gate (DASHBOARD_PASSWORD) is not set" }, 503);
+  }
+  if (request.method !== "POST") return noStore({ error: "method not allowed" }, 405);
+  if (request.headers.get("Origin") !== url.origin) return noStore({ error: "wrong origin" }, 403);
+  return null;
+}
+
+async function readBody(request) {
+  const text = await request.text();
+  if (text.length > 4096) return null;
+  try { return JSON.parse(text); } catch (_) { return null; }
+}
+
+function writeFailure(r, key) {
+  if (r.status === 403 || r.status === 404 || r.status === 401) {
+    return noStore({ error: "the website's key cannot write to the data repo", github_status: r.status,
+                     key_name: key.name, key_kind: keyKind(key.token) }, 502);
+  }
+  return noStore({ error: r.error || "write failed", github_status: r.status }, 502);
+}
+
+async function handleCapital(request, env, url) {
+  const bad = capitalGuard(request, env, url);
+  if (bad) return bad;
+  const body = await readBody(request);
+  if (!body) return noStore({ error: "send a JSON object" }, 400);
+  const key = capitalToken(env);
+  if (!key.token) return noStore({ error: "no write key (CAPITAL_WRITE_TOKEN) on the website", key_kind: "none" }, 503);
+  const stamp = istStamp();
+  let change = null;
+  const r = await writeRepoJson(env, key.token, CAPITAL_PATH,
+    `Capital: ${body.which === "basket" ? "basket" : "Swing"} figure saved from the website (${stamp} IST)`,
+    (current) => {
+      change = capitalChange(body, current, stamp);
+      return change.error ? change : nextCapitalFile(current, change);
+    });
+  if (r.refused) {
+    const out = Object.assign({}, r);
+    delete out.refused; delete out.log;
+    return noStore(out, r.status);
+  }
+  if (r.error) return writeFailure(r, key);
+  return noStore({ ok: true, which: change.which, record: r.file[change.which], capital: r.file });
+}
+
+/** End-to-end check of the write path on capital_selftest.json: create, update,
+ *  update with a stale sha (409 then the retry), a refused big change, read
+ *  back, delete. capital.json is never named here. */
+async function handleCapitalSelftest(request, env, url) {
+  const bad = capitalGuard(request, env, url);
+  if (bad) return bad;
+  const key = capitalToken(env);
+  const steps = [];
+  const report = (ok, extra) => noStore(Object.assign({
+    ok: ok, file: CAPITAL_SELFTEST_PATH, capital_json_touched: false,
+    key_name: key.name, key_kind: keyKind(key.token), steps: steps,
+  }, extra || {}), 200);
+  if (!key.token) return report(false, { error: "no write key on the website" });
+  const stamp = istStamp();
+  const save = async (bodyIn, firstSha) => {
+    let change = null;
+    const r = await writeRepoJson(env, key.token, CAPITAL_SELFTEST_PATH, `Capital self-test (${stamp} IST), deleted at once`,
+      (current) => {
+        change = capitalChange(bodyIn, current, stamp);
+        if (change.error) return change;
+        const f = nextCapitalFile(current, change);
+        f.selftest = "Written by the website's self-test and deleted at once. The bot never reads this file.";
+        return f;
+      }, firstSha);
+    return r;
+  };
+  const swing = (amount) => ({ which: "swing", amount: amount, free_cash_entered: amount, open_cost_at_save: 0 });
+  const pre = await readRepoJson(env, key.token, CAPITAL_SELFTEST_PATH);
+  if (pre.status === 200) {   // a leftover from an interrupted run: remove it first
+    const del0 = await ghContents(env, key.token, CAPITAL_SELFTEST_PATH, "DELETE",
+                                  { message: "Capital self-test: remove a leftover", sha: pre.sha });
+    steps.push({ step: "remove a leftover self-test file", ok: del0.ok, status: del0.status });
+  }
+  const a = await save(swing(1500000));
+  steps.push({ step: "create with Rs 15,00,000", ok: a.status === 201 || a.status === 200, status: a.status, log: a.log });
+  if (!(a.status === 201 || a.status === 200)) {
+    return report(false, { error: (a.status === 403 || a.status === 404 || a.status === 401)
+      ? "the website's key cannot write to the data repo" : "write failed", github_status: a.status });
+  }
+  const b = await save(swing(1600000));
+  steps.push({ step: "update to Rs 16,00,000 with the current sha", ok: b.status === 200, status: b.status, log: b.log });
+  const oldSha = (await readRepoJson(env, key.token, CAPITAL_SELFTEST_PATH)).sha;
+  const c0 = await save(swing(1650000));
+  const c = await save(swing(1700000), oldSha);   // oldSha is stale after c0: forces a 409 first
+  const sawConflict = (c.log || []).some((x) => x.write === 409);
+  steps.push({ step: "update with a stale sha: 409, then the retry succeeds", ok: c0.status === 200 && c.status === 200 && sawConflict,
+               status: c.status, log: c.log });
+  const d = await save(swing(5000000));
+  steps.push({ step: "a change over 25% without confirm_big_change is refused", ok: d.refused === true && d.status === 409,
+               status: d.status });
+  const v = await save({ which: "swing", amount: 99999, free_cash_entered: 99999, open_cost_at_save: 0 });
+  steps.push({ step: "an amount under Rs 1,00,000 is refused", ok: v.refused === true && v.status === 400, status: v.status });
+  const back = await readRepoJson(env, key.token, CAPITAL_SELFTEST_PATH);
+  const readOk = back.status === 200 && back.data && back.data.swing && back.data.swing.amount === 1700000 &&
+                 Array.isArray(back.data.history) && back.data.history.length === 4;
+  steps.push({ step: "read back: Rs 17,00,000 with 4 history rows", ok: readOk, status: back.status });
+  const del = back.sha ? await ghContents(env, key.token, CAPITAL_SELFTEST_PATH, "DELETE",
+                                          { message: "Capital self-test: delete", sha: back.sha }) : { ok: false, status: 0 };
+  steps.push({ step: "delete the self-test file", ok: del.ok, status: del.status });
+  const gone = await readRepoJson(env, key.token, CAPITAL_SELFTEST_PATH);
+  steps.push({ step: "the self-test file is gone", ok: gone.status === 404, status: gone.status });
+  return report(steps.every((s) => s.ok));
+}
+
 // Policies the _headers file sets for direct edge serving, repeated here
 // because with run_worker_first every asset now comes through the Worker.
 function withAssetHeaders(res, pathname) {
@@ -444,6 +716,8 @@ export default {
     }
 
     if (url.pathname.startsWith("/api/data/")) return handleData(request, env, url);
+    if (url.pathname === "/api/capital") return handleCapital(request, env, url);
+    if (url.pathname === "/api/capital/selftest") return handleCapitalSelftest(request, env, url);
 
     if (url.pathname === "/api/price" || url.pathname === "/api/prices") {
       if (request.method !== "GET") {

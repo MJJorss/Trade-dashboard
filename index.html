@@ -2009,9 +2009,63 @@
   .res-hist div.res-q { text-align: left; }
   .res-meta { font-size: 10.5px; color: var(--muted); line-height: 1.7; }
   .res-meta a { color: var(--accent); }
+  /* Capital figures (19 Dec 2026): masking, the Capital and basket cards, the save dialog */
+  .mny .mm { display: none; }
+  body.masked .mny .mv { display: none; }
+  body.masked .mny .mm { display: inline; letter-spacing: 0.5px; white-space: nowrap; }
+  .mask-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+              border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; }
+  .mask-btn:hover { color: var(--text-strong); border-color: var(--border2); }
+  body:not(.masked) .mask-btn { color: var(--accent); }
+  .cap-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl, 14px);
+              padding: 14px 16px; margin-bottom: 16px; }
+  .cap-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 8px; }
+  .cap-title { font-family: var(--font-head); font-weight: 700; font-size: 14px; color: var(--text-strong); }
+  .cap-sub { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .cap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 8px 0 10px; }
+  .cap-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+  .cap-l { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+  .cap-v { font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--text-strong); margin-top: 2px; }
+  .cap-v small { font-size: 10px; color: var(--muted); font-weight: 500; }
+  .cap-s { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .cap-line, .cap-default { font-size: 12px; color: var(--text); line-height: 1.6; margin: 4px 0 8px; }
+  .cap-label { display: block; font-size: 11.5px; color: var(--text); margin: 10px 0 6px; }
+  .cap-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .cap-input-wrap { position: relative; display: inline-flex; align-items: center; }
+  .cap-input { background: var(--surface); border: 1px solid var(--border2); color: var(--text-strong); border-radius: 8px;
+               padding: 8px 38px 8px 10px; font-family: var(--font-mono); font-size: 15px; width: 210px; max-width: 70vw; outline: none; }
+  .cap-input:focus { border-color: var(--accent); }
+  .cap-eye { position: absolute; right: 4px; background: none; border: 0; color: var(--muted); cursor: pointer; padding: 6px;
+             display: inline-flex; align-items: center; }
+  .cap-btn { background: var(--accent); color: #111; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 700;
+             font-size: 12.5px; cursor: pointer; }
+  .cap-btn:disabled { opacity: 0.45; cursor: default; }
+  .cap-btn.ghost { background: none; border: 1px solid var(--border2); color: var(--text); }
+  .cap-preview { font-size: 12px; color: var(--text); margin-top: 6px; min-height: 0; }
+  .cap-err { font-size: 11.5px; color: var(--red); margin-top: 4px; }
+  .cap-warn { font-size: 12px; color: var(--amber); margin: 6px 0; line-height: 1.5; }
+  .cap-ok { font-size: 12px; color: var(--green); margin: 6px 0; }
+  .cap-more { margin-top: 6px; }
+  .cap-more summary { cursor: pointer; font-size: 12px; color: var(--accent); }
+  .cap-modal-back { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.62); display: none;
+                    z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
+  .cap-modal-back.open { display: flex; }
+  .cap-modal { background: var(--card); border: 1px solid var(--border2); border-radius: 14px; width: 100%; max-width: 460px;
+               padding: 16px 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+  .cap-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cap-modal-head .cap-eye { position: static; }
+  .cap-mrow { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--text); padding: 6px 0 2px;
+              border-top: 1px solid var(--border); }
+  .cap-mrow b { font-family: var(--font-mono); color: var(--text-strong); text-align: right; }
+  .cap-mrow b small { color: var(--muted); font-weight: 500; }
+  .cap-msub { font-size: 10.5px; color: var(--muted); margin-bottom: 4px; }
+  .cap-mnote { font-size: 11.5px; color: var(--text); margin-top: 10px; line-height: 1.5; }
+  .cap-big { display: none; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 12px; color: var(--amber); line-height: 1.5; }
+  .cap-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .cap-selftest { font-size: 11.5px; color: var(--text); line-height: 1.8; margin-top: 8px; }
 </style>
 </head>
-<body>
+<body class="masked">
 
 <!-- ─── HEADER ─────────────────────────────────────── -->
 <header class="header">
@@ -2026,6 +2080,8 @@
     <a class="research-link" href="/research.html" title="Backtest reference: every strategy on one basis">Research</a>
     <button class="install-btn" id="installBtn" onclick="installApp()" style="display:none"
             title="Install as an app">Install</button>
+    <button class="mask-btn" id="maskBtn" onclick="toggleMask()" title="Show rupee figures" aria-pressed="true"
+            aria-label="Show or hide rupee figures"></button>
     <button class="theme-btn" id="themeBtn" onclick="toggleThemeMenu(event)" title="Change theme"
             aria-haspopup="menu" aria-expanded="false" aria-controls="themeMenu">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2232,6 +2288,7 @@
 
   <!-- ══ PORTFOLIO TAB ══════════════════════════════ -->
   <div class="tab-panel" id="tab-portfolio">
+    <div class="cap-card" id="capCard"><div class="cap-sub">Loading your Swing capital…</div></div>
     <div class="summary-strip">
       <div class="stat-card green">
         <div class="stat-label">Active Slots</div>
@@ -2432,12 +2489,23 @@
       <button class="config-save" onclick="signOut()">Sign out on this device</button>
     </div>
 
+    <div class="config-bar" style="flex-direction:column; align-items:flex-start; gap:8px; margin-top:12px;">
+      <div style="font-size:11.5px; color:var(--text); line-height:1.7;">
+        <b>Capital save self-test.</b> Checks that this site can save your capital figures: it writes, updates and deletes a
+        test file (<code>capital_selftest.json</code>) in the data repo. It never touches <code>capital.json</code>.
+        Best run outside market hours.
+      </div>
+      <button class="config-save" id="capSelfTestBtn" onclick="capSelfTest()">Run the self-test</button>
+      <div class="cap-selftest" id="capSelfTestOut"></div>
+    </div>
+
     <div style="background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; font-size:11px; color:var(--muted); line-height:2; margin-top:12px;">
       <div><span style="color:var(--accent)">radar.json</span> → Radar (scores, stages, latest result per stock)</div>
       <div><span style="color:var(--accent)">results.json</span> → Results (this quarter's filings, ranked)</div>
       <div><span style="color:var(--accent)">announcements_log.csv</span> → FCIS (last 7 days: Action / Watchlist / Radar)</div>
       <div><span style="color:var(--accent)">catalyst_cards.json</span> → Concall growth-trigger badges on every tab</div>
       <div><span style="color:var(--accent)">signals_today.json</span> → Chartink (5-day window), FCIS Action, breadth banner</div>
+      <div><span style="color:var(--accent)">capital.json</span> → your Swing and basket capital (Portfolio and Investment cards; saved from this site)</div>
       <div><span style="color:var(--accent)">positions.json</span> → Portfolio (open positions, stops, tiers)</div>
       <div><span style="color:var(--accent)">position_sizing.json</span> → Sizing (risk throttles, recommended vs actual)</div>
       <div><span style="color:var(--accent)">equity_curve.json</span> → Performance and Sizing (equity curve, drawdown, heat)</div>
@@ -2511,6 +2579,10 @@
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="freshness-badge" id="eqFreshBadge" style="display:none"></span>
+          <div class="equity-period-group" id="eqViewGroup">
+            <button class="inv-period-btn active" onclick="setEqView('pct',this)" title="Return %: runs straight through any capital change you save">%</button>
+            <button class="inv-period-btn" onclick="setEqView('inr',this)" title="Rupee value: steps where you changed your capital">₹</button>
+          </div>
           <div class="equity-period-group" id="eqPeriodGroup">
             <button class="inv-period-btn active" onclick="setEqPeriod('1M',this)">1M</button>
             <button class="inv-period-btn" onclick="setEqPeriod('3M',this)">3M</button>
@@ -3058,6 +3130,7 @@
       25 small caps (₹1,000–5,000 Cr) in the strongest sectors, near their 52-week high, 4% each, at most 6 per sector, rebuilt at
       each month-end while the hold gate is on (research #55, locked spec). It is the basket half of the Swing + Small-strong book.
       The MJ Investment Index it replaces was retired on 28 Nov 2026.</div></div>
+    <div class="cap-card" id="basketCap"><div class="cap-sub">Loading your basket capital…</div></div>
     <div class="empty-state" id="invEmpty">Loading the basket…</div>
     <div id="invBody" style="display:none">
       <div class="sh-score-grid sh-status-strip" id="invStatus"></div>
@@ -3210,6 +3283,17 @@
 
 <!-- ─── TOAST ──────────────────────────────────────── -->
 <div class="toast" id="toast"></div>
+<div class="cap-modal-back" id="capModalBack" onclick="if (event.target === this) capCloseModal()">
+  <div class="cap-modal" role="dialog" aria-modal="true" aria-labelledby="capModalTitle">
+    <div class="cap-modal-head"><div class="cap-title" id="capModalTitle">Save?</div>
+      <button type="button" class="cap-eye" id="capModalEye" onclick="toggleMask()" title="Show rupee figures"></button></div>
+    <div id="capModalBody"></div>
+    <label class="cap-big" id="capBigWrap"><input type="checkbox" id="capBigTick" onchange="capBigTicked()"><span id="capBigText"></span></label>
+    <div class="cap-err" id="capModalErr"></div>
+    <div class="cap-modal-actions"><button type="button" class="cap-btn ghost" onclick="capCloseModal()">Cancel</button>
+      <button type="button" class="cap-btn" id="capModalSave" onclick="capConfirmSave()">Save</button></div>
+  </div>
+</div>
 
 <script>
 // ─── THEMES ───────────────────────────────────────────
@@ -3830,6 +3914,7 @@ async function loadAllData() {
     loadFCIS(),
     loadFcisQuality(),
     loadPortfolio(),
+    loadCapital(),
     loadChartink(),
     loadRS(),
     loadPerf(),
@@ -5722,9 +5807,11 @@ function renderPerf(trades) {
   const avgHold   = trades.length ? Math.round(trades.reduce((s,t) => s + (t.hold_days||0), 0) / trades.length) : 0;
   const dates     = trades.map(t => t.exit_date).filter(Boolean).sort();
 
-  document.getElementById('perfTotalInr').textContent  = (totalInr >= 0 ? '+' : '-') + '₹' + Math.abs(totalInr).toLocaleString('en-IN');
+  // Masked like the capital figures (19 Dec 2026): with the ₹10L base the total
+  // realised ₹ gives away the capital. The % stays visible.
+  document.getElementById('perfTotalInr').innerHTML    = mny((totalInr >= 0 ? '+' : '-') + '₹' + Math.abs(totalInr).toLocaleString('en-IN'));
   document.getElementById('perfTotalInr').style.color  = totalInr >= 0 ? 'var(--green)' : 'var(--red)';
-  document.getElementById('perfTotalPct').textContent  = (totalPct >= 0 ? '+' : '') + totalPct + '% on ₹10L';
+  document.getElementById('perfTotalPct').innerHTML    = (totalPct >= 0 ? '+' : '') + totalPct + '% on ' + mny('₹10L');
   document.getElementById('perfWinRate').textContent   = winRate + '%';
   document.getElementById('perfWinLoss').textContent   = `${wins.length} W / ${losses.length} L`;
   document.getElementById('perfAvgHold').textContent   = avgHold || '—';
@@ -5932,6 +6019,9 @@ function filterPerfTrades(filter, btn) {
 // ─── EQUITY CURVE + DRAWDOWN ───────────────────────────
 let _eqSnapshots = [];   // full all-time series, never filtered — used for max DD
 let _eqPeriod    = '1M';
+let _eqFlows     = [];   // MJ's capital changes (equity_curve.json "flows", 19 Dec 2026)
+let _eqAdj       = [];   // the same snapshots, flow-adjusted (capAdjustSnaps): what every % and drawdown reads
+let _eqView      = 'pct';   // 'pct' runs straight through a capital change; 'inr' steps at it
 
 async function loadEquity() {
   const loadingEl = document.getElementById('eqLoading');
@@ -5942,9 +6032,11 @@ async function loadEquity() {
     const data = JSON.parse(text);
     _eqSnapshots = (data.snapshots || []).slice().sort((a,b) => new Date(a.timestamp) - new Date(b.timestamp));
     if (!_eqSnapshots.length) throw new Error('empty');
+    _eqFlows = (data.flows || []).slice();
+    _eqAdj = capAdjustSnaps(_eqSnapshots, _eqFlows);
     canvas.style.display = 'block'; emptyEl.style.display = 'none'; loadingEl.style.display = 'none';
     renderEquityFreshness(_eqSnapshots[_eqSnapshots.length - 1]);
-    renderDrawdownKpis(_eqSnapshots);
+    renderDrawdownKpis(_eqAdj);
     drawEquityChart(_eqSnapshots, _eqPeriod);
     drawHeatChart(_eqSnapshots, _eqPeriod);
   } catch (e) {
@@ -6004,15 +6096,16 @@ function renderDrawdownKpis(snapshots) {
   if (note && lastSnap.drawdown_pct_from_peak != null && lastSnap.high_water_mark != null) {
     note.style.display = 'block';
     note.innerHTML = `These drawdowns are <b>mark-to-market</b>: open positions' unrealised P&amp;L ` +
-      `included, peak ₹${Math.round(Math.max(...snapshots.map(x => x.total_equity))).toLocaleString('en-IN')}. ` +
+      `included, peak ${mInr(Math.max(...snapshots.map(x => x.total_equity)))}. ` +
       `The <b>Sizing</b> tab's <b>${lastSnap.drawdown_pct_from_peak.toFixed(1)}%</b> counts <b>closed trades only</b> ` +
-      `(peak ₹${Math.round(lastSnap.high_water_mark).toLocaleString('en-IN')}) — that is the one the ` +
-      `position-size brake uses, because open gains can still reverse. The gap is open profit that was given back.`;
+      `(peak ${mInr(lastSnap.high_water_mark)}) — that is the one the ` +
+      `position-size brake uses, because open gains can still reverse. The gap is open profit that was given back.` +
+      (_eqFlows.length ? ' Capital changes you saved count as money in or out, not as gains or falls: every % and drawdown here runs straight through them (rupee peaks are in today\'s money).' : '');
   }
-  document.getElementById('ddCurrentInr').textContent   = '₹' + Math.round(s.curDD_inr).toLocaleString('en-IN');
+  document.getElementById('ddCurrentInr').innerHTML     = mInr(s.curDD_inr);
   document.getElementById('ddCurrentPct').textContent   = s.curDD_pct.toFixed(2) + '% from peak';
   document.getElementById('ddCurrentPctBig').textContent = s.curDD_pct.toFixed(2) + '%';
-  document.getElementById('ddMaxInr').textContent       = '₹' + Math.round(s.maxDD_inr).toLocaleString('en-IN');
+  document.getElementById('ddMaxInr').innerHTML         = mInr(s.maxDD_inr);
   document.getElementById('ddMaxPct').textContent       = s.maxDD_pct.toFixed(2) + '%';
   document.getElementById('ddMaxDate').textContent      = s.maxDD_date
     ? 'on ' + new Date(s.maxDD_date).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'})
@@ -6020,13 +6113,13 @@ function renderDrawdownKpis(snapshots) {
 
   const latest = snapshots[snapshots.length - 1];
   const first  = snapshots[0];
-  document.getElementById('eqCurrentVal').textContent = '₹' + Math.round(latest.total_equity).toLocaleString('en-IN');
+  document.getElementById('eqCurrentVal').innerHTML = mInr(latest.total_equity);
+  // flow-adjusted (snapshots here are _eqAdj): a capital change is not a gain or a loss
   const chg = latest.total_equity - first.total_equity;
   const chgPct = first.total_equity ? (chg / first.total_equity * 100) : 0;
   const chgEl = document.getElementById('eqCurrentChange');
   chgEl.style.color = chg >= 0 ? 'var(--green)' : 'var(--red)';
-  chgEl.textContent = (chg >= 0 ? '+' : '-') + '₹' + Math.round(Math.abs(chg)).toLocaleString('en-IN') +
-                       ' (' + (chgPct >= 0 ? '+' : '') + chgPct.toFixed(2) + '%)';
+  chgEl.innerHTML = mInr(chg, true) + ' (' + (chgPct >= 0 ? '+' : '') + chgPct.toFixed(2) + '%)';
 }
 
 function filterEqByPeriod(snapshots, period) {
@@ -6043,6 +6136,13 @@ function setEqPeriod(period, btn) {
   btn.classList.add('active');
   drawEquityChart(_eqSnapshots, period);
   drawHeatChart(_eqSnapshots, period);
+}
+
+function setEqView(view, btn) {
+  _eqView = view;
+  document.querySelectorAll('#eqViewGroup .inv-period-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawEquityChart(_eqSnapshots, _eqPeriod);
 }
 
 /* Size a canvas for a high-DPR screen without letting its DEVICE-pixel size
@@ -6073,14 +6173,22 @@ function drawEquityChart(snapshots, period) {
   const canvas = document.getElementById('equityCanvas');
   if (!canvas || !snapshots.length) return;
   const filtered = filterEqByPeriod(snapshots, period);
+  // Flow-adjusted twin (same timestamps, same order): returns, peaks and
+  // drawdowns come from it, so a capital change never reads as a gain or a fall.
+  const adjF = filterEqByPeriod(_eqAdj.length === snapshots.length ? _eqAdj : snapshots, period);
+  const pctView = _eqView === 'pct';
   const { ctx, W, H } = sizeCanvas(canvas, 200);
 
   const PAD = {top:16, right:10, bottom:6, left:56};
   const cW = W - PAD.left - PAD.right;
   const cH = H - PAD.top - PAD.bottom;
-  const vals = filtered.map(s => s.total_equity);
+  const adjVals = adjF.map(s => s.total_equity);
+  const rawVals = filtered.map(s => s.total_equity);
+  const vals = pctView ? adjVals : rawVals;
   let runningPeak = -Infinity;
-  const peaks = filtered.map(s => { if (s.total_equity > runningPeak) runningPeak = s.total_equity; return runningPeak; });
+  const adjPeaks = adjVals.map(v => { if (v > runningPeak) runningPeak = v; return runningPeak; });
+  // in the rupee view the peak line is in each day's own money, so it steps with the capital change too
+  const peaks = pctView ? adjPeaks : rawVals.map((v, i) => adjVals[i] ? v * adjPeaks[i] / adjVals[i] : v);
   const eqDates = filtered.map(s => String(s.timestamp).slice(0, 10));
   const eqBm = bmSeries(eqDates, vals[0]);
   const eqBmVals = [].concat.apply([], eqBm.map(b => b.vals.filter(v => v !== null)));
@@ -6096,10 +6204,12 @@ function drawEquityChart(snapshots, period) {
     ctx.strokeStyle = themeColor('border'); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(PAD.left,y); ctx.lineTo(W-PAD.right,y); ctx.stroke();
     ctx.fillStyle = themeColor('muted'); ctx.font = '9px monospace'; ctx.textAlign = 'right';
-    ctx.fillText('₹' + (val/100000).toFixed(1) + 'L', PAD.left-6, y+3);
+    const axisLabel = pctView ? (((val / vals[0]) - 1) * 100 >= 0 ? '+' : '') + (((val / vals[0]) - 1) * 100).toFixed(1) + '%'
+                              : (isMasked() ? '₹ •••' : '₹' + (val/100000).toFixed(1) + 'L');
+    ctx.fillText(axisLabel, PAD.left-6, y+3);
   }
 
-  const isUp = filtered[filtered.length-1].total_equity >= filtered[0].total_equity;
+  const isUp = adjVals[adjVals.length-1] >= adjVals[0];
   const lineCol = isUp ? themeColor('green') : themeColor('red');
 
   // Drawdown shading: fill between running-peak line and equity line wherever equity < peak
@@ -6136,7 +6246,22 @@ function drawEquityChart(snapshots, period) {
   // Midcap 150 / Smallcap 250, rebased to the book's first value (dashed)
   bmDraw(ctx, eqBm, xOf, yOf);
   bmLegend('eqBmLegend', eqBm);
-  bmPanel('eq', eqDates, 'Live book', vals, lineCol);
+  bmPanel('eq', eqDates, 'Live book', adjVals, lineCol);   // falls and returns: always flow-adjusted
+
+  // Capital changes MJ saved: a marker where each one lands
+  _eqFlows.forEach(f => {
+    let at = -1;
+    for (let i = 0; i < filtered.length; i++) { if (capFlowLater(filtered[i].timestamp, f.at)) { at = i; break; } }
+    if (at < 0) return;
+    const fx = xOf(at);
+    ctx.setLineDash([2,3]); ctx.strokeStyle = themeColor('accent'); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(fx, PAD.top); ctx.lineTo(fx, PAD.top + cH); ctx.stroke(); ctx.setLineDash([]);
+    const lbl = pctView ? 'Capital changed (not a gain or loss)'
+      : 'Capital changed ' + (isMasked() ? '₹ ••• → ₹ •••' : inrFmt(f.old) + ' → ' + inrFmt(f.new));
+    ctx.font = '9px monospace'; ctx.fillStyle = themeColor('accent');
+    ctx.textAlign = fx > W * 0.6 ? 'right' : 'left';
+    ctx.fillText(lbl, fx + (fx > W * 0.6 ? -4 : 4), PAD.top + 9);
+  });
 
   // End dot with glow
   const lx = xOf(filtered.length-1), ly = yOf(vals[vals.length-1]);
@@ -6163,9 +6288,10 @@ function drawEquityChart(snapshots, period) {
     filtered.forEach((s,i) => { const d = Math.abs(xOf(i) - relX); if (d < best) { best = d; nearest = i; } });
     const s = filtered[nearest];
     const d = new Date(s.timestamp);
+    const sincePct = adjVals[0] ? (adjVals[nearest] / adjVals[0] - 1) * 100 : 0;
     tooltip.innerHTML = `<div class="tt-date">${d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
-      <div class="tt-val">₹${Math.round(s.total_equity).toLocaleString('en-IN')}</div>
-      <div style="color:var(--muted);margin-top:2px">Realized ₹${Math.round(s.realized_pnl).toLocaleString('en-IN')} · Unrealized ₹${Math.round(s.unrealized_pnl).toLocaleString('en-IN')}</div>`;
+      <div class="tt-val">${pctView ? (sincePct >= 0 ? '+' : '') + sincePct.toFixed(2) + '% since ' + new Date(filtered[0].timestamp).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : mInr(s.total_equity)}</div>
+      <div style="color:var(--muted);margin-top:2px">${pctView ? 'Value ' + mInr(s.total_equity) + ' · ' : ''}Realized ${mInr(s.realized_pnl)} · Unrealized ${mInr(s.unrealized_pnl)}</div>`;
     const tx = Math.min(Math.max(xOf(nearest) - 60, 4), W - 170);
     tooltip.style.left = tx + 'px';
     tooltip.style.top  = (yOf(vals[nearest]) - 58) + 'px';
@@ -6255,8 +6381,8 @@ function drawHeatChart(snapshots, period) {
 
   // Headline: latest heat reading
   const latest = withHeat[withHeat.length - 1];
-  document.getElementById('heatCurrentVal').textContent =
-    '₹' + Math.round(latest.actual_heat_inr||0).toLocaleString('en-IN') + ' (' + (latest.actual_heat_pct||0).toFixed(1) + '%)';
+  document.getElementById('heatCurrentVal').innerHTML =
+    mInr(latest.actual_heat_inr||0) + ' (' + (latest.actual_heat_pct||0).toFixed(1) + '%)';
   document.getElementById('heatCurrentSub').textContent =
     'recommended ' + (latest.recommended_heat_pct||0).toFixed(1) + '%';
 }
@@ -6282,7 +6408,7 @@ async function loadSizing() {
         .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
       latestSnap = snaps.length ? snaps[snaps.length - 1] : null;
       // The Performance tab's figure, so the two can sit side by side here.
-      if (snaps.length) mtmDD = computeDrawdownStats(snaps);
+      if (snaps.length) mtmDD = computeDrawdownStats(capAdjustSnaps(snaps, eqData.flows || []));   // flow-adjusted
     } catch (e) { /* non-fatal — strip just omits HWM/drawdown if unavailable */ }
 
     renderRiskStateStrip(data, latestSnap, mtmDD);
@@ -6333,7 +6459,7 @@ function renderRiskStateStrip(data, snap, mtmDD) {
   const ecMult   = data.equity_curve_multiplier != null ? data.equity_curve_multiplier : 1.0;
   const ddMult   = data.drawdown_multiplier != null ? data.drawdown_multiplier : 1.0;
   const effRisk  = data.effective_risk_pct != null ? data.effective_risk_pct : 1.0;
-  const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const fmt = n => mInr(n);   // masked with the header eye (19 Dec 2026)
 
   const ma20  = snap && snap.equity_curve_ma20 != null ? fmt(snap.equity_curve_ma20) : '—';
   const hwm   = snap && snap.high_water_mark != null ? fmt(snap.high_water_mark) : '—';
@@ -6393,7 +6519,7 @@ function renderSizing(data, sectorMap) {
   const recommendedHeatPct = capitalBase ? (recommendedHeat / capitalBase * 100) : 0;
 
   const totalUnrealized = positions.reduce((s,p) => s + (p.unrealized_pnl||0), 0);
-  const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const fmt = n => mInr(n);   // masked with the header eye (19 Dec 2026)
 
   document.getElementById('sizingSummaryBar').innerHTML = `
     <div class="sizing-summary-item">
@@ -6459,34 +6585,482 @@ function renderSizing(data, sectorMap) {
         <div class="sizing-compare">
           <div class="sizing-compare-block">
             <div class="sizing-compare-label">Recommended</div>
-            <div class="sizing-compare-val recommended">₹${Math.round(p.recommended_capital).toLocaleString('en-IN')}</div>
+            <div class="sizing-compare-val recommended">${mInr(p.recommended_capital)}</div>
             <div style="font-size:10px;color:var(--muted)">${p.recommended_qty} qty</div>
           </div>
           <div class="sizing-compare-block">
             <div class="sizing-compare-label">Actual</div>
-            <div class="sizing-compare-val">₹${Math.round(p.actual_capital_deployed).toLocaleString('en-IN')}</div>
+            <div class="sizing-compare-val">${mInr(p.actual_capital_deployed)}</div>
             <div style="font-size:10px;color:var(--muted)">${p.actual_qty} qty</div>
           </div>
         </div>
         <div class="sizing-risk-row">
           <div class="sizing-risk-block">
             <div class="sizing-risk-label">Risk if Stop Hit — Actual</div>
-            <div class="sizing-risk-val actual">₹${Math.round(actualRisk).toLocaleString('en-IN')}</div>
+            <div class="sizing-risk-val actual">${mInr(actualRisk)}</div>
           </div>
           <div class="sizing-risk-block">
             <div class="sizing-risk-label">Risk if Stop Hit — Recommended</div>
-            <div class="sizing-risk-val recommended">₹${Math.round(recRisk).toLocaleString('en-IN')}</div>
+            <div class="sizing-risk-val recommended">${mInr(recRisk)}</div>
           </div>
         </div>
       </div>
       <div class="sizing-right">
-        <div class="sizing-pnl ${pnlCls}">${p.unrealized_pnl>=0?'+':'-'}₹${Math.round(Math.abs(p.unrealized_pnl)).toLocaleString('en-IN')}</div>
+        <div class="sizing-pnl ${pnlCls}">${mInr(p.unrealized_pnl, true)}</div>
         <div class="sizing-pnl-pct">${p.unrealized_pnl_pct>=0?'+':''}${p.unrealized_pnl_pct}%</div>
         <div class="sizing-cap-strip"><div class="sizing-cap-fill" style="width:${fillPct}%"></div></div>
       </div>
     </div>`;
   }).join('');
 }
+
+// ─── CAPITAL FIGURES (MJ, 19 Dec 2026) ───────────────────────────────────────
+// MJ sets two figures here: Swing capital (Portfolio tab) and the Small-strong
+// basket's capital (Investment tab). The Worker saves them in capital.json
+// (POST /api/capital); the live bot sizes every live Swing trade from
+// swing.amount + realised P&L of live trades closed since the save, and
+// records each change as money in or out (equity_curve.json "flows").
+// Rupee figures that show his capital are masked by default: body.masked,
+// toggled by the eye in the header, and masked again on every page load.
+// Plain functions and string building only: no nullish or optional-chaining
+// operators and no nested template literals (older Android Chrome).
+var CAP_MIN = 100000, CAP_MAX = 50000000, CAP_BIG = 0.25;
+var CAP_HEAT_CAP = 7, CAP_SLOTS = 7, CAP_LARGEST_STOP = 0.05, CAP_LEGACY_RISK = 10000;
+var CAP_PER_STOCK = 0.04, CAP_TRIM_AT = 0.10, CAP_TRIM_TO = 0.08;
+var MASK_TEXT = '₹ ••,••,•••';
+var EYE_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYE_OFF_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+var _cap = {state: 'loading', file: null, error: '', open: [], trades: [], sizing: null, shSizing: null};
+var _capPending = null;
+
+function inrFmt(n) { return '₹' + Math.round(Math.abs(n)).toLocaleString('en-IN'); }
+function mny(text) {
+  return '<span class="mny"><span class="mv">' + text + '</span><span class="mm">' + MASK_TEXT + '</span></span>';
+}
+function mInr(n, signed) {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  var s = inrFmt(n);
+  if (signed) s = (n >= 0 ? '+' : '-') + s;
+  else if (n < 0) s = '-' + s;
+  return mny(s);
+}
+function isMasked() { return document.body.classList.contains('masked'); }
+function setMaskUi() {
+  var on = isMasked();
+  ['maskBtn', 'capModalEye'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (!b) return;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.title = on ? 'Show rupee figures' : 'Hide rupee figures';
+    b.innerHTML = on ? EYE_OFF_SVG : EYE_SVG;
+  });
+}
+function toggleMask() {
+  document.body.classList.toggle('masked');
+  setMaskUi();
+  try { if (_eqSnapshots.length) drawEquityChart(_eqSnapshots, _eqPeriod); } catch (e) { /* chart redraw only */ }
+}
+
+// Flow-adjusted equity (the bot's capital_setting.adjust_points): each value
+// recorded before a capital change is scaled by that change's new / old, so a
+// deposit is not a gain and a withdrawal is not a fall. Same timestamps, same
+// order; with no flows the snapshots come back unchanged.
+function capTs(s) {
+  var t = Date.parse(String(s || ''));
+  return isNaN(t) ? null : t;
+}
+function capFlowLater(flowAt, ts) {
+  var a = capTs(flowAt), b = capTs(ts);
+  if (a !== null && b !== null) return a > b;
+  return String(flowAt) > String(ts);
+}
+function capFlowRatio(f, field) {
+  var oldV = +f.old || 0, newV = +f.new || 0;
+  if (field === 'total_equity') { var op = +f.open_pnl || 0; oldV += op; newV += op; }
+  return (oldV > 0 && newV > 0) ? newV / oldV : 1;
+}
+function capAdjustSnaps(snaps, flows) {
+  var fl = (flows || []).filter(function (f) { return f && f.at; });
+  if (!fl.length) return snaps;
+  return snaps.map(function (s) {
+    var kT = 1, kC = 1;
+    fl.forEach(function (f) {
+      if (capFlowLater(f.at, s.timestamp)) { kT *= capFlowRatio(f, 'total_equity'); kC *= capFlowRatio(f, 'capital_base'); }
+    });
+    var o = {};
+    Object.keys(s).forEach(function (k) { o[k] = s[k]; });
+    o.raw_total_equity = s.total_equity;
+    if (typeof s.total_equity === 'number') o.total_equity = s.total_equity * kT;
+    if (typeof s.capital_base === 'number') o.capital_base = s.capital_base * kC;
+    return o;
+  });
+}
+
+function capParse(v) {
+  var s = String(v || '').replace(/[₹,\s]/g, '');
+  if (!/^\d+$/.test(s)) return null;
+  return parseInt(s, 10);
+}
+function capClosedAfter(t, setAt) {
+  var d = String(t.exit_date || '').slice(0, 10);
+  if (!d || !setAt) return false;
+  var sd = String(setAt).slice(0, 10), st = String(setAt).slice(11, 16);
+  var tm = String(t.exit_time || '').trim().slice(0, 5);
+  if (tm) return (d + ' ' + tm) > (sd + ' ' + st);
+  return d > sd;
+}
+function capSetDate(setAt) {
+  var d = new Date(String(setAt || '').replace(' ', 'T') + ':00+05:30');
+  return isNaN(d.getTime()) ? null : d;
+}
+function capSetLabel(setAt) {
+  var d = capSetDate(setAt);
+  if (!d) return String(setAt || '');
+  return d.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata'}) + ', ' +
+    d.toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'});
+}
+
+/* Everything the two cards show, worked out the way the bot does it. */
+function capFigures() {
+  var f = _cap.file, sw = f && f.swing ? f.swing : null, bk = f && f.basket ? f.basket : null;
+  var cost = 0, unreal = 0, heat = 0;
+  _cap.open.forEach(function (p) {
+    var entry = +p.entry_price || 0, qty = +p.qty || 0, cur = +(p.current_price || p.entry_price) || 0;
+    var alloc = +p.capital_allocated || 0;
+    cost += qty ? entry * qty : alloc;
+    unreal += qty ? (cur - entry) * qty : (+p.unrealised_pct || 0) / 100 * alloc;
+    heat += (p.risk_inr !== undefined && p.risk_inr !== null) ? +p.risk_inr : CAP_LEGACY_RISK;
+  });
+  cost = Math.round(cost);
+  var realised = null;
+  if (sw) {
+    realised = 0;
+    _cap.trades.forEach(function (t) { if (capClosedAfter(t, sw.set_at_ist)) realised += +t.pnl_inr || 0; });
+  }
+  var defaultCap = _cap.sizing && typeof _cap.sizing.capital_base === 'number' ? _cap.sizing.capital_base : null;
+  var capNow = sw ? sw.amount + realised : defaultCap;
+  var sh = _cap.shSizing || {};
+  var eff = typeof sh.effective_risk_pct === 'number' ? sh.effective_risk_pct : 1.4;
+  var base = typeof sh.base_risk_pct === 'number' && sh.base_risk_pct > 0 ? sh.base_risk_pct : 1.4;
+  return {sw: sw, bk: bk, cost: cost, unreal: unreal, heat: heat, realised: realised, defaultCap: defaultCap,
+          capNow: capNow, free: capNow === null ? null : capNow - cost, slots: _cap.open.length,
+          eff: eff, base: base, throttle: eff / base};
+}
+function capRisk(capital, fig) { return capital * fig.eff / 100; }
+
+async function loadCapital() {
+  var names = ['capital.json', 'positions.json', 'trade_history.json', 'position_sizing.json', 'shadow/position_sizing.json'];
+  var got = await Promise.allSettled(names.map(function (n) { return ghFetch(n).then(function (t) { return JSON.parse(t); }); }));
+  var val = function (i) { return got[i].status === 'fulfilled' ? got[i].value : null; };
+  if (got[0].status === 'fulfilled') { _cap.file = val(0); _cap.state = 'saved'; _cap.error = ''; }
+  else {
+    var msg = String(got[0].reason && got[0].reason.message || '');
+    _cap.file = null;
+    _cap.state = msg.indexOf('HTTP 404') >= 0 ? 'default' : 'error';
+    _cap.error = msg;
+  }
+  var pos = val(1);
+  var raw = pos ? (Array.isArray(pos) ? pos : (pos.positions || [])) : [];
+  _cap.open = raw.filter(function (p) { return !p.status || p.status === 'open'; });
+  var h = val(2);
+  _cap.trades = h ? (Array.isArray(h) ? h : (h.trades || [])) : [];
+  _cap.sizing = val(3);
+  _cap.shSizing = val(4);
+  renderCapCard();
+  try { renderBasketCap(); } catch (e) { console.warn('[basket capital] not rendered', e); }
+}
+
+function capItem(label, value, sub) {
+  return '<div class="cap-item"><div class="cap-l">' + label + '</div><div class="cap-v">' + value + '</div>' +
+    (sub ? '<div class="cap-s">' + sub + '</div>' : '') + '</div>';
+}
+function capInput(id, label, which) {
+  return '<label class="cap-label" for="' + id + '">' + label + '</label>' +
+    '<div class="cap-form"><span class="cap-input-wrap">' +
+    '<input class="cap-input" id="' + id + '" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" ' +
+    'placeholder="e.g. 15,00,000" oninput="capPreview(\'' + which + '\')">' +
+    '<button type="button" class="cap-eye" title="Show what you typed" onclick="capEye(\'' + id + '\', this)">' + EYE_SVG + '</button>' +
+    '</span><button type="button" class="cap-btn" onclick="capOpenSave(\'' + which + '\')">Save…</button></div>' +
+    '<div class="cap-preview" id="' + id + 'Preview"></div><div class="cap-err" id="' + id + 'Err"></div>';
+}
+function capEye(id, btn) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  btn.innerHTML = show ? EYE_OFF_SVG : EYE_SVG;
+  btn.title = show ? 'Hide what you typed' : 'Show what you typed';
+}
+function capKeep(id) {
+  var el = document.getElementById(id);
+  return el ? {v: el.value, t: el.type} : null;
+}
+function capRestore(id, k) {
+  var el = document.getElementById(id);
+  if (!el || !k) return;
+  el.value = k.v;
+  if (k.t === 'text') { el.type = 'text'; var b = el.parentNode.querySelector('.cap-eye'); if (b) b.innerHTML = EYE_OFF_SVG; }
+}
+
+function renderCapCard() {
+  var el = document.getElementById('capCard');
+  if (!el) return;
+  var keep = capKeep('capSwingInput');
+  var det = document.getElementById('capSwingMore');
+  var wasOpen = det ? det.open : false;
+  var fig = capFigures();
+  var head = '<div class="cap-head"><div class="cap-title">💼 Swing capital</div>' +
+    '<div class="cap-sub">your own money for the Swing half · the bot sizes every new live buy from it</div></div>';
+  var body = '';
+  if (_cap.state === 'loading') {
+    body = '<div class="cap-sub">Loading…</div>';
+  } else if (_cap.state === 'error') {
+    body = '<div class="cap-warn">capital.json could not be read (' + shEsc(_cap.error) + '). The bot keeps using its last good figure; try Refresh.</div>';
+  } else if (fig.sw) {
+    var risk = capRisk(fig.capNow, fig);
+    var heatPct = fig.capNow ? fig.heat / fig.capNow * 100 : 0;
+    body = '<div class="cap-grid">' +
+      capItem('Figure you set', mInr(fig.sw.amount), 'set ' + shEsc(capSetLabel(fig.sw.set_at_ist))) +
+      capItem('Realised since then', mInr(fig.realised, true), 'live trades closed after the save') +
+      capItem('Unrealised now', mInr(fig.unreal, true), fig.slots + ' open position' + (fig.slots === 1 ? '' : 's')) +
+      capItem('Capital now', mInr(fig.capNow), 'figure + realised since') +
+      capItem('Free cash', mInr(fig.free), 'capital now − cost of open positions') +
+      capItem('Risk used', heatPct.toFixed(1) + '% <small>of ' + CAP_HEAT_CAP + '%</small>', 'sum of open positions\' risk') +
+      capItem('Slots used', fig.slots + ' <small>of ' + CAP_SLOTS + '</small>', '') +
+      '</div>' +
+      '<div class="cap-line">Next trade risks ' + mInr(risk) + ' (1.40% × capital × the shadow\'s throttle now, ' +
+      fig.throttle.toFixed(2).replace(/\.?0+$/, '') + '×); largest position at a 5% stop ' + mInr(risk / CAP_LARGEST_STOP) + '.</div>';
+  } else {
+    body = '<div class="cap-default">Using the default: ' + (fig.defaultCap === null ? '—' : mInr(fig.defaultCap)) +
+      ' (₹10 lakh + realised profits). Nothing changes for the bot until you save your own figure.</div>' +
+      '<div class="cap-grid">' +
+      capItem('Risk used', (fig.defaultCap ? (fig.heat / fig.defaultCap * 100).toFixed(1) : '0.0') + '% <small>of ' + CAP_HEAT_CAP + '%</small>', '') +
+      capItem('Slots used', fig.slots + ' <small>of ' + CAP_SLOTS + '</small>', '') + '</div>';
+  }
+  var form = capInput('capSwingInput', 'Swing cash in Zerodha now (include money parked in a liquid ETF, leave out basket money)', 'swing') +
+    '<div class="cap-sub">The page adds what was paid for the bot\'s open live Swing positions (' + mInr(fig.cost) + ', ' + fig.slots +
+    ' open) and saves the total. It takes effect at the bot\'s next run (decisions at 2:40 pm); open positions are never resized.</div>';
+  if (_cap.state !== 'loading' && _cap.state !== 'error') {
+    body += fig.sw ? '<details class="cap-more" id="capSwingMore"' + (wasOpen ? ' open' : '') + '><summary>Change the Swing figure</summary>' + form + '</details>'
+                   : form;
+  }
+  el.innerHTML = head + body;
+  capRestore('capSwingInput', keep);
+  if (keep && keep.v) capPreview('swing');
+}
+
+function capPreview(which) {
+  var id = which === 'swing' ? 'capSwingInput' : 'capBasketInput';
+  var el = document.getElementById(id), out = document.getElementById(id + 'Preview');
+  if (!el || !out) return;
+  var v = capParse(el.value);
+  if (v === null) { out.innerHTML = ''; return; }
+  if (which === 'swing') {
+    var fig = capFigures();
+    out.innerHTML = mInr(v) + ' cash + ' + mInr(fig.cost) + ' in open positions = <b>' + mInr(v + fig.cost) + '</b> will be saved';
+  } else {
+    out.innerHTML = '<b>' + mInr(v) + '</b> will be saved · per stock (4%) ' + mInr(v * CAP_PER_STOCK);
+  }
+}
+
+function capOpenSave(which) {
+  var id = which === 'swing' ? 'capSwingInput' : 'capBasketInput';
+  var err = document.getElementById(id + 'Err');
+  var v = capParse((document.getElementById(id) || {}).value);
+  if (v === null) { err.textContent = 'Type the amount in whole rupees, e.g. 1500000 or 15,00,000.'; return; }
+  var fig = capFigures();
+  var amount = which === 'swing' ? v + fig.cost : v;
+  if (amount < CAP_MIN || amount > CAP_MAX) {
+    err.textContent = 'The figure to save must be between ₹1,00,000 and ₹5,00,00,000' + (which === 'swing' ? ' (cash + open positions).' : '.');
+    return;
+  }
+  err.textContent = '';
+  var body = which === 'swing'
+    ? {which: 'swing', amount: amount, free_cash_entered: v, open_cost_at_save: fig.cost}
+    : {which: 'basket', amount: amount};
+  var rec = _cap.file && _cap.file[which] ? _cap.file[which] : null;
+  var saved = rec && typeof rec.amount === 'number' ? rec.amount : null;
+  var big = saved !== null && Math.abs(amount - saved) / saved > CAP_BIG;
+  _capPending = {which: which, body: body, big: big};
+  var rows;
+  if (which === 'swing') {
+    var risk = capRisk(amount, fig);
+    var oldTxt = saved !== null ? mInr(saved) : (fig.defaultCap === null ? '—' : mInr(fig.defaultCap) + ' <small>(the default)</small>');
+    rows = '<div class="cap-mrow"><span>Swing capital</span><b>' + oldTxt + ' → ' + mInr(amount) + '</b></div>' +
+      '<div class="cap-msub">your cash ' + mInr(v) + ' + open live Swing positions at cost ' + mInr(fig.cost) + '</div>' +
+      '<div class="cap-mrow"><span>Next trade\'s risk</span><b>' + mInr(risk) + '</b></div>' +
+      '<div class="cap-msub">1.40% × capital × the shadow\'s throttle now (' + fig.throttle.toFixed(2).replace(/\.?0+$/, '') + '×)</div>' +
+      '<div class="cap-mrow"><span>Largest position at a 5% stop</span><b>' + mInr(risk / CAP_LARGEST_STOP) + '</b></div>' +
+      '<div class="cap-mnote">Takes effect at the bot\'s next run (decisions at 2:40 pm). Open positions are not resized.</div>';
+  } else {
+    rows = '<div class="cap-mrow"><span>Basket capital</span><b>' + (saved !== null ? mInr(saved) : 'not set') + ' → ' + mInr(amount) + '</b></div>' +
+      '<div class="cap-mrow"><span>Per stock (4%)</span><b>' + mInr(amount * CAP_PER_STOCK) + '</b></div>' +
+      '<div class="cap-mrow"><span>Trim line</span><b>above ' + mInr(amount * CAP_TRIM_AT) + ' → back to ' + mInr(amount * CAP_TRIM_TO) + '</b></div>' +
+      '<div class="cap-mnote">For your own basket orders. The basket model and the bot\'s trading do not change.</div>';
+  }
+  document.getElementById('capModalTitle').textContent = which === 'swing' ? 'Save your Swing capital?' : 'Save your basket capital?';
+  document.getElementById('capModalBody').innerHTML = rows;
+  var bw = document.getElementById('capBigWrap'), tick = document.getElementById('capBigTick');
+  tick.checked = false;
+  if (big) {
+    var pct = (amount - saved) / saved * 100;
+    document.getElementById('capBigText').textContent = 'This changes the saved figure by ' + (pct > 0 ? '+' : '') + pct.toFixed(1) +
+      '% (more than 25%). Tick to confirm it is right.';
+    bw.style.display = 'flex';
+  } else {
+    bw.style.display = 'none';
+  }
+  document.getElementById('capModalErr').textContent = '';
+  var sb = document.getElementById('capModalSave');
+  sb.disabled = big; sb.textContent = 'Save';
+  document.getElementById('capModalBack').classList.add('open');
+  setMaskUi();
+}
+function capBigTicked() {
+  document.getElementById('capModalSave').disabled = !document.getElementById('capBigTick').checked;
+}
+function capCloseModal() {
+  document.getElementById('capModalBack').classList.remove('open');
+  _capPending = null;
+}
+async function capConfirmSave() {
+  var p = _capPending;
+  if (!p) return;
+  var btn = document.getElementById('capModalSave'), err = document.getElementById('capModalErr');
+  var body = JSON.parse(JSON.stringify(p.body));
+  if (p.big) {
+    if (!document.getElementById('capBigTick').checked) { err.textContent = 'Tick the box to confirm the big change.'; return; }
+    body.confirm_big_change = true;
+  }
+  btn.disabled = true; btn.textContent = 'Saving…'; err.textContent = '';
+  var res = null, out = null;
+  try {
+    res = await fetch('/api/capital', {method: 'POST', credentials: 'same-origin', cache: 'no-store',
+                                       headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+    try { out = await res.json(); } catch (e) { out = null; }
+  } catch (e) {
+    err.textContent = 'Not saved: no connection. Nothing changed.';
+    btn.disabled = false; btn.textContent = 'Save';
+    return;
+  }
+  if (res.status === 401) { location.reload(); return; }
+  if (res.ok && out && out.ok) {
+    _cap.file = out.capital; _cap.state = 'saved';
+    delete _ghCache['capital.json'];
+    var inp = document.getElementById(p.which === 'swing' ? 'capSwingInput' : 'capBasketInput');
+    if (inp) inp.value = '';
+    capCloseModal();
+    renderCapCard();
+    try { renderBasketCap(); } catch (e) { /* basket card only */ }
+    showToast((p.which === 'swing' ? 'Swing' : 'Basket') + ' capital saved', 'success');
+    return;
+  }
+  if (res.status === 409 && out && out.needs_confirm) {
+    p.big = true;
+    document.getElementById('capBigText').textContent = 'The saved figure changes by more than 25%. Tick to confirm it is right.';
+    document.getElementById('capBigWrap').style.display = 'flex';
+    err.textContent = 'Confirm the big change, then Save again.';
+    btn.textContent = 'Save';
+    btn.disabled = !document.getElementById('capBigTick').checked;
+    return;
+  }
+  if (out && out.github_status) {
+    err.textContent = 'Not saved: the website\'s GitHub key can\'t write to the data repo (GitHub answered ' + out.github_status + '). Nothing changed.';
+  } else {
+    err.textContent = 'Not saved: ' + ((out && out.error) ? out.error : ('HTTP ' + res.status)) + '. Nothing changed.';
+  }
+  btn.disabled = false; btn.textContent = 'Save';
+}
+
+// Basket capital (Investment tab). For MJ's own basket orders only: the paper
+// basket model and the bot are unchanged.
+function capMonthEnd(now) {
+  var b = typeof ssBook === 'function' ? ssBook() : null;
+  if (b && b.next_rebuild) {
+    var d = new Date(b.next_rebuild + 'T15:30:00+05:30');
+    if (!isNaN(d.getTime())) return d;
+  }
+  return new Date(now.getFullYear(), now.getMonth() + 1, 0, 15, 30);
+}
+function renderBasketCap() {
+  var el = document.getElementById('basketCap');
+  if (!el) return;
+  var keep = capKeep('capBasketInput');
+  var det = document.getElementById('capBasketMore');
+  var wasOpen = det ? det.open : false;
+  var fig = capFigures();
+  var head = '<div class="cap-head"><div class="cap-title">🧺 Basket capital</div>' +
+    '<div class="cap-sub">your own money for the Small-strong half · 25 names at 4% each</div></div>';
+  var body = '';
+  if (_cap.state === 'loading') {
+    body = '<div class="cap-sub">Loading…</div>';
+  } else if (_cap.state === 'error') {
+    body = '<div class="cap-warn">capital.json could not be read (' + shEsc(_cap.error) + '). Try Refresh.</div>';
+  } else if (fig.bk) {
+    var amt = fig.bk.amount, per = amt * CAP_PER_STOCK;
+    var now = new Date(), setD = capSetDate(fig.bk.set_at_ist);
+    var age = setD ? Math.floor((now.getTime() - setD.getTime()) / 86400000) : null;
+    var me = capMonthEnd(now), daysLeft = Math.ceil((me.getTime() - now.getTime()) / 86400000);
+    body = '<div class="cap-grid">' +
+      capItem('Basket capital', mInr(amt), 'set ' + shEsc(capSetLabel(fig.bk.set_at_ist)) + (age !== null ? ' · ' + age + ' day' + (age === 1 ? '' : 's') + ' ago' : '')) +
+      capItem('Per stock (4%)', mInr(per), 'the amount for each name') +
+      capItem('Trim line', 'above ' + mInr(amt * CAP_TRIM_AT), '10% of the basket: sell back to ' + mInr(amt * CAP_TRIM_TO) + ' (8%)') +
+      '</div>';
+    if (age !== null && age > 30 && daysLeft >= 0 && daysLeft <= 7) {
+      body += '<div class="cap-warn">Your basket figure is ' + age + ' days old. Update it before the month-end rebuild (' +
+        me.toLocaleDateString('en-IN', {day: 'numeric', month: 'short'}) + ').</div>';
+    }
+    var b = typeof ssBook === 'function' ? ssBook() : null;
+    var rows = b && (b.holdings || []).length ? ssHoldRows() : [];
+    if (rows.length) {
+      rows = rows.slice().sort(function (x, y) { return x.symbol < y.symbol ? -1 : 1; });
+      body += '<div class="sh-table-wrap"><table class="sh-tbl"><thead><tr><th>Stock</th><th class="num">Price now</th>' +
+        '<th class="num">₹ at 4%</th><th class="num">Shares at 4%</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          var px = +r.px;
+          var n = px > 0 ? Math.floor(per / px) : null;
+          return '<tr><td><b>' + shEsc(r.symbol) + '</b></td><td class="num">₹' +
+            px.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) +
+            '<div class="ss-tag' + (r.live ? ' live' : '') + '">' + shEsc(r.tag) + '</div></td>' +
+            '<td class="num">' + mInr(per) + '</td><td class="num">' + (n === null ? '—' : n.toLocaleString('en-IN')) + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<div class="sh-note">Shares = the 4% amount ÷ the price now, rounded down. The names are the paper basket\'s current holdings.</div>';
+    } else {
+      body += '<div class="sh-note">The paper basket holds no names right now, so there is nothing to size.</div>';
+    }
+  } else {
+    body = '<div class="cap-default">No basket figure saved yet. Save one to see the amount per stock and the trim line.</div>';
+  }
+  var form = capInput('capBasketInput', 'Basket\'s total value now (holdings at market price + basket cash)', 'basket');
+  if (_cap.state !== 'loading' && _cap.state !== 'error') {
+    body += fig.bk ? '<details class="cap-more" id="capBasketMore"' + (wasOpen ? ' open' : '') + '><summary>Change the basket figure</summary>' + form + '</details>'
+                   : form;
+  }
+  el.innerHTML = head + body;
+  capRestore('capBasketInput', keep);
+  if (keep && keep.v) capPreview('basket');
+}
+
+// Config tab: run the Worker's self-test (capital_selftest.json only).
+async function capSelfTest() {
+  var out = document.getElementById('capSelfTestOut'), btn = document.getElementById('capSelfTestBtn');
+  btn.disabled = true; out.innerHTML = 'Running…';
+  try {
+    var res = await fetch('/api/capital/selftest', {method: 'POST', credentials: 'same-origin', cache: 'no-store',
+                                                    headers: {'content-type': 'application/json'}, body: '{}'});
+    var r = await res.json();
+    out.innerHTML = '<div class="' + (r.ok ? 'cap-ok' : 'cap-warn') + '">' + (r.ok ? 'Passed' : 'Failed') +
+      (r.error ? ': ' + shEsc(r.error) + (r.github_status ? ' (GitHub ' + r.github_status + ')' : '') : '') +
+      ' · key: ' + shEsc(r.key_name || 'none') + ' (' + shEsc(r.key_kind || '') + ') · capital.json touched: ' + (r.capital_json_touched ? 'yes' : 'no') + '</div>' +
+      (r.steps || []).map(function (s) {
+        return '<div>' + (s.ok ? '✅' : '❌') + ' ' + shEsc(s.step) + (s.status ? ' <small>(' + s.status + ')</small>' : '') + '</div>';
+      }).join('');
+  } catch (e) {
+    out.innerHTML = '<div class="cap-warn">Could not run: ' + shEsc(e.message) + '</div>';
+  }
+  btn.disabled = false;
+}
+setMaskUi();
 
 updateMarketStatus();
 setInterval(updateMarketStatus, 60000);
@@ -7673,6 +8247,7 @@ function renderInvTab(c) {
   renderInvSectors();
   renderInvChart();
   renderInvCands();
+  try { renderBasketCap(); } catch (e) { console.warn('[basket capital] not rendered', e); }
 }
 function renderInvSectors() {
   const b = ssBook() || {};

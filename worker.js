@@ -19,6 +19,7 @@
  *   GET /api/data/<file>                   -> a file from the data repo
  *   POST /api/capital                      -> save MJ's Swing or basket capital (capital.json)
  *   POST /api/capital/selftest             -> the same write path on capital_selftest.json, then delete it
+ *   GET /api/bse-test?day=YYYYMMDD         -> does BSE answer Cloudflare? one day's announcements (Dec 2026)
  *   GET|POST /login, GET /logout           -> the password gate
  * Anything else falls through to the static assets.
  *
@@ -698,6 +699,95 @@ function withAssetHeaders(res, pathname) {
   return out;
 }
 
+/* ─── BSE from Cloudflare: a test (Dec 2026) ───────────────────────────────
+   BSE refuses GitHub's runners, so FCIS reads BSE from a feed the laptop
+   pushes each morning, and a day the laptop misses is a gap. This page asks
+   BSE for one day the way the fetcher does (cookie page first, then the
+   announcement API with Chrome's headers) and reports what came back, to
+   learn whether a Cloudflare Worker can be FCIS's BSE source. Behind the
+   password gate like every /api/ path; read-only; no secrets involved.
+   One day is at most 1 + BSE_TEST_PAGES subrequests (free plan cap: 50). */
+const BSE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+  + "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const BSE_COOKIE_PAGE = "https://www.bseindia.com/corporates/ann.html";
+const BSE_API = "https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w";
+const BSE_TEST_PAGES = 30;   // 50 filings a page; a normal day is 500-800 filings
+
+function setCookies(res) {
+  const h = res.headers;
+  if (typeof h.getSetCookie === "function") return h.getSetCookie();
+  if (typeof h.getAll === "function") { try { return h.getAll("set-cookie"); } catch (e) { /* not Cloudflare */ } }
+  const one = h.get("set-cookie");
+  return one ? [one] : [];
+}
+
+async function handleBseTest(request, url) {
+  if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
+  const day = url.searchParams.get("day") || "";
+  if (!/^20\d{6}$/.test(day)) return json({ error: "day must be YYYYMMDD" }, 400);
+  const pagesWanted = Math.min(BSE_TEST_PAGES, Math.max(1, parseInt(url.searchParams.get("pages") || "1", 10) || 1));
+  const started = Date.now();
+  const out = { day, colo: (request.cf && request.cf.colo) || "", cookie_page: null, cookie_names: [],
+    pages: [], filings: 0, first: null, last: null, answered: false, verdict: "" };
+
+  let cookie = "";
+  try {
+    const r = await fetch(BSE_COOKIE_PAGE, { headers: { "User-Agent": BSE_UA, "Accept": "text/html" }, redirect: "follow" });
+    out.cookie_page = r.status;
+    const jar = setCookies(r).map((c) => c.split(";")[0]).filter(Boolean);
+    out.cookie_names = jar.map((c) => c.split("=")[0]);
+    cookie = jar.join("; ");
+  } catch (e) {
+    out.cookie_page = "error: " + String(e && e.message || e).slice(0, 120);
+  }
+
+  const headers = {
+    "User-Agent": BSE_UA, "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9",
+    "Referer": "https://www.bseindia.com/", "Origin": "https://www.bseindia.com",
+    "Sec-Fetch-Site": "same-site", "Sec-Fetch-Mode": "cors", "Sec-Fetch-Dest": "empty",
+  };
+  if (cookie) headers.Cookie = cookie;
+  for (let page = 1; page <= pagesWanted; page++) {
+    const q = new URLSearchParams({ pageno: String(page), strCat: "-1", strPrevDate: day, strScrip: "",
+      strSearch: "P", strToDate: day, strType: "C", subcategory: "-1" });
+    const rec = { page, status: null, rows: 0 };
+    try {
+      const r = await fetch(BSE_API + "?" + q.toString(), { headers });
+      rec.status = r.status;
+      const text = await r.text();
+      if (r.status === 200) {
+        let rows = [];
+        try { rows = (JSON.parse(text).Table || []); } catch (e) { rec.note = "not JSON: " + text.slice(0, 80); }
+        rec.rows = rows.length;
+        out.filings += rows.length;
+        if (rows.length) {
+          const pick = (x) => ({ newsid: x.NEWSID, time: x.DT_TM || x.NEWS_DT, scrip: x.SCRIP_CD,
+            headline: String(x.HEADLINE || x.NEWSSUB || "").slice(0, 90) });
+          if (!out.first) out.first = pick(rows[0]);
+          out.last = pick(rows[rows.length - 1]);
+        }
+        out.pages.push(rec);
+        if (!rows.length || rec.note) break;
+      } else {
+        rec.note = text.slice(0, 80);
+        out.pages.push(rec);
+        break;
+      }
+    } catch (e) {
+      rec.status = "error";
+      rec.note = String(e && e.message || e).slice(0, 120);
+      out.pages.push(rec);
+      break;
+    }
+  }
+  out.answered = out.pages.length > 0 && out.pages[0].status === 200 && !out.pages[0].note;
+  out.verdict = out.answered
+    ? (out.filings ? "BSE answers Cloudflare: " + out.filings + " filings read" : "BSE answered, with no filings for that day")
+    : "BSE refused Cloudflare (first page: " + (out.pages.length ? out.pages[0].status : "not reached") + ")";
+  out.ms = Date.now() - started;
+  return json(out, 200, { "cache-control": "no-store" });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -718,6 +808,7 @@ export default {
     if (url.pathname.startsWith("/api/data/")) return handleData(request, env, url);
     if (url.pathname === "/api/capital") return handleCapital(request, env, url);
     if (url.pathname === "/api/capital/selftest") return handleCapitalSelftest(request, env, url);
+    if (url.pathname === "/api/bse-test") return handleBseTest(request, url);
 
     if (url.pathname === "/api/price" || url.pathname === "/api/prices") {
       if (request.method !== "GET") {

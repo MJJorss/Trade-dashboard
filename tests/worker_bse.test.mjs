@@ -109,5 +109,47 @@ r = await call("/api/bse-test?day=20261216&pages=999", cookie);
 check("at most 31 subrequests (cap 50)", bse.calls.length <= 31, bse.calls.length);
 check("default is one page", (await (async () => { bse.calls = []; await call("/api/bse-test?day=20261216", cookie); return bse.calls.length; })()) === 2);
 
+console.log("\n5. /api/bse/day FOR FCIS (key, no session)");
+const KEY = "test-key-not-real-0123456789";
+const KENV = Object.assign({}, ENV, { FCIS_BSE_KEY: KEY });
+async function day(path, { key, env = KENV, cookie } = {}) {
+  const headers = {};
+  if (key) headers["X-FCIS-Key"] = key;
+  if (cookie) headers.Cookie = cookie;
+  const res = await worker.fetch(new Request(SITE + path, { headers }), env, { waitUntil() {} });
+  const text = await res.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch (_) { data = text; }
+  return { status: res.status, data, text, cc: res.headers.get("cache-control") };
+}
+bse.calls = []; bse.mode = "ok"; bse.perDay = 120;
+r = await day("/api/bse/day?day=20261216", { key: KEY, env: ENV });
+check("off without the FCIS_BSE_KEY secret (503)", r.status === 503 && bse.calls.length === 0, r.status);
+r = await day("/api/bse/day?day=20261216");
+check("no key: 401, BSE not asked", r.status === 401 && bse.calls.length === 0, r.status);
+r = await day("/api/bse/day?day=20261216", { key: "wrong", cookie });
+check("wrong key: 401 even with a session", r.status === 401 && bse.calls.length === 0, r.status);
+r = await day("/api/bse/day?day=2026-12-16", { key: KEY });
+check("bad day: 400", r.status === 400);
+r = await day("/api/bse/day?day=20261216", { key: KEY });
+check("right key, no session: the whole day", r.status === 200 && r.data.complete === true &&
+  r.data.filings === 120 && r.data.next_page === null && !r.data.refused, JSON.stringify(r.data).slice(0, 200));
+check("rows carry only FCIS's fields", Object.keys(r.data.rows[0]).sort().join() === "DT_TM,HEADLINE,NEWSID,SCRIP_CD",
+  Object.keys(r.data.rows[0]).join());
+check("not cached, key never echoed", r.cc === "no-store" && !r.text.includes(KEY));
+
+bse.calls = []; bse.perDay = 2400;       // a results day: 48 pages
+r = await day("/api/bse/day?day=20261216", { key: KEY });
+check("busy day: 40 pages, then next_page 41", r.data.complete === false && r.data.next_page === 41 &&
+  r.data.filings === 2000, JSON.stringify({ c: r.data.complete, n: r.data.next_page, f: r.data.filings }));
+check("…within the 50-subrequest cap", bse.calls.length <= 41, bse.calls.length);
+r = await day("/api/bse/day?day=20261216&from_page=41", { key: KEY });
+check("second call finishes the day", r.data.complete === true && r.data.filings === 400, JSON.stringify({ c: r.data.complete, f: r.data.filings }));
+
+bse.calls = []; bse.mode = "refuse";
+r = await day("/api/bse/day?day=20261216", { key: KEY });
+check("BSE refusing: refused, not complete", r.status === 200 && r.data.refused === true && r.data.complete === false &&
+  r.data.next_page === null, JSON.stringify(r.data));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

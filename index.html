@@ -1637,6 +1637,7 @@
     font-family:var(--font-mono); }
   .rd-search { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
     color:var(--text); padding:7px 10px; font-size:12px; font-family:var(--font-body); width:150px; }
+  .rd-search[type="search"] { -webkit-appearance: none; appearance: none; }
   /* above the sticky site header (z-index 100), or a real tap on the close
      button lands on the header instead of the button. */
   .rd-drawer-back { position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(0,0,0,0.6);
@@ -2049,6 +2050,10 @@
   .cap-input { background: var(--surface); border: 1px solid var(--border2); color: var(--text-strong); border-radius: 8px;
                padding: 8px 38px 8px 10px; font-family: var(--font-mono); font-size: 15px; width: 210px; max-width: 70vw; outline: none; }
   .cap-input:focus { border-color: var(--accent); }
+  /* Masked like a password, but NOT type="password": a password field made Chrome
+     treat the page as a login form and fill the saved site login into the Radar
+     search box (21 Dec 2026). The eye icon toggles .cap-masked. */
+  .cap-input.cap-masked { -webkit-text-security: disc; text-security: disc; }
   .cap-eye { position: absolute; right: 4px; background: none; border: 0; color: var(--muted); cursor: pointer; padding: 6px;
              display: inline-flex; align-items: center; }
   .cap-btn { background: var(--accent); color: #111; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 700;
@@ -2208,7 +2213,7 @@
         <button class="filter-btn active" data-sort="stage" onclick="rdSetSort('stage',this)">By stage</button>
         <button class="filter-btn" data-sort="score" onclick="rdSetSort('score',this)">By score</button>
       </div>
-      <input class="rd-search" id="rdSearch" placeholder="Search symbol…" oninput="rdRenderGrid()">
+      <input class="rd-search" id="rdSearch" name="radar-symbol-filter" type="search" autocomplete="off" spellcheck="false" placeholder="Search symbol…" oninput="rdRenderGrid()">
     </div>
 
     <div class="rd-grid" id="rdGrid"></div>
@@ -3214,7 +3219,7 @@
       </select>
       <label for="resSector">Sector</label>
       <select class="res-select" id="resSector" onchange="resRender()"><option value="">All sectors</option></select>
-      <input class="rd-search" id="resSearch" placeholder="Search company…" oninput="resRender()" style="max-width:170px">
+      <input class="rd-search" id="resSearch" name="results-company-filter" type="search" autocomplete="off" spellcheck="false" placeholder="Search company…" oninput="resRender()" style="max-width:170px">
     </div>
     <div class="res-filters">
       <label for="resMinRating">RS rating at least</label>
@@ -6914,7 +6919,8 @@ function capItem(label, value, sub) {
 function capInput(id, label, which) {
   return '<label class="cap-label" for="' + id + '">' + label + '</label>' +
     '<div class="cap-form"><span class="cap-input-wrap">' +
-    '<input class="cap-input" id="' + id + '" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" ' +
+    '<input class="cap-input cap-masked" id="' + id + '" name="cap-' + which + '-amount" type="text" inputmode="numeric" ' +
+    'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" ' +
     'placeholder="e.g. 15,00,000" oninput="capPreview(\'' + which + '\')">' +
     '<button type="button" class="cap-eye" title="Show what you typed" onclick="capEye(\'' + id + '\', this)">' + EYE_SVG + '</button>' +
     '</span><button type="button" class="cap-btn" onclick="capOpenSave(\'' + which + '\')">Save…</button></div>' +
@@ -6923,20 +6929,24 @@ function capInput(id, label, which) {
 function capEye(id, btn) {
   var el = document.getElementById(id);
   if (!el) return;
-  var show = el.type === 'password';
-  el.type = show ? 'text' : 'password';
+  var show = el.classList.contains('cap-masked');
+  if (show) el.classList.remove('cap-masked'); else el.classList.add('cap-masked');
   btn.innerHTML = show ? EYE_OFF_SVG : EYE_SVG;
   btn.title = show ? 'Hide what you typed' : 'Show what you typed';
 }
 function capKeep(id) {
   var el = document.getElementById(id);
-  return el ? {v: el.value, t: el.type} : null;
+  return el ? {v: el.value, t: el.classList.contains('cap-masked') ? 'masked' : 'text'} : null;
 }
 function capRestore(id, k) {
   var el = document.getElementById(id);
   if (!el || !k) return;
   el.value = k.v;
-  if (k.t === 'text') { el.type = 'text'; var b = el.parentNode.querySelector('.cap-eye'); if (b) b.innerHTML = EYE_OFF_SVG; }
+  if (k.t === 'text') {
+    el.classList.remove('cap-masked');
+    var b = el.parentNode.querySelector('.cap-eye');
+    if (b) { b.innerHTML = EYE_OFF_SVG; b.title = 'Hide what you typed'; }
+  }
 }
 
 function renderCapCard() {
@@ -7198,6 +7208,15 @@ async function capSelfTest() {
   btn.disabled = false;
 }
 setMaskUi();
+
+// Safety net (21 Dec 2026): a browser's saved login must never sit in a search
+// box. Clear both boxes once the page has loaded, and redraw if one had a value.
+function clearSearchBoxesOnLoad() {
+  var rd = document.getElementById('rdSearch'), res = document.getElementById('resSearch');
+  if (rd && rd.value) { rd.value = ''; if (typeof rdRenderGrid === 'function') rdRenderGrid(); }
+  if (res && res.value) { res.value = ''; if (typeof resRender === 'function') { try { resRender(); } catch (e) { /* Results not loaded yet */ } } }
+}
+window.addEventListener('load', clearSearchBoxesOnLoad);
 
 updateMarketStatus();
 setInterval(updateMarketStatus, 60000);

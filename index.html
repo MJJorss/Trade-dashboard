@@ -1368,7 +1368,10 @@
   .chart-bar { transition: height 0.6s var(--ease-spring); }
 
   /* Table polish: sticky header, zebra, accent-on-hover */
-  .table-wrap { overflow: hidden; }
+  /* Sideways scroll, not clip: on a phone the monthly table and "Old rules vs
+     locked v3" are wider than the screen, and overflow:hidden cut off their
+     right-hand columns (P&L, Best, Worst) with no way to reach them. */
+  .table-wrap { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
   .trade-table thead th {
     position: sticky; top: 0; background: var(--card); z-index: 1;
   }

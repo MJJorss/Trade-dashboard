@@ -390,15 +390,22 @@ async function handleData(request, env, url) {
   // With a token: the contents API, which serves private repos and is never
   // stale. Without one: raw.githubusercontent.com, as the page used to, with
   // the page's cache-buster passed through so its CDN copy is bypassed.
+  // Website Job 1 (M, 21 Dec 2026): the capital write key (fine-grained, this
+  // repo only, Contents read/write) also reads, so the data repo can go private
+  // without a second secret. If the API refuses the key (401/403) or GitHub
+  // errors (429/5xx), the public raw path is tried once: that keeps the site up
+  // while the repo is public, and simply 404s once it is private.
+  const token = dataReadToken(env);
+  const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}` +
+                 `?t=${encodeURIComponent(url.searchParams.get("t") || Date.now())}`;
   let upstream, headers = { "User-Agent": "mj-trading-worker" };
-  if (env.GITHUB_TOKEN) {
+  if (token) {
     upstream = `https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`;
-    headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
+    headers.Authorization = `Bearer ${token}`;
     headers.Accept = "application/vnd.github.raw";
     headers["X-GitHub-Api-Version"] = "2022-11-28";
   } else {
-    upstream = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}` +
-               `?t=${encodeURIComponent(url.searchParams.get("t") || Date.now())}`;
+    upstream = rawUrl;
   }
 
   let res;
@@ -406,6 +413,12 @@ async function handleData(request, env, url) {
     res = await withTimeout((signal) => fetch(upstream, { signal, headers }), 15000);
   } catch (_) {
     return json({ error: "upstream timeout" }, 504, { "cache-control": "no-store" });
+  }
+  if (token && [401, 403, 429, 500, 502, 503, 504].indexOf(res.status) >= 0) {
+    try {
+      const alt = await withTimeout((signal) => fetch(rawUrl, { signal, headers: { "User-Agent": "mj-trading-worker" } }), 15000);
+      if (alt.ok) res = alt;
+    } catch (_) { /* keep the API's answer */ }
   }
   if (!res.ok) {
     return json({ error: `upstream ${res.status}`, file: path }, res.status === 404 ? 404 : 502,
@@ -503,6 +516,11 @@ function capitalChange(body, current, nowStamp) {
   record.set_at_ist = nowStamp;
   record.set_by = "website";
   return { which: which, record: record, historyRow: { which: which, old: prev, new: amount, at_ist: nowStamp } };
+}
+
+/** The key /api/data reads with: GITHUB_TOKEN if set, else the capital write key. */
+function dataReadToken(env) {
+  return env.GITHUB_TOKEN || env.CAPITAL_WRITE_TOKEN || "";
 }
 
 function capitalToken(env) {

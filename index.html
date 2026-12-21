@@ -812,6 +812,40 @@
   .ck-vol-pill.vol-normal      { background: rgba(var(--slate-rgb),0.12);  color: var(--muted);  border: 1px solid rgba(var(--slate-rgb),0.25); }
   .ck-vol-pill.vol-weak        { background: rgba(var(--slate-rgb),0.06);  color: var(--muted);  border: 1px dashed rgba(var(--slate-rgb),0.25); opacity: 0.7; }
   .ck-vol-avg { font-size: 9px; color: var(--muted); }
+  /* Website Job 1 (G1): compact rows replace the big cards; stacked on a phone */
+  .ck-day-filter { margin-bottom: 10px; }
+  .ck-day-n { opacity: 0.6; font-size: 10px; margin-left: 2px; }
+  .ck-list { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .ck-row { position: relative; display: grid; align-items: center; gap: 4px 12px; padding: 7px 12px 7px 14px; border-top: 1px solid var(--border);
+    grid-template-columns: 62px minmax(130px, 1.2fr) minmax(220px, 2fr) 128px 104px minmax(80px, auto);
+    grid-template-areas: "tier sym vol price time scan"; min-height: 44px; }
+  .ck-row:first-child { border-top: 0; }
+  .ck-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--muted); }
+  .ck-row.tier-1::before { background: var(--gold); }
+  .ck-row.tier-2::before { background: var(--accent); }
+  .ck-row.tier-3::before { background: var(--green); }
+  .ck-row.ck-head { min-height: 0; padding-top: 6px; padding-bottom: 6px; font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--muted); background: rgba(var(--ink-rgb),0.02); }
+  .ck-row.ck-head::before { display: none; }
+  .ck-row .c-tier { grid-area: tier; } .ck-row .c-sym { grid-area: sym; min-width: 0; } .ck-row .c-vol { grid-area: vol; min-width: 0; }
+  .ck-row .c-price { grid-area: price; text-align: right; font-size: 11px; font-family: var(--font-mono); white-space: nowrap; }
+  .ck-row .c-time { grid-area: time; text-align: right; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .ck-row .c-scan { grid-area: scan; display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
+  .ck-row.ck-head .c-price, .ck-row.ck-head .c-time { font-family: inherit; font-size: inherit; }
+  .ck-sym-name { font-family: var(--font-head); font-weight: 800; font-size: 14px; color: var(--text-strong); }
+  .ck-row .ck-tags { margin-top: 3px; }
+  .ck-appear { font-size: 9px; color: var(--green); margin-left: 4px; font-weight: 600; }
+  .ck-vol-line { font-size: 11.5px; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ck-vol-none { color: var(--muted); }
+  .ck-vol-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .ck-early { font-size: 10px; color: var(--amber); }
+  .ck-note { margin-bottom: 12px; }
+  @media (max-width: 760px) {
+    .ck-row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tier sym price" "vol vol vol" "time time scan"; padding: 9px 10px 9px 13px; }
+    .ck-row.ck-head { display: none; }
+    .ck-row:nth-child(2) { border-top: 0; }
+    .ck-row .c-time { text-align: left; }
+  }
 
   /* ─── EMPTY / LOADING STATES ─────────────────────── */
   .loading-state {
@@ -881,16 +915,22 @@
   .config-save:hover { background: var(--accent); }
 
   /* ─── TOAST ──────────────────────────────────────── */
+  /* Website Job 1 (L): a small corner note that never takes a tap and slides out of the way
+     (bottom-right on a desktop, bottom edge on a phone), not a pill over the middle of the page. */
   .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+    position: fixed; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); left: auto;
+    transform: translateY(calc(100% + 24px)); opacity: 0;
     background: var(--card); border: 1px solid var(--border);
-    color: var(--text); padding: 10px 20px;
-    border-radius: 30px; font-size: 12px;
-    box-shadow: var(--shadow); z-index: 9000;
-    transition: transform 0.3s ease;
-    white-space: nowrap;
+    color: var(--text); padding: 6px 12px;
+    border-radius: 10px; font-size: 11px; line-height: 1.4;
+    box-shadow: var(--shadow); z-index: 9000; pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
   }
-  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.show { transform: translateY(0); opacity: 0.94; }
+  @media (max-width: 640px) {
+    .toast { right: 8px; left: 8px; margin: 0 auto; width: max-content; max-width: calc(100vw - 16px); bottom: calc(6px + env(safe-area-inset-bottom)); font-size: 11px; padding: 4px 10px; }
+  }
   .toast.success { border-color: var(--green); color: var(--green); }
   .toast.error   { border-color: var(--red);   color: var(--red); }
 
@@ -1241,6 +1281,19 @@
     font-size: 10.5px; color: var(--muted); line-height: 1.7;
   }
   .sizing-legend b { color: var(--text); }
+  .sizing-legend:empty { display: none; }
+  .sz-rules ul { margin: 6px 0 4px 18px; padding: 0; line-height: 1.7; }
+  .sz-rules li { margin: 0; }
+  .sz-rules-foot { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .sz-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .perf-rules-split { margin: 0 0 18px; }
+  .prs-title { font-size: 12px; font-weight: 700; color: var(--text-strong); margin: 0 0 8px; }
+  .prs-table td, .prs-table th { white-space: nowrap; }
+  .prs-table td.num, .prs-table th.num { text-align: right; }
+  .prs-sub { font-size: 10.5px; color: var(--muted); font-weight: 400; }
+  .prs-none { color: var(--muted); font-style: italic; }
+  .prs-note { font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+  details.perf-legacy { margin-bottom: 18px; }
   .sizing-risk-row { display: flex; gap: 16px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
   .sizing-risk-block { }
   .sizing-risk-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
@@ -1396,6 +1449,13 @@
   .ind-sub th, .ind-sub td { padding: 3px 6px; text-align: left; }
   .ind-sub th { color: var(--muted); font-weight: 600; font-size: 10.5px; cursor: default; }
   .sh-table-wrap { overflow-x: auto; margin-bottom: 16px; -webkit-overflow-scrolling: touch; }
+  .sh-table-wrap:empty { display: none; }
+  #shSleeveClosed { overflow-x: auto; -webkit-overflow-scrolling: touch; }   /* its table was the one thing that pushed the page sideways on a phone */
+  .radar-folded { display: none !important; }
+  .radar-range { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+  .radar-toggle { display: block; width: 100%; min-height: 42px; margin: 0 0 16px; border: 1px dashed var(--border2); border-radius: 10px;
+    background: rgba(var(--ink-rgb),0.02); color: var(--text-strong); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .radar-toggle:hover { border-color: var(--accent, var(--blue)); }
   .sh-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   .sh-tbl th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11px;
     padding: 7px 8px; border-bottom: 1px solid var(--border2); white-space: nowrap; }
@@ -1848,7 +1908,7 @@
   :root:not([data-theme="terminal"]) .config-input,
   :root:not([data-theme="terminal"]) .rd-search { border-radius: 10px; background: var(--surface); }
   :root:not([data-theme="terminal"]) .config-save { border-radius: 10px; padding: 8px 16px; }
-  :root:not([data-theme="terminal"]) .toast { border-radius: 14px; }
+  :root:not([data-theme="terminal"]) .toast { border-radius: 10px; }
   :root:not([data-theme="terminal"]) .equity-tooltip { background: var(--surface); }
 
   /* ── Theme picker (header button + menu, and the Config gallery) ── */
@@ -1969,6 +2029,31 @@
   .fq-stale { color: var(--muted); font-size: 9.5px; margin-left: 2px; }
   .res-table td.res-flags { white-space: normal; min-width: 170px; max-width: 240px; }
   .res-table td.res-flags .res-flag { white-space: normal; }
+  /* Website Job 1 (J): column chooser, and stacked rows on a phone (#resTable only) */
+  .res-colpick { margin: 0 0 10px; font-size: 12px; }
+  .res-colpick > summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--card); font-weight: 600; color: var(--text-strong); list-style: none; }
+  .res-collist { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 2px 4px; }
+  .res-colopt { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; color: var(--text); }
+  .res-colopt input { width: 18px; height: 18px; }
+  .res-coldef { margin-left: auto; }
+  @media (max-width: 640px) {
+    #resTable, #resTable tbody { display: block; min-width: 0; width: 100%; }
+    #resTable thead { display: none; }
+    #resTable tbody tr.res-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    #resTable tbody tr.res-row td { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 3px 0;
+      border: 0; position: static; box-shadow: none; max-width: none; min-width: 0; white-space: normal; text-align: right; background: transparent; }
+    #resTable tbody tr.res-row td::before { content: attr(data-label); color: var(--muted); font-size: 10px; text-align: left; font-weight: 600; }
+    #resTable tbody tr.res-row td:first-child { grid-column: 1 / -1; display: block; text-align: left; }
+    #resTable tbody tr.res-row td:first-child::before { content: none; }
+    #resTable tbody tr.res-row td:first-child .res-sym { max-width: none; }
+    #resTable tbody tr.res-row td.res-flags { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; }
+    #resTable tbody tr.res-row td.res-flags::before { flex-basis: 100%; }
+    #resTable tbody tr.res-detail, #resTable tbody tr.res-detail td, #resTable tbody tr.res-more, #resTable tbody tr.res-more td { display: block; width: 100%; }
+    #resTable tbody tr.res-more td { padding: 12px; position: static; box-shadow: none; max-width: none; white-space: normal; }
+    #resTable .res-detail-inner { position: static; width: auto; max-width: 100%; }
+    #resTable .res-hist { overflow-x: auto; }
+  }
   .res-table th { cursor: pointer; white-space: nowrap; user-select: none; }
   .res-table th.res-sorted { color: var(--accent); }
   .res-table td { white-space: nowrap; }
@@ -2082,6 +2167,23 @@
   .cap-big { display: none; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 12px; color: var(--amber); line-height: 1.5; }
   .cap-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   .cap-selftest { font-size: 11.5px; color: var(--text); line-height: 1.8; margin-top: 8px; }
+  /* Website Job 1 (21 Dec 2026): phones and tablets. The page never scrolls sideways at 390 px
+     (the header was 481 px wide there), and buttons are at least 40 px tall on a touch screen. */
+  @media (max-width: 520px) {
+    .header, :root:not([data-theme="terminal"]) .header { height: auto; min-height: 56px; flex-wrap: wrap; padding: 6px 10px; gap: 6px; }
+    .logo > div:last-child { display: none; }
+    .header-meta { gap: 6px; min-width: 0; flex-wrap: wrap; }
+    .market-badge, :root:not([data-theme="terminal"]) .market-badge { padding: 3px 7px; font-size: 9.5px; }
+    .research-link { padding: 0 8px; }
+  }
+  @media (max-width: 760px), (pointer: coarse) {
+    .filter-btn, .res-sort-btn, .res-select, .rd-search, .cap-btn, .research-link, .install-btn, .radar-toggle,
+    .inv-period-btn, .ss-win-btn, .sh-more, .config-save { min-height: 40px; }
+    .cap-input { min-height: 40px; padding-right: 44px; }
+    .cap-input-wrap .cap-eye { top: 0; bottom: 0; right: 0; min-width: 40px; justify-content: center; }
+    .refresh-btn, .theme-btn, .mask-btn, :root:not([data-theme="terminal"]) .theme-btn { min-width: 40px; min-height: 40px; }
+    details.sh-sec > summary, details.res-cov > summary { min-height: 40px; display: flex; align-items: center; }
+  }
 </style>
 </head>
 <body class="masked">
@@ -2151,14 +2253,10 @@
     <span class="tab-icon">📈</span>RS Universe
   </button>
   <button class="tab-btn" id="invTabBtn" onclick="switchTab('investment',this)">
-    <span class="tab-icon">🌱</span>Investment
+    <span class="tab-icon">🌱</span>Small-strong basket
   </button>
   <button class="tab-btn" onclick="switchTab('results',this)">
     <span class="tab-icon">🧾</span>Results
-  </button>
-  <button class="tab-btn" onclick="switchTab('ipo',this)">
-    <span class="tab-icon">🆕</span>IPO
-    <span class="tab-badge" id="ipoBadge" style="display:none">0</span>
   </button>
   <button class="tab-btn" onclick="switchTab('config',this)">
     <span class="tab-icon">⚙️</span>Config
@@ -2279,9 +2377,11 @@
     </div>
 
     <div class="section-header">
-      <div class="section-title"><span class="icon">📡</span>Radar</div>
+      <div class="section-title"><span class="icon">📡</span>Radar <span class="radar-range">scores 40–64</span></div>
     </div>
-    <div class="stock-list" id="radarList">
+    <!-- Website Job 1 (F): Radar folded by default -->
+    <button type="button" class="radar-toggle" id="radarToggle" onclick="toggleRadar()" style="display:none"></button>
+    <div class="stock-list radar-folded" id="radarList">
       <div class="loading-state"><div class="spinner"></div></div>
     </div>
 
@@ -2325,9 +2425,9 @@
         <div class="stat-sub">+10% triggered</div>
       </div>
       <div class="stat-card purple">
-        <div class="stat-label">T1 Positions</div>
+        <div class="stat-label">Locked v3 positions</div>
         <div class="stat-value" id="t1Count">—</div>
-        <div class="stat-sub">🌟 HC+HIGH RS</div>
+        <div class="stat-sub">bought under the current rules</div>
       </div>
     </div>
 
@@ -2342,6 +2442,8 @@
 
   <!-- ══ CHARTINK TAB ══════════════════════════════ -->
   <div class="tab-panel" id="tab-chartink">
+    <!-- Website Job 1 (G3) -->
+    <div class="notice ck-note">Live buys come only from the shadow book's VCP decision at 2:40 pm. These scanner hits are for viewing.</div>
     <div class="summary-strip">
       <div class="stat-card green">
         <div class="stat-label">🌟 T1 Today</div>
@@ -2365,6 +2467,7 @@
       </div>
     </div>
 
+    <div class="filter-group ck-day-filter" id="ckDayFilter"></div>
     <div class="section-header" style="margin-top:0">
       <div class="filter-group" id="ckFilter">
         <button class="filter-btn active" onclick="filterChartink('all',this)">All Tiers</button>
@@ -2524,16 +2627,15 @@
       <div><span style="color:var(--accent)">announcements_log.csv</span> → FCIS (last 7 days: Action / Watchlist / Radar)</div>
       <div><span style="color:var(--accent)">catalyst_cards.json</span> → Concall growth-trigger badges on every tab</div>
       <div><span style="color:var(--accent)">signals_today.json</span> → Chartink (5-day window), FCIS Action, breadth banner</div>
-      <div><span style="color:var(--accent)">capital.json</span> → your Swing and basket capital (Portfolio and Investment cards; saved from this site)</div>
+      <div><span style="color:var(--accent)">capital.json</span> → your Swing and basket capital (Portfolio and Small-strong basket cards; saved from this site)</div>
       <div><span style="color:var(--accent)">positions.json</span> → Portfolio (open positions, stops, tiers)</div>
       <div><span style="color:var(--accent)">position_sizing.json</span> → Sizing (risk throttles, recommended vs actual)</div>
       <div><span style="color:var(--accent)">equity_curve.json</span> → Performance and Sizing (equity curve, drawdown, heat)</div>
       <div><span style="color:var(--accent)">trade_history.json</span> → Performance (closed trades, P&amp;L, monthly breakdown)</div>
       <div><span style="color:var(--accent)">master_universe.json</span> → RS Universe (HIGH / MID / LOW), sectors for other tabs</div>
       <div><span style="color:var(--accent)">rs_volume.json</span> → RS Universe (price, volume, pullback zone)</div>
-      <div><span style="color:var(--accent)">shadow/comparison.json · shadow/sector_strength.json</span> → Investment (the Small-strong basket)</div>
+      <div><span style="color:var(--accent)">shadow/comparison.json · shadow/sector_strength.json</span> → Small-strong basket tab</div>
       <div><span style="color:var(--accent)">benchmarks.json</span> → Midcap 150 and Smallcap 250 lines on every equity chart</div>
-      <div><span style="color:var(--accent)">ipo_breakout_signals.json</span> → IPO</div>
       <div><span style="color:var(--accent)">shadow/*.json</span> → Shadow (paper book, gate log, comparison)</div>
     </div>
 
@@ -2585,6 +2687,9 @@
         <div class="stat-sub" id="perfDateRange">—</div>
       </div>
     </div>
+
+    <!-- Website Job 1 (C): old rules vs locked v3, split at the LIVE_RULES switch -->
+    <div class="perf-rules-split" id="perfRulesSplit"></div>
 
     <!-- Equity Curve (MTM) -->
     <div class="equity-card">
@@ -2688,8 +2793,10 @@
       </div>
     </div>
 
-    <!-- Scanner breakdown -->
-    <div class="section-header" style="margin-top:0">
+    <!-- Website Job 1 (C): the old scanner split, kept in full but folded away -->
+    <details class="sh-sec perf-legacy" id="perfLegacyWrap">
+    <summary>🔍 Legacy scanners (before locked v3) — scanner performance, top 5 and bottom 5</summary>
+    <div class="section-header" style="margin-top:8px">
       <div class="section-title"><span class="icon">🔍</span>Scanner Performance</div>
     </div>
     <div class="scanner-grid" id="perfScannerGrid">
@@ -2711,6 +2818,7 @@
         <div class="table-wrap"><table class="trade-table" id="perfBot5"></table></div>
       </div>
     </div>
+    </details>
 
     <!-- Monthly summary table -->
     <div class="section-header">
@@ -2761,15 +2869,29 @@
 
   <!-- ══ POSITION SIZING TAB ═══════════════════════════ -->
   <div class="tab-panel" id="tab-sizing">
-    <div class="notice">
-      <strong>Drives real sizing.</strong> Since Jul 2026, flat 1% risk (throttled by the equity
-      curve filter, drawdown backstop, and portfolio heat cap below) sizes every new entry directly —
-      this is no longer reporting-only. "Recommended" here is what a fresh trade would get sized at
-      right now; "Actual" is what each open position is really deployed at, locked in at its own
-      entry (older positions opened before Jul 2026 still show the flat 7-slot split they were
-      actually opened under).
+    <!-- Website Job 1 (A, 21 Dec 2026): the rules live actually sizes by since LIVE_RULES = locked_v3. -->
+    <div class="notice sz-rules">
+      <strong>Live sizing follows the locked v3 rules</strong> (since 2 Dec 2026; first decision 3 Dec, 2:40 pm).
+      Live copies the shadow book's 2:40 pm decision, scaled by your Swing capital ÷ the shadow book's capital.
+      <ul>
+        <li><b>Risk a trade:</b> 1.40% of capital, times the shadow's throttles below.</li>
+        <li><b>Stop:</b> 2 × ATR(14) below the entry, at least 5% and at most 20%.</li>
+        <li><b>Limits:</b> 7% total risk across all open stops, 7 slots, at most 2 stocks per sector.</li>
+        <li><b>Throttles (the shadow's):</b> steps against the 20-day average of capital (at or above it full size;
+          up to 3% below ¾; up to 6% below ½; further below ¼; it steps back up one level at a time);
+          halving when capital is 8% or more below its peak, until a new peak; and the 5-day fast trigger
+          (equity down 3.5% or more over 5 days → one step smaller for that run).</li>
+      </ul>
+      <div class="sz-rules-foot">Positions bought before the switch keep the 7% stop they were bought with until they close.</div>
     </div>
 
+    <div class="section-header" style="margin-top:4px"><div class="section-title"><span class="icon">🎚️</span>The shadow's throttles now, and your next trade</div></div>
+    <div class="sizing-summary-bar" id="szShadowStrip">
+      <div class="loading-state" style="width:100%;justify-content:center"><div class="spinner"></div></div>
+    </div>
+    <div class="sizing-legend" id="szShadowNote"></div>
+
+    <div class="section-header" style="margin-top:4px"><div class="section-title"><span class="icon">🏦</span>Live account — closed trades</div></div>
     <div class="sizing-summary-bar" id="riskStateStrip">
       <div class="loading-state" style="width:100%;justify-content:center"><div class="spinner"></div></div>
     </div>
@@ -2813,6 +2935,11 @@
         <!-- 2. every book, one row of cards -->
         <div class="section-header"><div class="section-title"><span class="icon">📊</span>All books</div></div>
         <div class="sh-score-grid sh-all-books" id="shScores"></div>
+        <!-- Website Job 1 (D): the finished paper tests, folded away; the charts below still draw every book -->
+        <details class="sh-sec" id="shOldTestsWrap">
+          <summary>🗂️ Old paper tests — Blend, Book C, Book D, Swing with sector strength</summary>
+          <div class="sh-score-grid sh-all-books" id="shScoresOld"></div>
+        </details>
 
         <!-- 3. charts -->
         <div class="equity-card">
@@ -3088,8 +3215,8 @@
         <div class="sh-table-wrap ss-hold-wrap" id="ssCombined"></div>
       </details>
       <div class="section-header"><div class="section-title"><span class="icon">🧺</span>The basket half</div></div>
-      <div class="sh-note">The basket's holdings, sectors, totals, rebuilds and closed trades are on the Investment tab.</div>
-      <button class="filter-btn ss-link-btn" onclick="switchTab('investment', document.getElementById('invTabBtn'))">Basket details → Investment tab</button>
+      <div class="sh-note">The basket's holdings, sectors, totals, rebuilds and closed trades are on the Small-strong basket tab.</div>
+      <button class="filter-btn ss-link-btn" onclick="switchTab('investment', document.getElementById('invTabBtn'))">Basket details → Small-strong basket tab</button>
 
       <div class="section-header"><div class="section-title"><span class="icon">📈</span>Live paper book since go-live</div></div>
       <div class="equity-card">
@@ -3145,10 +3272,10 @@
   </div>
 
   <div class="tab-panel" id="tab-investment">
-    <div class="notice sh-notice"><div class="sh-notice-body"><strong>🌱 Investment book — the Small-strong basket (paper, no real orders).</strong>
+    <div class="notice sh-notice"><div class="sh-notice-body"><strong>🌱 Small-strong basket (paper, no real orders).</strong>
       25 small caps (₹1,000–5,000 Cr) in the strongest sectors, near their 52-week high, 4% each, at most 6 per sector, rebuilt at
       each month-end while the hold gate is on (research #55, locked spec). It is the basket half of the Swing + Small-strong book.
-      The MJ Investment Index it replaces was retired on 28 Nov 2026.</div></div>
+      This tab was called Investment until 21 Dec 2026; the MJ Investment Index it replaced was retired on 28 Nov 2026.</div></div>
     <div class="cap-card" id="basketCap"><div class="cap-sub">Loading your basket capital…</div></div>
     <div class="empty-state" id="invEmpty">Loading the basket…</div>
     <div id="invBody" style="display:none">
@@ -3235,7 +3362,7 @@
       <button class="filter-btn" data-f="both" onclick="resToggle(this)">Both year-on-year and quarter-on-quarter up</button>
       <button class="filter-btn" data-f="vcp" onclick="resToggle(this)">In VCP scan</button>
       <button class="filter-btn" data-f="rs" onclick="resToggle(this)">Strong RS only</button>
-      <button class="filter-btn" data-f="hide" onclick="resToggle(this)">Hide small base / turnaround</button>
+      <button class="filter-btn active" data-f="hide" onclick="resToggle(this)">Hide small base / turnaround</button>
       <span class="res-count" id="resCount"></span>
     </div>
     <div class="res-filters filter-group" id="resGrowToggles">
@@ -3247,56 +3374,16 @@
         title="Growers within 10% of their high beat the Midcap 150 in every PE group in both test periods (#67, #44). Growers more than 15% below lost in every PE group.">Within 10% of 52-week high</button>
     </div>
     <div class="res-mc150" id="resMc150"></div>
+    <details class="res-colpick" id="resColPick"><summary>Columns</summary><div class="res-collist" id="resColList"></div></details>
 
     <div class="res-table-wrap" id="resWrap"><table class="trade-table res-table" id="resTable"></table></div>
     <div class="empty-state" id="resEmpty" style="display:none">No results data yet</div>
     <div class="rd-detail" id="resFooter" style="margin-top:6px"></div>
   </div>
 
-  <!-- ══ IPO BREAKOUT TAB ═══════════════════════════ -->
-  <div class="tab-panel" id="tab-ipo">
-    <div class="summary-strip" id="ipoSummary">
-      <div class="stat-card green">
-        <div class="stat-label">🆕 Breakouts</div>
-        <div class="stat-value" id="ipoBreakoutCount">—</div>
-        <div class="stat-sub">Base + volume confirmed</div>
-      </div>
-      <div class="stat-card amber">
-        <div class="stat-label">👀 Watching</div>
-        <div class="stat-value" id="ipoWatchingCount">—</div>
-        <div class="stat-sub">Valid base, within 5% of base high</div>
-      </div>
-      <div class="stat-card blue">
-        <div class="stat-label">⚠️ Suppressed</div>
-        <div class="stat-value" id="ipoSuppressedCount">—</div>
-        <div class="stat-sub">Extended move or lock-up window</div>
-      </div>
-      <div class="stat-card purple">
-        <div class="stat-label">🔍 Total Scanned</div>
-        <div class="stat-value" id="ipoTotalCount">—</div>
-        <div class="stat-sub">EQ IPOs, last 365 days</div>
-      </div>
-    </div>
-
-    <div class="section-header">
-      <div class="section-title"><span class="icon">🆕</span>IPO Breakouts</div>
-      <div class="filter-group" id="ipoFilter">
-        <button class="filter-btn active" onclick="filterIpo('all',this)">All</button>
-        <button class="filter-btn" onclick="filterIpo('BREAKOUT',this)">Breakout</button>
-        <button class="filter-btn" onclick="filterIpo('WATCHING',this)">Watching</button>
-        <button class="filter-btn" onclick="filterIpo('BREAKOUT_SUPPRESSED',this)">Suppressed</button>
-        <button class="filter-btn" onclick="filterIpo('REJECTED',this)">Rejected</button>
-      </div>
-    </div>
-
-    <div id="ipoNote" style="display:none;font-size:12px;color:var(--amber);margin-bottom:12px;"></div>
-
-    <div class="stock-list" id="ipoList">
-      <div class="loading-state"><div class="spinner"></div><div class="loading-text">Loading IPO breakout data…</div></div>
-    </div>
-
-    <div id="ipoFooter" style="font-size:10px;color:var(--muted);text-align:center;margin-top:18px;"></div>
-  </div>
+  <!-- The IPO tab was taken off the site on 21 Dec 2026 (Website Job 1, K): its new rules failed the
+       backtest and alerts are off. The IPO workflow in trade-alerts still runs and still writes
+       ipo_breakout_signals.json; nothing here reads it. -->
 
 </main>
 
@@ -3418,7 +3505,6 @@ renderThemePickers();
 let allFcisData  = [];
 let allRsData    = [];
 let allRsVolData = [];   // rs_volume.json — enriched HIGH RS with volume metrics
-let allIpoData   = [];   // ipo_breakout_signals.json — recent IPO base/breakout scan
 let refreshTimer = null;
 let refreshMins  = 60;
 
@@ -3941,8 +4027,7 @@ async function loadAllData() {
     loadSizing(),
     loadShadow(),
     loadResults(),
-    loadRadar(),
-    loadIpo()
+    loadRadar()
   ]);
 
   const now = new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', timeZone:'Asia/Kolkata'});
@@ -4082,6 +4167,7 @@ async function loadFCIS() {
     ['actionList','watchlistList','radarList'].forEach(id => {
       document.getElementById(id).innerHTML = `<div class="error-state">⚠️ ${e.message}</div>`;
     });
+    _radarCount = 0; setRadarFold();
   }
 }
 
@@ -4135,7 +4221,22 @@ function renderFCIS(data, rsFilter=null) {
   renderStockList('actionList',    action,    'action');
   renderStockList('watchlistList', watchlist, 'watchlist');
   renderStockList('radarList',     radar,     'radar');
+  _radarCount = radar.length;
+  setRadarFold();
 }
+
+// Job 1 (F): the Radar list (scores 40–64) starts folded; one button shows all of it.
+var _radarOpen = false, _radarCount = 0;
+function setRadarFold() {
+  var list = document.getElementById('radarList'), btn = document.getElementById('radarToggle');
+  if (!list || !btn) return;
+  if (!_radarCount) { btn.style.display = 'none'; list.classList.remove('radar-folded'); return; }
+  btn.style.display = '';
+  if (_radarOpen) list.classList.remove('radar-folded'); else list.classList.add('radar-folded');
+  btn.textContent = _radarOpen ? 'Hide the Radar list' : 'Show all ' + _radarCount + ' on the Radar';
+  btn.setAttribute('aria-expanded', _radarOpen ? 'true' : 'false');
+}
+function toggleRadar() { _radarOpen = !_radarOpen; setRadarFold(); }
 
 // ─── FCIS cards (Dec 2026) ─────────────────────────────
 // Each card shows the AI summary (else the filing's own title), its category,
@@ -4591,8 +4692,9 @@ async function loadPortfolio() {
     const rawActive = open.length;
     const free      = Math.max(0, 7 - rawActive);
     const phase2    = positions.filter(p => (p.phase || 1) >= 2).length;
-    const t1        = positions.filter(p =>
-      (p.conviction_tier || p.tier || '4').toString().replace('T','') === '1').length;
+    // Job 1 (B): the old "T1 (HC + HIGH RS)" count meant nothing under locked v3; count the
+    // open positions the mirror bought under the current rules instead.
+    const t1        = positions.filter(p => p.rules === 'locked_v3').length;
 
     document.getElementById('activeSlots').textContent  = rawActive;
     document.getElementById('freeSlots').textContent    = free;
@@ -4847,33 +4949,96 @@ function fmtVol(v) {
   return v.toLocaleString('en-IN');
 }
 
-function volPillHTML(s) {
-  if (!s.vol_today || !s.vol_avg_3m) return '';
-  const ratio   = s.vol_ratio || (s.vol_today / s.vol_avg_3m);
-  const pctRaw  = Math.round((ratio - 1) * 100);
-  const pctStr  = (pctRaw >= 0 ? '+' : '') + pctRaw + '%';
-  const todayFmt = fmtVol(s.vol_today);
-  const avgFmt   = fmtVol(s.vol_avg_3m);
-
-  let cls, emoji, label;
-  if      (ratio >= 3.0) { cls = 'vol-exceptional'; emoji = '💥'; label = 'EXCEPTIONAL'; }
-  else if (ratio >= 2.0) { cls = 'vol-surge';       emoji = '🔥'; label = 'SURGE'; }
-  else if (ratio >= 1.5) { cls = 'vol-elevated';    emoji = '⚡'; label = 'ELEVATED'; }
-  else if (ratio >= 1.0) { cls = 'vol-normal';      emoji = '📊'; label = 'NORMAL'; }
-  else                   { cls = 'vol-weak';         emoji = '💤'; label = 'WEAK'; }
-
-  return `<div class="ck-vol">
-    <span class="ck-vol-pill ${cls}">${emoji} ${label} ${pctStr}</span>
-    <span class="ck-vol-avg">${todayFmt} vs ${avgFmt} avg</span>
-  </div>`;
+// Website Job 1 (G1/G2, 21 Dec 2026): a compact list, one row a stock, that opens on
+// today (else the latest day) with a day filter. The volume shown is the reading the
+// bot took at its last run that day (09:25 / 11:00 / 15:20), against the normal pace
+// for that time of day. Plain string building: no ?? / ?. / nested template literals.
+let ckDayFilter = '';   // '' = today, else the latest day · 'all' = every day · or a date
+function setCkDay(d) { ckDayFilter = d; renderChartink(); }
+function ckVolClass(p) {
+  if (p >= 3.0) return ['vol-exceptional', '💥', 'EXCEPTIONAL'];
+  if (p >= 2.0) return ['vol-surge', '🔥', 'SURGE'];
+  if (p >= 1.5) return ['vol-elevated', '⚡', 'ELEVATED'];
+  if (p >= 1.0) return ['vol-normal', '📊', 'NORMAL'];
+  return ['vol-weak', '💤', 'WEAK'];
 }
+function ckVolHTML(s) {
+  if (s.vol_time) {
+    var t = shEsc(s.vol_time);
+    if (s.vol_status === 'no_volume_yet')
+      return '<div class="ck-vol-line ck-vol-none">No volume yet · as of ' + t + '</div>' +
+        (s.vol_avg_3m ? '<div class="ck-vol-sub">3-month average ' + fmtVol(s.vol_avg_3m) + ' a day</div>' : '');
+    if (s.vol_pace === null || s.vol_pace === undefined || isNaN(+s.vol_pace))
+      return '<div class="ck-vol-line ck-vol-none">Volume not available · as of ' + t + '</div>';
+    var p = +s.vol_pace, c = ckVolClass(p);
+    return '<div class="ck-vol-line"><span class="ck-vol-pill ' + c[0] + '">' + c[1] + ' ' + c[2] + '</span> ' +
+      '<span>Vol ' + p.toFixed(1) + '× normal pace · as of ' + t + '</span>' +
+      (s.vol_early ? ' <span class="ck-early" title="Only the first minutes of trading: a rough guide">(early read)</span>' : '') + '</div>' +
+      '<div class="ck-vol-sub">' + fmtVol(s.vol_today) + ' traded by ' + t + ' · 3-month average ' + fmtVol(s.vol_avg_3m) + ' a day</div>';
+  }
+  // Rows saved before 21 Dec 2026 compared part of a day with a full day's average.
+  if (s.vol_today && s.vol_avg_3m)
+    return '<div class="ck-vol-sub">Older reading (time not recorded): ' + fmtVol(s.vol_today) + ' vs ' + fmtVol(s.vol_avg_3m) + ' a day</div>';
+  return '<div class="ck-vol-sub">—</div>';
+}
+function ckDayText(dateStr, todayStr) {
+  var d = new Date(dateStr + 'T00:00:00'), today = new Date(todayStr + 'T00:00:00');
+  var diff = Math.round((today - d) / 86400000);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Yesterday';
+  return d.toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short'});
+}
+function ckPriceHTML(price, pct) {
+  if (!price) return '';
+  var chg = '';
+  if (pct !== null && pct !== undefined && !isNaN(pct)) {
+    var sign = pct >= 0 ? '▲' : '▼';
+    var col = pct > 0.05 ? 'var(--green)' : pct < -0.05 ? 'var(--red)' : 'var(--muted)';
+    chg = '<span style="color:' + col + ';font-size:10px;font-weight:bold;margin-left:4px">' + sign + Math.abs(pct).toFixed(1) + '%</span>';
+  }
+  return '<span style="color:var(--text);font-weight:700">₹' + parseFloat(price).toFixed(2) + '</span>' + chg;
+}
+function ckRowHTML(s, dateStr, i) {
+  var badgeCls = s.tier_star ? 't1star' : 't' + s.tier;
+  var badgeLabel = s.tier_star ? 'T1 🌟' : 'T' + s.tier;
+  var rsVal = String(s.rs_category || s.rs || '').toUpperCase();
+  var rsPct = (s.rs_percentile !== null && s.rs_percentile !== undefined) ? parseFloat(s.rs_percentile).toFixed(1)
+            : (s.rs_score !== null && s.rs_score !== undefined) ? parseFloat(s.rs_score).toFixed(1) : null;
+  var rsLabel = rsVal ? rsVal + ' RS' + (rsPct ? ' ' + rsPct : '') : '';
+  var capRaw = String(s.cap || '').toLowerCase();
+  var cap = (capRaw && capRaw !== 'default') ? String(s.cap).replace(' Cap', '').toUpperCase() : '';
+  var scanTags = (s.scanners || []).map(function (sc) {
+    var cls = sc === 'VCP' ? 'tag-scanner-vcp' : sc === 'Mark' ? 'tag-scanner-mark' : 'tag-scanner-jadhav';
+    return '<span class="tag ' + cls + '">' + shEsc(sc) + '</span>';
+  }).join('');
+  var first = s.first_seen || s.time || '—', last = s.last_seen || s.time || '—';
+  var timeTxt = last !== first ? shEsc(first) + ' <span style="color:var(--accent)">→ ' + shEsc(last) + '</span>' : shEsc(first);
+  var appear = (s.appearances || 1) > 1 ? '<span class="ck-appear" title="' + s.appearances + ' scan runs">×' + s.appearances + '</span>' : '';
+  var jsonPrice = s.current_price || s.price || s.close || null;
+  var jsonPct = (s.chg_pct !== null && s.chg_pct !== undefined) ? parseFloat(s.chg_pct)
+              : (s.day_change_pct !== null && s.day_change_pct !== undefined) ? parseFloat(s.day_change_pct) : null;
+  // Previous close implied by the JSON pair, so a fresher live price still gets a day change.
+  var jsonPrev = (jsonPrice && jsonPct !== null && jsonPct > -100) ? parseFloat(jsonPrice) / (1 + jsonPct / 100) : null;
+  return '<div class="ck-row tier-' + s.tier + '" id="ckr-' + dateStr + '-' + i + '" data-spark-sym="' + shEsc(s.symbol) + '"' +
+      (jsonPrev ? ' data-json-prev="' + jsonPrev.toFixed(4) + '"' : '') + '>' +
+    '<div class="c-tier"><span class="ck-tier-badge ' + badgeCls + '">' + badgeLabel + '</span></div>' +
+    '<div class="c-sym"><div class="ck-sym-name">' + shEsc(s.symbol) + appear + '</div><div class="ck-tags">' +
+      (rsLabel ? '<span class="tag tag-rs-' + rsVal.toLowerCase() + '">' + rsLabel + '</span>' : '') +
+      (cap ? '<span class="tag tag-cap">' + shEsc(cap) + '</span>' : '') + catChip(s.symbol) + '</div></div>' +
+    '<div class="c-vol">' + ckVolHTML(s) + '</div>' +
+    '<div class="c-price ck-price-slot">' + ckPriceHTML(jsonPrice, jsonPct) + '</div>' +
+    '<div class="c-time">' + timeTxt + '</div>' +
+    '<div class="c-scan">' + scanTags + '</div></div>';
+}
+var CK_HEAD = '<div class="ck-row ck-head"><div class="c-tier">Tier</div><div class="c-sym">Stock</div>' +
+  '<div class="c-vol">Volume (at the bot\'s last run)</div><div class="c-price">Price</div><div class="c-time">Seen</div><div class="c-scan">Scanners</div></div>';
 
 function renderChartink() {
   const container = document.getElementById('chartinkDays');
 
   // Today's IST date
   const todayIST = new Date(new Date().toLocaleString('en-US', {timeZone:'Asia/Kolkata'}));
-  const todayStr = todayIST.toISOString().split('T')[0];
+  const todayStr = todayIST.getFullYear() + '-' + String(todayIST.getMonth() + 1).padStart(2, '0') + '-' + String(todayIST.getDate()).padStart(2, '0');
 
   // Summary counts — use today if available, else most recent date
   const sortedAllDates = [...new Set(allCkData.map(s => s.date))].sort().reverse();
@@ -4890,8 +5055,22 @@ function renderChartink() {
   if (t1t2 > 0) { badge.textContent = t1t2; badge.style.display = ''; }
   else { badge.style.display = 'none'; }
 
+  // Day filter: today (else the latest day) unless another day was picked
+  let day = ckDayFilter || statsDate;
+  if (day !== 'all' && sortedAllDates.indexOf(day) < 0) day = statsDate;
+  const dayEl = document.getElementById('ckDayFilter');
+  if (dayEl) {
+    dayEl.innerHTML = sortedAllDates.map(function (d) {
+      var n = allCkData.filter(function (s) { return s.date === d; }).length;
+      return '<button type="button" class="filter-btn' + (d === day ? ' active' : '') + '" onclick="setCkDay(\'' + d + '\')">' +
+        ckDayText(d, todayStr) + ' <span class="ck-day-n">' + n + '</span></button>';
+    }).join('') + (sortedAllDates.length > 1 ? '<button type="button" class="filter-btn' + (day === 'all' ? ' active' : '') +
+      '" onclick="setCkDay(\'all\')">All ' + sortedAllDates.length + ' days <span class="ck-day-n">' + allCkData.length + '</span></button>' : '');
+  }
+
   // Filter
   let data = allCkData.filter(s => {
+    if (day !== 'all' && s.date !== day) return false;
     if (ckScannerFilter !== 'all' && !(s.scanners || []).includes(ckScannerFilter)) return false;
     const tierMatch = ckTierFilter === 'all' ? true
       : ckTierFilter === '3' ? s.tier >= 3
@@ -4902,7 +5081,7 @@ function renderChartink() {
   });
 
   if (!data.length) {
-    container.innerHTML = '<div class="empty-state">No signals match the selected filters</div>';
+    container.innerHTML = '<div class="empty-state">' + (allCkData.length ? 'No signals match the selected filters' : 'No scanner hits in the last few days') + '</div>';
     return;
   }
 
@@ -4911,96 +5090,17 @@ function renderChartink() {
   data.forEach(s => { if (!byDate[s.date]) byDate[s.date] = []; byDate[s.date].push(s); });
   const displayDates = Object.keys(byDate).sort().reverse();
 
-  // Day label helper
-  function dayLabel(dateStr) {
-    const d    = new Date(dateStr + 'T00:00:00');
-    const today = new Date(todayStr + 'T00:00:00');
-    const diff  = Math.round((today - d) / 86400000);
-    if (diff === 0) return { text: 'Today', cls: 'today' };
-    if (diff === 1) return { text: 'Yesterday', cls: '' };
-    return { text: d.toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'}), cls: '' };
-  }
-
-  container.innerHTML = displayDates.map(dateStr => {
-    const signals = byDate[dateStr].sort(ckTierSort);
-    const lbl     = dayLabel(dateStr);
-    const cards   = signals.map((s, i) => {
-      const tierClass  = `tier-${s.tier}`;
-      const badgeCls   = s.tier_star ? 't1star' : `t${s.tier}`;
-      const badgeLabel = s.tier_star ? 'T1 🌟' : `T${s.tier}`;
-      const rsVal      = (s.rs_category || s.rs || '').toUpperCase();
-      const rsCls      = rsVal.toLowerCase();
-      const rsPct      = s.rs_percentile != null ? parseFloat(s.rs_percentile).toFixed(1)
-                       : s.rs_score      != null ? parseFloat(s.rs_score).toFixed(1) : null;
-      const rsLabel    = rsVal ? (rsPct ? `${rsVal} RS ${rsPct}` : `${rsVal} RS`) : '';
-      const capRaw     = (s.cap || '').toLowerCase();
-      const cap        = (capRaw && capRaw !== 'default') ? s.cap.replace(' Cap','').toUpperCase() : '';
-      const scannerTags = (s.scanners || []).map(sc => {
-        const cls = sc === 'VCP' ? 'tag-scanner-vcp' : sc === 'Mark' ? 'tag-scanner-mark' : 'tag-scanner-jadhav';
-        return `<span class="tag ${cls}">${sc}</span>`;
-      }).join('');
-      const firstSeen   = s.first_seen || s.time || '—';
-      const lastSeen    = s.last_seen  || s.time || '—';
-      const timeChanged = lastSeen !== firstSeen;
-      const appearances = s.appearances || 1;
-      const timeDisplay = timeChanged
-        ? `<div class="ck-time" title="First seen: ${firstSeen}">${firstSeen} <span style="color:var(--accent);font-size:9px">→ ${lastSeen}</span></div>`
-        : `<div class="ck-time">${firstSeen}</div>`;
-      const appearBadge = appearances > 1
-        ? `<span style="font-size:9px;color:var(--green);margin-left:4px" title="${appearances} scan runs">×${appearances}</span>` : '';
-      var mjBadgeHtml = '';   // the MJ Investment Index was retired on 28 Nov 2026
-
-      // Show JSON price + chg_pct instantly (pre-computed by chartink_alert.py)
-      const jsonPrice  = s.current_price || s.price || s.close || null;
-      const jsonChgPct = s.chg_pct != null ? parseFloat(s.chg_pct)
-                       : s.day_change_pct != null ? parseFloat(s.day_change_pct) : null;
-      let priceSlotInit = '';
-      if (jsonPrice) {
-        let chgInitHtml = '';
-        if (jsonChgPct != null) {
-          const sign = jsonChgPct >= 0 ? '▲' : '▼';
-          const col  = jsonChgPct > 0.05 ? 'var(--green)' : jsonChgPct < -0.05 ? 'var(--red)' : 'var(--muted)';
-          chgInitHtml = `<span style="color:${col};font-size:10px;font-weight:bold;margin-left:4px">${sign}${Math.abs(jsonChgPct).toFixed(1)}%</span>`;
-        }
-        priceSlotInit = `<div style="font-size:11px;font-family:var(--font-mono);white-space:nowrap"><span style="color:var(--text);font-weight:700">₹${parseFloat(jsonPrice).toFixed(2)}</span>${chgInitHtml}</div>`;
-      }
-
-      // Previous close implied by the JSON pair (price, chg_pct). A prior
-      // close does not move intraday, so pairing it with a fresher live price
-      // yields a correct day change even when the quote has no percentage.
-      const jsonPrev = (jsonPrice && jsonChgPct != null && jsonChgPct > -100)
-        ? parseFloat(jsonPrice) / (1 + jsonChgPct / 100)
-        : null;
-
-      return `<div class="ck-card ${tierClass} animate-in" id="ck-card-${dateStr}-${i}" style="animation-delay:${i*0.04}s" data-spark-sym="${s.symbol}"${jsonPrev ? ` data-json-prev="${jsonPrev.toFixed(4)}"` : ''}>
-        <div class="ck-tier-stripe"></div>
-        <div class="ck-tier-badge ${badgeCls}">${badgeLabel}</div>
-        <div class="ck-body">
-          <div class="ck-symbol">${s.symbol}${appearBadge}</div>
-          <div class="ck-tags">
-            ${rsLabel ? `<span class="tag tag-rs-${rsCls}">${rsLabel}</span>` : ''}
-            ${cap     ? `<span class="tag tag-cap">${cap}</span>` : ''}
-            ${mjBadgeHtml}
-            ${catChip(s.symbol)}
-          </div>
-          ${volPillHTML(s)}
-        </div>
-        <div class="ck-right">
-          <div class="ck-price-slot" style="text-align:right;margin-bottom:4px">${priceSlotInit}</div>
-          ${timeDisplay}
-          <div class="ck-scanners">${scannerTags}</div>
-        </div>
-      </div>`;
-    }).join('');
-
-    return `<div class="ck-day-section">
-      <div class="ck-day-label ${lbl.cls}">${lbl.text} <span style="opacity:0.5;font-size:10px">${dateStr}</span></div>
-      <div class="ck-grid">${cards}</div>
-    </div>`;
+  container.innerHTML = displayDates.map(function (dateStr) {
+    var signals = byDate[dateStr].sort(ckTierSort);
+    var lbl = ckDayText(dateStr, todayStr);
+    return '<div class="ck-day-section">' +
+      '<div class="ck-day-label' + (lbl === 'Today' ? ' today' : '') + '">' + lbl + ' <span style="opacity:0.5;font-size:10px">' + dateStr +
+        ' · ' + signals.length + ' hit' + (signals.length === 1 ? '' : 's') + '</span></div>' +
+      '<div class="ck-list">' + CK_HEAD + signals.map(function (s, i) { return ckRowHTML(s, dateStr, i); }).join('') + '</div></div>';
   }).join('');
 
-  // Live price — direct fetch, staggered, with stale-DOM guard
-  document.querySelectorAll('.ck-card[data-spark-sym]').forEach((card, i) => {
+  // Live price for the rows on screen — direct fetch, staggered, with stale-DOM guard
+  document.querySelectorAll('.ck-row[data-spark-sym]').forEach((card, i) => {
     const sym      = card.dataset.sparkSym;
     const cardId   = card.id;
     if (!sym || !cardId) return;
@@ -5009,31 +5109,18 @@ function renderChartink() {
         if (!live || !live.price) return;
         // Always re-query by ID to get the live DOM node (guards against re-renders)
         const liveCard = document.getElementById(cardId);
-        if (!liveCard) return;
+        if (!liveCard || liveCard.dataset.sparkSym !== sym) return;
         const s2 = liveCard.querySelector('.ck-price-slot');
         if (!s2) return;
-        const price = live.price.toFixed(2);
         // Prefer the quote's own percentage, then its previous close, then the
-        // one implied by signals_today.json. The last step is what keeps the
-        // day change on screen: this block overwrites the slot wholesale, so
-        // without a fallback a quote that carries a price but no percentage
-        // silently erased the figure the JSON had already rendered. Every
-        // other tab already chained a fallback here; this one did not, which
-        // is why the day change went missing on the Chartink tab alone.
+        // one implied by signals_today.json, so the day change never goes missing.
         const jsonPrev = parseFloat(liveCard.dataset.jsonPrev || '');
         var ckPct = (live.changePct != null) ? live.changePct
           : (live.prev > 0)  ? ((live.price - live.prev) / live.prev * 100)
           : (jsonPrev > 0)   ? ((live.price - jsonPrev) / jsonPrev * 100)
           : null;
-        // Nothing to show and nothing to derive: leave the JSON render alone
-        // rather than replacing it with a bare price.
         if (ckPct == null) return;
-        const sign = ckPct >= 0 ? '▲' : '▼';
-        const col  = ckPct > 0.05 ? 'var(--green)' : ckPct < -0.05 ? 'var(--red)' : 'var(--muted)';
-        const chgHtml = `<span style="color:${col};font-size:10px;font-weight:bold;margin-left:4px">${sign}${Math.abs(ckPct).toFixed(1)}%</span>`;
-        s2.innerHTML =
-          `<div style="font-size:11px;font-family:var(--font-mono);white-space:nowrap">` +
-          `<span style="color:var(--text);font-weight:700">₹${price}</span>${chgHtml}</div>`;
+        s2.innerHTML = ckPriceHTML(live.price, ckPct);
       });
     }, i * 200);  // 200ms stagger — reduces simultaneous proxy load
   });  // end forEach
@@ -5718,8 +5805,11 @@ function initChartObserver() {
    already fired by the time it executes — a listener for it would never run.
    Check readyState instead of assuming. */
 // Open a tab from the address, e.g. …/#fcis (the Telegram morning report's link).
+// Job 1 (I): the Investment tab is now "Small-strong basket"; #investment still opens it, and so do #basket and #small-strong-basket.
+var TAB_HASH_ALIAS = {'basket': 'investment', 'small-strong-basket': 'investment', 'smallstrong': 'investment'};
 function openTabFromHash() {
   var name = String(location.hash || '').replace(/^#/, '');
+  if (Object.prototype.hasOwnProperty.call(TAB_HASH_ALIAS, name.toLowerCase())) name = TAB_HASH_ALIAS[name.toLowerCase()];
   if (!/^[a-z0-9_-]+$/i.test(name) || !document.getElementById('tab-' + name)) return;
   var btns = document.querySelectorAll('.tab-btn');
   for (var i = 0; i < btns.length; i++) {
@@ -5935,6 +6025,51 @@ async function loadPerf() {
   }
 }
 
+// Website Job 1 (C): closed trades split at the switch to locked v3 (LIVE_RULES set on
+// 2 Dec 2026 after the close; first locked v3 decision 3 Dec, 2:40 pm). Grouped by entry
+// date, because trades bought earlier were picked and stopped under the old rules.
+var PERF_SWITCH_DATE = '2026-12-03';
+function renderPerfRulesSplit(trades) {
+  var el = document.getElementById('perfRulesSplit');
+  if (!el) return;
+  var SLOT = 1000000 / 7;
+  var groups = [
+    {name: 'Old rules', sub: 'bought and sold before 3 Dec', list: []},
+    {name: 'Bought before, sold after', sub: 'old-rule buys closed since 3 Dec', list: []},
+    {name: 'Locked v3', sub: 'bought from 3 Dec', list: []}
+  ];
+  trades.forEach(function (t) {
+    var ent = String(t.entry_date || ''), ex = String(t.exit_date || '');
+    if (t.rules === 'locked_v3' || (ent && ent >= PERF_SWITCH_DATE)) groups[2].list.push(t);
+    else if (ex && ex >= PERF_SWITCH_DATE) groups[1].list.push(t);
+    else groups[0].list.push(t);
+  });
+  var rows = groups.map(function (g) {
+    var n = g.list.length;
+    if (!n) return '<tr><td><b>' + g.name + '</b><div class="prs-sub">' + g.sub + '</div></td>' +
+      '<td class="num">0</td><td colspan="3" class="prs-none">no closed trades yet</td></tr>';
+    var w = 0, sumPct = 0, inr = 0;
+    g.list.forEach(function (t) {
+      var pc = +t.pnl_pct || 0;
+      if (pc >= 0) w++;
+      sumPct += pc;
+      inr += (t.pnl_inr !== undefined && t.pnl_inr !== null) ? +t.pnl_inr : Math.round(pc / 100 * (t.capital_per_slot || SLOT));
+    });
+    var avg = sumPct / n, tot = inr / 1000000 * 100;
+    var c1 = avg >= 0 ? 'var(--green)' : 'var(--red)', c2 = tot >= 0 ? 'var(--green)' : 'var(--red)';
+    return '<tr><td><b>' + g.name + '</b><div class="prs-sub">' + g.sub + '</div></td>' +
+      '<td class="num">' + n + '</td>' +
+      '<td class="num">' + (w / n * 100).toFixed(1) + '%</td>' +
+      '<td class="num" style="color:' + c1 + '">' + (avg >= 0 ? '+' : '') + avg.toFixed(2) + '%</td>' +
+      '<td class="num" style="color:' + c2 + '">' + (tot >= 0 ? '+' : '') + tot.toFixed(2) + '%</td></tr>';
+  }).join('');
+  el.innerHTML = '<div class="prs-title">Old rules vs locked v3</div>' +
+    '<div class="table-wrap"><table class="trade-table prs-table"><thead><tr><th>Closed trades</th><th class="num">Trades</th>' +
+    '<th class="num">Win rate</th><th class="num">Avg a trade</th><th class="num">P&amp;L % <small>on ₹10L</small></th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table></div>' +
+    '<div class="prs-note">Split at the switch to locked v3: first decision 3 Dec 2026, 2:40 pm. Grouped by the day each trade was bought.</div>';
+}
+
 function renderPerf(trades) {
   const SLOT_CAPITAL = 1_000_000 / 7;
 
@@ -5961,6 +6096,8 @@ function renderPerf(trades) {
   document.getElementById('perfDateRange').textContent  = dates.length
     ? dates[0] + ' → ' + dates[dates.length - 1]
     : 'No exits yet';
+
+  try { renderPerfRulesSplit(trades); } catch (e) { console.warn('[rules split] not rendered', e); }
 
   // ── Monthly chart ──────────────────────────────────────
   const byMonth = {};
@@ -6554,13 +6691,21 @@ async function loadSizing() {
     } catch (e) { /* non-fatal — strip just omits HWM/drawdown if unavailable */ }
 
     renderRiskStateStrip(data, latestSnap, mtmDD);
+    renderSizingRules();
 
     if (!positions.length) {
       listEl.innerHTML = '<div class="empty-state">No open positions right now — sizing recommendations will appear here once the tracker opens a new trade.</div>';
-      summaryEl.innerHTML = '<div class="empty-state" style="width:100%">No open positions</div>';
+      // One "no open positions" message (the list's), not two boxes and an empty legend (Job 1, A)
+      summaryEl.innerHTML = '';
+      summaryEl.style.display = 'none';
+      var lg0 = document.getElementById('sizingLegend');
+      if (lg0) { lg0.innerHTML = ''; lg0.style.display = 'none'; }
       badge.style.display = 'none';
       return;
     }
+    summaryEl.style.display = '';
+    var lg1 = document.getElementById('sizingLegend');
+    if (lg1) lg1.style.display = '';
 
     // Sector lookup for per-position display (Layer 6) — same source and the same
     // "unclassified excluded, never pooled into a fake bucket" rule as the backend.
@@ -6598,45 +6743,77 @@ function renderRiskStateStrip(data, snap, mtmDD) {
   const stripEl = document.getElementById('riskStateStrip');
   if (!stripEl) return;
   const capitalBase = data.capital_base || 0;
-  const ecMult   = data.equity_curve_multiplier != null ? data.equity_curve_multiplier : 1.0;
-  const ddMult   = data.drawdown_multiplier != null ? data.drawdown_multiplier : 1.0;
-  const effRisk  = data.effective_risk_pct != null ? data.effective_risk_pct : 1.0;
   const fmt = n => mInr(n);   // masked with the header eye (19 Dec 2026)
 
   const ma20  = snap && snap.equity_curve_ma20 != null ? fmt(snap.equity_curve_ma20) : '—';
   const hwm   = snap && snap.high_water_mark != null ? fmt(snap.high_water_mark) : '—';
   const ddPct = snap && snap.drawdown_pct_from_peak != null ? snap.drawdown_pct_from_peak.toFixed(1) + '%' : '—';
 
-  const ecBadge = `<span class="mult-badge ${ecMult >= 1 ? 'normal' : 'throttled'}">${ecMult}x</span>`;
-  const ddBadge = `<span class="mult-badge ${ddMult >= 1 ? 'normal' : 'throttled'}">${ddMult}x</span>`;
+  // Job 1 (A): the live bot's own flat-1% multipliers and "effective risk 1.00%"
+  // are gone from here: since LIVE_RULES = locked_v3 live buys are sized from the
+  // shadow's decision (the strip above). The live account's figures stay.
+  stripEl.innerHTML =
+    '<div class="sizing-summary-item">' +
+      '<div class="sizing-summary-label">Live capital base</div>' +
+      '<div class="sizing-summary-val">' + fmt(capitalBase) + '</div>' +
+    '</div>' +
+    '<div class="sizing-summary-item">' +
+      '<div class="sizing-summary-label">20-day average</div>' +
+      '<div class="sizing-summary-val" style="font-size:15px">' + ma20 + '</div>' +
+    '</div>' +
+    '<div class="sizing-summary-item">' +
+      '<div class="sizing-summary-label">High-Water Mark — closed trades</div>' +
+      '<div class="sizing-summary-val" style="font-size:15px">' + hwm + '</div>' +
+    '</div>' +
+    '<div class="sizing-summary-item">' +
+      '<div class="sizing-summary-label">Drawdown — closed trades</div>' +
+      '<div class="sizing-summary-val" style="font-size:15px">' + ddPct + '</div>' +
+    '</div>' +
+    '<div class="sizing-summary-item">' +
+      '<div class="sizing-summary-label">Drawdown — incl. open P&amp;L</div>' +
+      '<div class="sizing-summary-val" style="font-size:15px;color:var(--muted)">' + (mtmDD ? mtmDD.curDD_pct.toFixed(1) + '%' : '—') +
+        ' <span style="font-size:10px;font-weight:600">as on Performance</span></div>' +
+    '</div>';
+}
 
-  stripEl.innerHTML = `
-    <div class="sizing-summary-item">
-      <div class="sizing-summary-label">NAV (Capital Base)</div>
-      <div class="sizing-summary-val">${fmt(capitalBase)}</div>
-    </div>
-    <div class="sizing-summary-item">
-      <div class="sizing-summary-label">20d Equity MA</div>
-      <div class="sizing-summary-val" style="font-size:15px">${ma20} ${ecBadge}</div>
-    </div>
-    <div class="sizing-summary-item">
-      <div class="sizing-summary-label">High-Water Mark — closed trades</div>
-      <div class="sizing-summary-val" style="font-size:15px">${hwm} ${ddBadge}</div>
-    </div>
-    <div class="sizing-summary-item">
-      <div class="sizing-summary-label">Drawdown — closed trades</div>
-      <div class="sizing-summary-val" style="font-size:15px;color:${ddMult<1?'var(--amber)':'var(--text-strong)'}">${ddPct}
-        <span style="font-size:10px;font-weight:600;color:var(--muted)">sets sizing</span></div>
-    </div>
-    <div class="sizing-summary-item">
-      <div class="sizing-summary-label">Drawdown — incl. open P&amp;L</div>
-      <div class="sizing-summary-val" style="font-size:15px;color:var(--muted)">${mtmDD ? mtmDD.curDD_pct.toFixed(1) + '%' : '—'}
-        <span style="font-size:10px;font-weight:600">as on Performance</span></div>
-    </div>
-    <div class="sizing-summary-item">
-      <div class="sizing-summary-label">Effective Risk / Trade</div>
-      <div class="sizing-summary-val" style="font-size:15px">${effRisk.toFixed(2)}%</div>
-    </div>`;
+// Job 1 (A): the shadow's throttles now and what the next live trade would risk,
+// from the Capital card's figure (your saved Swing capital, else the default).
+// Called by loadSizing and by renderCapCard, whichever has its data last.
+function szNum(v, fb) { return (typeof v === 'number' && isFinite(v)) ? v : fb; }
+function szMult(m) { return (+m).toFixed(2).replace(/\.?0+$/, '') + '×'; }
+function renderSizingRules() {
+  var el = document.getElementById('szShadowStrip'), note = document.getElementById('szShadowNote');
+  if (!el) return;
+  var sh = _cap.shSizing;
+  if (!sh) {
+    el.innerHTML = '<div class="empty-state" style="width:100%">' +
+      (_cap.state === 'loading' ? 'Loading the shadow\'s sizing…' : 'The shadow\'s sizing file (shadow/position_sizing.json) could not be read.') + '</div>';
+    if (note) note.innerHTML = '';
+    return;
+  }
+  var fig = capFigures();
+  var cap = fig.sw ? fig.capNow : fig.defaultCap;
+  var risk = (cap === null || cap === undefined) ? null : capRisk(cap, fig);
+  var ladder = szNum(sh.equity_curve_multiplier, 1), dd = szNum(sh.drawdown_multiplier, 1);
+  var tier = szNum(sh.equity_curve_tier, 0), five = szNum(sh.fast_trigger_5day_pct, null);
+  var fast = !!sh.fast_trigger_breached;
+  function item(label, val, sub, warn) {
+    return '<div class="sizing-summary-item"><div class="sizing-summary-label">' + label + '</div>' +
+      '<div class="sizing-summary-val" style="font-size:15px' + (warn ? ';color:var(--amber)' : '') + '">' + val + '</div>' +
+      (sub ? '<div class="sz-sub">' + sub + '</div>' : '') + '</div>';
+  }
+  el.innerHTML =
+    item('Risk a trade now', fig.eff.toFixed(2) + '%', '1.40% × ' + szMult(fig.throttle) + ' throttle', fig.throttle < 1) +
+    item('20-day step', szMult(ladder), tier ? 'level ' + tier + ' of 3 below full' : 'full size', ladder < 1) +
+    item('Peak halving', szMult(dd), dd < 1 ? '8% or more below the peak' : 'off (less than 8% below the peak)', dd < 1) +
+    item('5-day fast trigger', fast ? 'ON' : 'off', (five === null ? '—' : (five > 0 ? '+' : '') + five.toFixed(2) + '%') + ' over 5 days (fires at −3.5%)', fast) +
+    item('Next trade risks', risk === null ? '—' : mInr(risk), fig.sw ? 'from your Swing capital now' : 'from the default capital until you save yours') +
+    item('Largest position at a 5% stop', risk === null ? '—' : mInr(risk / CAP_LARGEST_STOP), 'risk ÷ 5%') +
+    item('Shadow book open', szNum(sh.slots_used, 0) + ' <small>of ' + szNum(sh.max_slots, 7) + ' slots</small>',
+      'risk used ' + szNum(sh.heat_pct, 0).toFixed(1) + '% of ' + szNum(sh.heat_cap_pct, 7) + '%');
+  if (note) note.innerHTML = 'Throttles from the shadow book\'s last run (' + shEsc(sh.last_updated || sh.as_of || '—') +
+    '). Capital: ' + (fig.sw ? 'the figure you saved on the Portfolio tab plus live trades closed since' :
+    'the default (₹10 lakh + realised profits) — save your own on the Portfolio tab') + ', the same figure the Capital card uses.';
 }
 
 function renderSizing(data, sectorMap) {
@@ -6708,8 +6885,8 @@ function renderSizing(data, sectorMap) {
   if (legendEl) legendEl.innerHTML = `
     <b>Capital Deployed</b> = money actually sitting in the market right now.
     <b>Portfolio Heat</b> = the max ₹ you could lose today if every open stop hit at once — this is
-    the number that matters for risk, not capital deployed. "Recommended" assumes flat 1% risk per
-    trade against your current capital base, scaled down by the throttles above; "Actual" is what each open position was sized at on its own entry day.`;
+    the number that matters for risk, not capital deployed. "Recommended" is the live bot's own old figure (flat 1% of its capital base),
+    kept for reference only: since the switch to locked v3 (3 Dec 2026) each live buy is sized by the shadow's rule shown at the top of this tab. "Actual" is what each open position was sized at on its own entry day.`;
 
   document.getElementById('sizingList').innerHTML = positions.map(p => {
     const diff = (p.actual_capital_deployed||0) - (p.recommended_capital||0);
@@ -6994,6 +7171,7 @@ function renderCapCard() {
   el.innerHTML = head + body;
   capRestore('capSwingInput', keep);
   if (keep && keep.v) capPreview('swing');
+  try { renderSizingRules(); } catch (e) { console.warn('[sizing rules] not rendered', e); }
 }
 
 function capPreview(which) {
@@ -7323,23 +7501,27 @@ function bmStats(vals) {
   const v = vals.filter(function (x) { return x !== null && x !== undefined && !isNaN(x); });
   if (v.length < 1) return null;
   const dd = bmDD(v);
-  return {ret: (v[v.length - 1] / v[0] - 1) * 100, worst: Math.min.apply(null, dd), now: dd[dd.length - 1]};
+  return {ret: (v[v.length - 1] / v[0] - 1) * 100, worst: Math.min.apply(null, dd), now: dd[dd.length - 1],
+          day: v.length > 1 && v[v.length - 2] ? (v[v.length - 1] / v[v.length - 2] - 1) * 100 : null};
 }
 // The summary under a chart: return since start, worst fall, fall from peak
 // now, and each book's return gap to both indices (percentage points).
-function bmSummary(elId, books, benches, since) {
+// opts.today (Job 1, E): add the last run's change, so the Swing + Small-strong tab needs one table, not two.
+function bmSummary(elId, books, benches, since, opts) {
   const el = document.getElementById(elId);
+  const today = !!(opts && opts.today);
   if (!el) return;
   const bs = benches.map(function (b) { return {b: b, st: bmStats(b.vals)}; });
   const f = function (v) { return v === null || v === undefined || isNaN(v) ? '—' : (v > 0 ? '+' : '') + v.toFixed(2) + '%'; };
   const fp = function (v) { return v === null || v === undefined || isNaN(v) ? '—' : (v > 0 ? '+' : '') + v.toFixed(2) + ' pts'; };
   const head = '<tr><th>Line</th><th class="num">Return since ' + shEsc(since ? shDateShort(since) : 'start') + '</th>' +
-    '<th class="num">Worst fall</th><th class="num">Fall from peak now</th>' +
+    '<th class="num">Worst fall</th><th class="num">Fall from peak now</th>' + (today ? '<th class="num">Today</th>' : '') +
     bs.map(function (x) { return '<th class="num">vs ' + shEsc(x.b.label.replace(' (price index)', '')) + '</th>'; }).join('') + '</tr>';
   const row = function (label, st, isBench, color) {
     return '<tr><td><i class="bm-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:' +
       color + '"></i>' + shEsc(label) + '</td><td class="num" style="color:' + shPctCol(st && st.ret) + '">' + f(st && st.ret) +
       '</td><td class="num">' + f(st && st.worst) + '</td><td class="num">' + f(st && st.now) + '</td>' +
+      (today ? '<td class="num" style="color:' + shPctCol(st && st.day) + '">' + f(st && st.day) + '</td>' : '') +
       bs.map(function (x) {
         if (isBench || !st || !x.st) return '<td class="num">—</td>';
         const gap = st.ret - x.st.ret;
@@ -7517,8 +7699,9 @@ function renderShScores(c) {
                         current_drawdown_pct: x.fall_from_peak_pct}, x.value, since, cls, true).replace('</div></div>', inv + '</div></div>');
   }
   const ss = tb.small_strong, t10 = tb.t10;
-  let html = card('Swing — v3 stock system', s.book_a, last.book_a, '15 Sep', 'green') +
-    card('Blend — half Swing, half fund', s.book_b, last.book_b, '15 Sep', 'blue');
+  let html = card('Swing — v3 stock system', s.book_a, last.book_a, '15 Sep', 'green');
+  // Job 1 (D): Blend, sector strength, Book C and Book D go to the folded "Old paper tests"
+  let old = card('Blend — half Swing, half fund', s.book_b, last.book_b, '15 Sep', 'blue');
   if (ss && ss.go_live) {
     const sd = shDateShort(ss.go_live);
     html += testCard('Swing + Small-strong (50/50)', ss.mix_50_50, sd, 'green') +
@@ -7528,14 +7711,16 @@ function renderShScores(c) {
     let pk = null, nw = null;
     daily.forEach(function (r) { if (r.date >= t10.go_live && r.t10_book !== null && r.t10_book !== undefined) {
       if (pk === null || r.t10_book > pk) pk = r.t10_book; nw = r.t10_book; } });
-    html += testCard('Swing with sector strength', {value: t10.value, return_pct: t10.return_pct, worst_fall_pct: t10.worst_fall_pct,
+    old += testCard('Swing with sector strength', {value: t10.value, return_pct: t10.return_pct, worst_fall_pct: t10.worst_fall_pct,
       fall_from_peak_pct: (pk && nw) ? (nw / pk - 1) * 100 : null}, shDateShort(t10.go_live), 'purple');
   }
-  if (s.book_c) html += card('Book C — 30% Swing, 70% fund', s.book_c, last.book_c, '15 Sep', 'teal');
-  if (s.book_d) html += card('Book D — fund half only', s.book_d, last.book_d, '15 Sep', 'gold');
+  if (s.book_c) old += card('Book C — 30% Swing, 70% fund', s.book_c, last.book_c, '15 Sep', 'teal');
+  if (s.book_d) old += card('Book D — fund half only', s.book_d, last.book_d, '15 Sep', 'gold');
   html += card('Live bot', s.live, null, '15 Sep', 'amber') +
     card('Midcap 150 buy-and-hold (MID150BEES)', s.buy_hold, last.buy_hold, '15 Sep', 'purple');
   document.getElementById('shScores').innerHTML = html;
+  const oldEl = document.getElementById('shScoresOld');
+  if (oldEl) oldEl.innerHTML = old;
 }
 
 // One line chart on a canvas. series: [{vals:[..], color, label}]; shade: bool per row.
@@ -8134,15 +8319,9 @@ function renderSSLive() {
   shLineChart('ssLiveCanvas1', 'ssLiveX1', 'ssLiveLegend1', rows, series.concat(liveBm), shade, function (v) { return (+v).toFixed(1); });
   shLineChart('ssLiveCanvas2', 'ssLiveX2', 'ssLiveLegend2', rows, series.concat(liveBm).map(function (s) {
     return {vals: ssDD(s.vals), color: s.color, label: s.label, dash: s.dash}; }), null, function (v) { return (+v).toFixed(1) + '%'; });
-  bmSummary('ssLiveBmTbl', series, liveBm, rows[0].date);
-  tbl.innerHTML = '<table class="sh-tbl"><thead><tr><th>Line</th><th class="num">Return since ' + shDateShort(rows[0].date) +
-    '</th><th class="num">Worst fall</th><th class="num">Today</th></tr></thead><tbody>' + series.map(function (s) {
-      const v = s.vals, n = v.length, d = ssDD(v);
-      const last = v[n - 1], prev = v[n - 2];
-      const worst = Math.min.apply(null, d.filter(function (x) { return x !== null; }));
-      return '<tr><td>' + shEsc(s.label) + '</td><td class="num" style="color:' + shPctCol(last - 100) + '">' + ssSigned(last - 100, 2) +
-        '</td><td class="num">' + ssSigned(worst, 2) + '</td><td class="num" style="color:' + shPctCol(last - prev) + '">' +
-        ssSigned((prev ? last / prev - 1 : 0) * 100, 2) + '</td></tr>'; }).join('') + '</tbody></table>';
+  // Job 1 (E): one table with every column (return, worst fall, fall from peak, today, gaps to the indices)
+  bmSummary('ssLiveBmTbl', series, liveBm, rows[0].date, {today: true});
+  tbl.innerHTML = '';
 }
 
 // 2.4 research history (static file, section 4)
@@ -9419,7 +9598,6 @@ function renderShadowGates(days) {
     : '<div class="empty-state">No gate history yet</div>';
 }
 
-// ─── IPO BREAKOUT SCANNER ───────────────────────────────
 // ─── RESULTS (results.json) ─────────────────────────
 // Every company that has reported this quarter, from NSE's XBRL filings.
 // Written by results_scanner.py (trade-alerts) at 9 pm and 8 am IST on
@@ -9431,33 +9609,78 @@ function renderShadowGates(days) {
 let _res = null;
 let _resSection = 'non-financial';
 let _resSort = { key: 'yoy_score', dir: -1 };
-const _resFlags = { both: false, vcp: false, rs: false, hide: false, grownp: false, growop: false, near: false };
+// Job 1 (J): "Hide small base / turnaround" is on when the page opens.
+const _resFlags = { both: false, vcp: false, rs: false, hide: true, grownp: false, growop: false, near: false };
 // Core PE is information only: no sort preset, no toggle, no header sort (inbox 049 / research #67).
 const RES_PE_TIP = 'Information, not a signal. A PE filter failed testing (#67). Near the 52-week high, cheap growers did a little better than expensive ones, but not reliably.';
 const RES_FAR_TIP = 'Growers more than 15% below their high lost to the Midcap 150 over the next 6 months: about -5% on average and 1 in 3 beat it in a falling market; -3% and about 1 in 3 in other markets (#67).';
 let _resOpen = {};
 
+// Job 1 (J): the eight columns marked def show by default; the chooser above the
+// table adds the others, and the device remembers the choice (localStorage).
 const RES_COLS = [
-  { key: 'company',           label: 'Company',             type: 'text' },
+  { key: 'company',           label: 'Company',             type: 'text', def: true, fixed: true },
+  { key: 'profit_yoy',        label: 'Profit YoY',          type: 'num', score: 'yoy_score', def: true },
+  { key: 'sales_yoy',         label: 'Sales YoY',           type: 'num', def: true },
+  { key: 'profit_qoq',        label: 'Profit QoQ',          type: 'num', score: 'qoq_score', def: true },
+  { key: 'mcap_cr',           label: 'Market cap',          type: 'num', def: true },
+  { key: 'rs_rating',         label: 'RS rating',           type: 'rsr', def: true },
+  { key: 'pct_from_52w_high', label: '% from 52-week high', type: 'num', def: true },
+  { key: 'flags',             label: 'Flags',               type: 'flags', def: true },
   { key: 'sector',            label: 'Sector',              type: 'text' },
   { key: 'listing',           label: 'Listing',             type: 'listing' },
-  { key: 'mcap_cr',           label: 'Market cap',          type: 'num' },
   { key: 'filing_date',       label: 'Filing date',         type: 'text', dir: -1 },
-  { key: 'profit_yoy',        label: 'Profit YoY',          type: 'num', score: 'yoy_score' },
-  { key: 'profit_qoq',        label: 'Profit QoQ',          type: 'num', score: 'qoq_score' },
-  { key: 'sales_yoy',         label: 'Sales YoY',           type: 'num' },
   { key: 'sales_qoq',         label: 'Sales QoQ',           type: 'num' },
   { key: 'margin_pct',        label: 'Core margin',         type: 'num' },
-  { key: 'flags',             label: 'Flags',               type: 'flags' },
   { key: 'rs_tier',           label: 'RS tier',             type: 'rs' },
-  { key: 'rs_rating',         label: 'RS rating',           type: 'rsr' },
   { key: 'radar',             label: 'Radar',               type: 'radar' },
   { key: 'in_vcp_scan',       label: 'In VCP scan',         type: 'bool' },
-  { key: 'pct_from_52w_high', label: '% from 52-week high', type: 'num' },
   { key: 'core_pe',           label: 'Core PE',             type: 'pe',  nosort: true, tip: RES_PE_TIP },
   { key: 'pe_vs_sector',      label: 'PE vs sector',        type: 'pe3', nosort: true, tip: RES_PE_TIP },
   { key: 'trigger_score',     label: 'Trigger score',       type: 'num' }
 ];
+const RES_COLS_KEY = 'mj_res_cols_v1';
+let _resShow = null;   // key -> true, from localStorage, else the defaults
+function resLoadCols() {
+  _resShow = {};
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(RES_COLS_KEY) || 'null'); } catch (e) { saved = null; }
+  RES_COLS.forEach(function (c) { _resShow[c.key] = Array.isArray(saved) ? saved.indexOf(c.key) >= 0 : !!c.def; });
+  _resShow.company = true;
+}
+function resVisibleCols() {
+  if (!_resShow) resLoadCols();
+  return RES_COLS.filter(function (c) { return c.fixed || _resShow[c.key]; });
+}
+function resColPick(key, on) {
+  if (!_resShow) resLoadCols();
+  _resShow[key] = !!on;
+  _resKeep = true;
+  try { localStorage.setItem(RES_COLS_KEY, JSON.stringify(RES_COLS.filter(function (c) { return c.fixed || _resShow[c.key]; }).map(function (c) { return c.key; }))); } catch (e) {}
+  resRender();
+}
+function resColDefaults() {
+  try { localStorage.removeItem(RES_COLS_KEY); } catch (e) {}
+  resLoadCols();
+  resFillColPicker();
+  resRender();
+}
+function resFillColPicker() {
+  const el = document.getElementById('resColList');
+  if (!el) return;
+  if (!_resShow) resLoadCols();
+  el.innerHTML = RES_COLS.filter(function (c) { return !c.fixed; }).map(function (c) {
+    return '<label class="res-colopt"><input type="checkbox"' + (_resShow[c.key] ? ' checked' : '') +
+      ' onchange="resColPick(\'' + c.key + '\', this.checked)"> ' + resEsc(c.label) + '</label>';
+  }).join('') + '<button type="button" class="filter-btn res-coldef" onclick="resColDefaults()">Back to the default columns</button>';
+}
+// Job 1 (J): one sector list. The scanner names a few sectors two ways; the smaller spelling maps to the larger.
+const RES_SECTOR_ALIAS = {'Chemicals & Petrochemicals': 'Chemicals', 'IT - Services': 'IT',
+  'Pharmaceuticals & Biotechnology': 'Pharma', 'Realty': 'Real Estate', 'Retailing': 'Retail'};
+function resSector(r) {
+  const v = r.sector || '';
+  return Object.prototype.hasOwnProperty.call(RES_SECTOR_ALIAS, v) ? RES_SECTOR_ALIAS[v] : v;
+}
 const RES_RS_ORDER = { HIGH: 3, MID: 2, LOW: 1 };
 
 function resEsc(s) {
@@ -9521,6 +9744,7 @@ async function loadResults() {
   resBanner();
   resFillSectors();
   resFillIndustries();
+  resFillColPicker();
   resRender();
 }
 
@@ -9583,7 +9807,7 @@ function resFillSectors() {
   const sel = document.getElementById('resSector');
   const keep = sel.value;
   const seen = {};
-  _res.rows.forEach(function (r) { if (r.section === _resSection && r.sector) seen[r.sector] = 1; });
+  _res.rows.forEach(function (r) { if (r.section === _resSection && r.sector) seen[resSector(r)] = 1; });
   const names = Object.keys(seen).sort();
   sel.innerHTML = '<option value="">All sectors</option>' + names.map(function (s) {
     return '<option value="' + resEsc(s) + '"' + (s === keep ? ' selected' : '') + '>' + resEsc(s) + '</option>';
@@ -9654,6 +9878,7 @@ function resSortValue(r, key) {
   if (key === 'in_vcp_scan') return r.in_vcp_scan ? 1 : 0;
   if (key === 'flags') return (r.flags || []).length;
   if (key === 'listing') return resListingTags(r).join(' ') || 'nse';
+  if (key === 'sector') return resSector(r).toLowerCase();
   const v = r[key];
   if (typeof v === 'string') return v.toLowerCase();
   return resNum(v);
@@ -9668,7 +9893,7 @@ function resRows() {
   const rows = _res.rows.filter(function (r) {
     if (r.section !== _resSection) return false;
     if ((r.mcap_cr || 0) < minCap) return false;
-    if (sector && r.sector !== sector) return false;
+    if (sector && resSector(r) !== sector) return false;
     const flags = r.flags || [];
     if (_resFlags.both && flags.indexOf('Both year-on-year and quarter-on-quarter up') < 0) return false;
     if (_resFlags.vcp && !r.in_vcp_scan) return false;
@@ -9752,7 +9977,7 @@ function resCell(r, col) {
   }
   if (col.key === 'sector') {
     const li = resIndustry(r);
-    return '<td>' + resEsc(v) + rsrIndLine(r.symbol, li[0], li[1], li[2]) + '</td>';
+    return '<td>' + resEsc(resSector(r)) + rsrIndLine(r.symbol, li[0], li[1], li[2]) + '</td>';
   }
   if (col.key === 'rs_rating') {
     const b = rsrBadge(r.symbol);
@@ -9818,7 +10043,7 @@ function resDetail(r) {
   if (r.data_notes && r.data_notes.length) meta += '<br>Data note: ' + r.data_notes.map(resEsc).join('; ');
   if (r.filing_link) meta += '<br><a href="' + resEsc(r.filing_link) + '" target="_blank" rel="noopener">'
     + (r.source === 'screener' ? 'Open the result PDF (via Screener) ↗' : 'Open the filing on NSE ↗') + '</a>';
-  return '<tr class="res-detail"><td colspan="' + RES_COLS.length + '"><div class="res-detail-inner">'
+  return '<tr class="res-detail"><td colspan="' + resVisibleCols().length + '"><div class="res-detail-inner">'
     + '<div class="res-comment">' + resEsc(r.comment || 'Comment pending') + '</div>'
     + '<div class="res-hist">' + g + '</div><div class="res-meta">' + meta + '</div></div></td></tr>';
 }
@@ -9856,14 +10081,24 @@ function resMc150() {
     + ' <span title="126 sessions to ' + resEsc(x.as_of) + '. Falling below 0, mild 0–15%, strong above 15%. The far-from-high badge turns red in a falling market.">ⓘ</span>';
 }
 
+// Job 1 (J): on a phone the rows stack, so 1,000 companies would make a page some 200,000 px long.
+// There the list shows 50 at a time with "Show more"; a desktop keeps the whole table in its scroll box.
+const RES_PHONE_PAGE = 50;
+let _resLimit = RES_PHONE_PAGE, _resKeep = false;
+function resIsPhone() { return !!(window.matchMedia && window.matchMedia('(max-width: 640px)').matches); }
+function resShowMore(n) { _resLimit += n; _resKeep = true; resRender(); }
 function resRender() {
   if (!_res) return;
+  if (!_resKeep) _resLimit = RES_PHONE_PAGE;   // a new filter or sort starts from the top
+  _resKeep = false;
   resMc150();
   const rows = resRows();
+  const limit = resIsPhone() ? _resLimit : rows.length;
   document.getElementById('resSortYoy').classList.toggle('active', _resSort.key === 'yoy_score');
   document.getElementById('resSortQoq').classList.toggle('active', _resSort.key === 'qoq_score');
   const marginLabel = _resSection === 'financial' ? 'Margin' : 'Core margin';
-  let h = '<thead><tr>' + RES_COLS.map(function (c) {
+  const cols = resVisibleCols();
+  let h = '<thead><tr>' + cols.map(function (c) {
     const on = _resSort.key === c.key || _resSort.key === c.score;
     const arrow = on ? (_resSort.dir < 0 ? ' ▼' : ' ▲') : '';
     const label = c.key === 'margin_pct' ? marginLabel : c.label;
@@ -9872,14 +10107,24 @@ function resRender() {
     return '<th class="' + (on ? 'res-sorted' : '') + '"' + (tip ? ' title="' + resEsc(tip) + '"' : '') +
       ' onclick="resSortBy(\'' + c.key + '\')">' + label + (tip ? ' ⓘ' : '') + arrow + '</th>';
   }).join('') + '</tr></thead><tbody>';
-  rows.forEach(function (r) {
+  rows.slice(0, limit).forEach(function (r) {
     const open = !!_resOpen[r.symbol];
     h += '<tr class="res-row' + (open ? ' open' : '') + '" onclick="resToggleRow(\'' + resEsc(r.symbol) + '\')">'
-      + RES_COLS.map(function (c) { return resCell(r, c); }).join('') + '</tr>';
+      + cols.map(function (c) {
+          // data-label: the column name each cell shows when rows stack on a phone (Job 1, J)
+          const lab = c.key === 'margin_pct' ? marginLabel : c.label;
+          return resCell(r, c).replace(/^<td/, '<td data-label="' + resEsc(lab) + '"');
+        }).join('') + '</tr>';
     if (open) h += resDetail(r);
   });
   if (!rows.length) {
-    h += '<tr><td colspan="' + RES_COLS.length + '" class="td-muted" style="text-align:left">No companies match these filters yet.</td></tr>';
+    h += '<tr><td colspan="' + cols.length + '" class="td-muted" style="text-align:left">No companies match these filters yet.</td></tr>';
+  }
+  if (rows.length > limit) {
+    const left = rows.length - limit;
+    h += '<tr class="res-more"><td colspan="' + cols.length + '"><button type="button" class="filter-btn" onclick="resShowMore(' + RES_PHONE_PAGE + ')">Show ' +
+      Math.min(RES_PHONE_PAGE, left) + ' more</button> <button type="button" class="filter-btn" onclick="resShowMore(100000)">Show all ' + rows.length + '</button>' +
+      ' <span class="td-muted">' + limit + ' of ' + rows.length + ' shown</span></td></tr>';
   }
   h += '</tbody>';
   document.getElementById('resTable').innerHTML = h;
@@ -9889,105 +10134,8 @@ function resRender() {
 
 function resToggleRow(sym) {
   _resOpen[sym] = !_resOpen[sym];
+  _resKeep = true;
   resRender();
-}
-
-async function loadIpo() {
-  try {
-    const text = await ghFetch('ipo_breakout_signals.json');
-    const data = JSON.parse(text);
-    allIpoData = data.signals || [];
-    renderIpoCounts(allIpoData);
-    renderIpo(allIpoData.filter(r => !IPO_REJECTED.includes(r.status)));
-
-    const note = document.getElementById('ipoNote');
-    note.textContent = data.note || '';
-    note.style.display = data.note ? '' : 'none';
-
-    const badge = document.getElementById('ipoBadge');
-    const breakoutCount = allIpoData.filter(r => r.status === 'BREAKOUT').length;
-    if (breakoutCount > 0) { badge.textContent = breakoutCount; badge.style.display = ''; }
-    else badge.style.display = 'none';
-
-    document.getElementById('ipoFooter').textContent =
-      `Generated: ${data.generated_at || '—'}  ·  Scan window: last ${data.scan_window_days || 365} days  ·  IPO list: ${data.universe_source || '—'}`;
-  } catch(e) {
-    document.getElementById('ipoList').innerHTML =
-      `<div class="error-state">⚠️ ${e.message}</div>`;
-  }
-}
-
-const IPO_REJECTED = ['NO_BASE', 'ILLIQUID', 'TOO_NEW', 'NO_DATA'];
-
-// The summary always describes the whole scan, whichever filter is showing
-function renderIpoCounts(items) {
-  document.getElementById('ipoBreakoutCount').textContent  = items.filter(r => r.status === 'BREAKOUT').length;
-  document.getElementById('ipoWatchingCount').textContent  = items.filter(r => r.status === 'WATCHING').length;
-  document.getElementById('ipoSuppressedCount').textContent = items.filter(r => r.status === 'BREAKOUT_SUPPRESSED').length;
-  document.getElementById('ipoTotalCount').textContent      = items.length;
-}
-
-function renderIpo(items) {
-  const breakouts   = items.filter(r => r.status === 'BREAKOUT');
-  const watching    = items.filter(r => r.status === 'WATCHING');
-  const suppressed  = items.filter(r => r.status === 'BREAKOUT_SUPPRESSED');
-  const rejected    = items.filter(r => IPO_REJECTED.includes(r.status));
-
-  const list = document.getElementById('ipoList');
-  // Show breakouts first, then suppressed, then watching — most actionable on top
-  const ordered = [...breakouts, ...suppressed, ...watching, ...rejected];
-
-  if (!ordered.length) {
-    list.innerHTML = '<div class="empty-state">No IPO base or breakout signals in the current scan</div>';
-    return;
-  }
-
-  list.innerHTML = ordered.map((r, i) => {
-    const typeCls = r.status === 'BREAKOUT' ? 'action'
-                  : r.status === 'BREAKOUT_SUPPRESSED' ? 'radar'
-                  : 'watchlist';
-    const statusLabel = r.status === 'BREAKOUT' ? '🆕 BREAKOUT'
-                       : r.status === 'BREAKOUT_SUPPRESSED' ? '⚠️ SUPPRESSED'
-                       : r.status === 'WATCHING' ? '👀 WATCHING'
-                       : `✕ ${r.status.replace('_', ' ')}`;
-    const cardId = `ipo-card-${i}`;
-
-    let reasonTag = '';
-    if (r.status === 'BREAKOUT_SUPPRESSED') {
-      if (r.lockup_risk) reasonTag = `<span class="tag" style="background:rgba(var(--amber-rgb),0.15);color:var(--amber);">Lock-up window (~${r.lockup_milestone_days}d)</span>`;
-      else if (r.extended_move) reasonTag = `<span class="tag" style="background:rgba(var(--amber-rgb),0.15);color:var(--amber);">Extended +${r.extended_move_pct}% / 5d</span>`;
-    }
-
-    if (IPO_REJECTED.includes(r.status) && r.reason) reasonTag = `<span class="tag">${r.reason}</span>`;
-
-    return `<div class="stock-card ${typeCls} animate-in" id="${cardId}" style="animation-delay:${i*0.04}s">
-      <div class="left-bar"></div>
-      <div style="padding-left:8px;flex:1;">
-        <div class="stock-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span>${r.symbol}</span>
-          <span style="font-size:10px;color:var(--muted);font-weight:600;">${statusLabel}</span>
-        </div>
-        <div class="stock-meta">${r.company || '—'} · Listed ${r.listing_date || '—'} · Issue ₹${r.adj_issue_price || r.issue_price || '—'}</div>
-        <div class="stock-tags">
-          <span class="tag">Close ₹${r.current_close != null ? r.current_close : '—'}</span>
-          <span class="tag">Base high ₹${r.base_high != null ? r.base_high : '—'}</span>
-          <span class="tag">Vol ${r.volume_ratio != null ? r.volume_ratio : '—'}x</span>
-          <span class="tag">Base width ${r.base_width_pct != null ? r.base_width_pct : '—'}%</span>
-          <span class="tag">Below high ${r.depth_pct != null ? r.depth_pct : '—'}%</span>
-          ${reasonTag}
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function filterIpo(filter, btn) {
-  document.querySelectorAll('#ipoFilter .filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  const data = filter === 'all' ? allIpoData.filter(r => !IPO_REJECTED.includes(r.status))
-             : filter === 'REJECTED' ? allIpoData.filter(r => IPO_REJECTED.includes(r.status))
-             : allIpoData.filter(r => r.status === filter);
-  renderIpo(data);
 }
 
 loadAllData();   // data comes from this site's /api/data, nothing to configure

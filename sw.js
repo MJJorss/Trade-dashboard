@@ -14,7 +14,7 @@
 
    Bump VERSION to drop every cached copy on the next visit. */
 
-const VERSION = 'mj-v10';
+const VERSION = 'mj-v11';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', e => {

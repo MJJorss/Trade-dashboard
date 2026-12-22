@@ -42,6 +42,8 @@ const ctx = {
   document: { getElementById: (id) => (els[id] = els[id] || { innerHTML: "" }) },
   rsUniverseBySym: {}, FCIS_WINDOW_DAYS: 7,
   ssBadge: () => "", catChip: () => "", catLine: () => "",
+  // RS percentile + rating slot (Job 1, H); filled from the universe on the page
+  rsSlotHTML: (sym, note) => '<span class="rs-slot" data-rs-sym="' + sym + '" data-rs-note="' + note + '"></span>',
   fetchLivePrice: () => Promise.resolve(null),
 };
 vm.createContext(ctx);
@@ -74,6 +76,8 @@ ok(h.includes('href="https://nsearchives.nseindia.com/corporate/x.pdf"') && h.in
 ok(h.includes('also filed: <a href="https://www.bseindia.com/xml-data/corpfiling/AttachLive/abc-123.pdf"') &&
    h.includes("BSE 17 Dec 08:39"), "also filed links the BSE copy with the full BSE address");
 ok(!h.includes("Guidance") && !h.includes("Tone"), "no concall chips without concall fields");
+ok(h.includes('data-rs-sym="WELCORP"') && !h.includes("HIGH RS"), "RS percentile slot, not the HIGH/MID/LOW word");
+ok(h.includes("used the bot's own RS tier on the filing day"), "RS slot says the score used the bot's tier");
 
 h = card(Object.assign({}, base, { summary: "nan" }));
 ok(h.includes("Bagging/Receiving of orders/contracts"), "headline when the summary is nan");

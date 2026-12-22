@@ -452,17 +452,17 @@
   #rsQualFilter .filter-btn[onclick*="'SB'"]:hover {
     background: rgba(var(--accent-rgb),0.12); border-color: var(--accent); color: var(--accent);
   }
-  /* Semantic active states for RS tier filter */
-  #rsTierFilter .filter-btn[onclick*="'HIGH'"].active,
-  #rsTierFilter .filter-btn[onclick*="'HIGH'"]:hover {
+  /* RS percentile filter (strong 70+, middle 40-69, weak under 40) */
+  #rsTierFilter .filter-btn[onclick*="'STRONG'"].active,
+  #rsTierFilter .filter-btn[onclick*="'STRONG'"]:hover {
     background: rgba(var(--green-rgb),0.12); border-color: var(--green); color: var(--green);
   }
-  #rsTierFilter .filter-btn[onclick*="'MID'"].active,
-  #rsTierFilter .filter-btn[onclick*="'MID'"]:hover {
+  #rsTierFilter .filter-btn[onclick*="'MIDDLE'"].active,
+  #rsTierFilter .filter-btn[onclick*="'MIDDLE'"]:hover {
     background: rgba(var(--amber-rgb),0.12); border-color: var(--amber); color: var(--amber);
   }
-  #rsTierFilter .filter-btn[onclick*="'LOW'"].active,
-  #rsTierFilter .filter-btn[onclick*="'LOW'"]:hover {
+  #rsTierFilter .filter-btn[onclick*="'WEAK'"].active,
+  #rsTierFilter .filter-btn[onclick*="'WEAK'"]:hover {
     background: rgba(var(--red-rgb),0.12); border-color: var(--red); color: var(--red);
   }
 
@@ -1437,6 +1437,9 @@
          border: 1px solid var(--border); color: var(--muted); white-space: nowrap; cursor: help; }
   .rsr.hi { color: var(--green); border-color: rgba(var(--green-rgb),0.35); }
   .rsr.mid { color: var(--text); }
+  /* RS percentile + rating filled in once the universe has loaded (Job 1, H) */
+  .rs-slot { display: contents; }
+  .tag.rs-pct { text-transform: none; letter-spacing: 0.2px; }
   .rsr-legend { font-size: 10px; color: var(--muted); margin: 2px 0 4px; }
   .rsr-legend span { margin-right: 14px; cursor: help; border-bottom: 1px dotted var(--border); }
   .rsr-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 10px; color: var(--muted); }
@@ -2361,7 +2364,7 @@
       <div class="section-title"><span class="icon">⚡</span>Action Signals</div>
       <div class="filter-group" id="fcisFilter">
         <button class="filter-btn active" onclick="filterFcis('all',this)">All</button>
-        <button class="filter-btn" onclick="filterFcis('HIGH',this)">HIGH RS</button>
+        <button class="filter-btn" onclick="filterFcis('STRONG',this)" title="RS percentile 70 or more within its size class (today)">RS 70+ pct</button>
         <button class="filter-btn" onclick="filterFcis('large',this)">Large</button>
         <button class="filter-btn" onclick="filterFcis('mid',this)">Mid</button>
         <button class="filter-btn" onclick="filterFcis('small',this)">Small</button>
@@ -2451,7 +2454,7 @@
       <div class="stat-card green">
         <div class="stat-label">🌟 T1 Today</div>
         <div class="stat-value" id="ckT1Count">—</div>
-        <div class="stat-sub">HC + HIGH RS</div>
+        <div class="stat-sub" title="The bot's Telegram tier: high conviction and the bot's own top RS tier">HC + top RS tier</div>
       </div>
       <div class="stat-card amber">
         <div class="stat-label">🚀 T2 Today</div>
@@ -2479,9 +2482,9 @@
         <button class="filter-btn" onclick="filterChartink('3',this)">T3–T4</button>
         <span style="color:var(--border2);margin:0 2px;user-select:none">│</span>
         <button class="filter-btn rs-active-all" id="ckRsAll"  onclick="filterChartinkRS('ALL',this)">All RS</button>
-        <button class="filter-btn"               id="ckRsHigh" onclick="filterChartinkRS('HIGH',this)">🟢 HIGH</button>
-        <button class="filter-btn"               id="ckRsMid"  onclick="filterChartinkRS('MID',this)">🟡 MID</button>
-        <button class="filter-btn"               id="ckRsLow"  onclick="filterChartinkRS('LOW',this)">🔴 LOW</button>
+        <button class="filter-btn"               id="ckRsHigh" onclick="filterChartinkRS('STRONG',this)" title="RS percentile 70 or more within its size class">🟢 Strong (70+ pct)</button>
+        <button class="filter-btn"               id="ckRsMid"  onclick="filterChartinkRS('MIDDLE',this)" title="RS percentile 40 to 69 within its size class">🟡 Middle (40–69)</button>
+        <button class="filter-btn"               id="ckRsLow"  onclick="filterChartinkRS('WEAK',this)" title="RS percentile under 40 within its size class">🔴 Weak (under 40)</button>
       </div>
       <div class="filter-group" id="ckScanFilter">
         <button class="filter-btn active" onclick="filterChartinkScanner('all',this)">All Scanners</button>
@@ -2503,19 +2506,19 @@
     <div id="rsStocksView">
     <div class="summary-strip">
       <div class="stat-card green">
-        <div class="stat-label">🟢 HIGH RS</div>
+        <div class="stat-label">🟢 Strong RS</div>
         <div class="stat-value" id="rsHighCount">—</div>
-        <div class="stat-sub">Top performers</div>
+        <div class="stat-sub">70+ pct in its size class</div>
       </div>
       <div class="stat-card amber">
-        <div class="stat-label">🟡 MID RS</div>
+        <div class="stat-label">🟡 Middle RS</div>
         <div class="stat-value" id="rsMidCount">—</div>
-        <div class="stat-sub">Advisory only</div>
+        <div class="stat-sub">40–69 pct</div>
       </div>
       <div class="stat-card blue">
-        <div class="stat-label">🔴 LOW RS</div>
+        <div class="stat-label">🔴 Weak RS</div>
         <div class="stat-value" id="rsLowCount">—</div>
-        <div class="stat-sub">Avoid</div>
+        <div class="stat-sub">under 40 pct</div>
       </div>
       <div class="stat-card purple">
         <div class="stat-label">Universe</div>
@@ -2530,10 +2533,10 @@
       <div class="section-header" style="margin-bottom:0">
         <div class="section-title"><span class="icon">📈</span>RS Universe <span class="section-sub" style="font-size:10px;color:var(--muted);font-family:var(--font-mono);font-weight:400">— sorted by RS × 20d accumulation</span></div>
         <div class="filter-group" id="rsTierFilter">
-          <button class="filter-btn active" onclick="setRsTier('HIGH',this)">🟢 HIGH</button>
-          <button class="filter-btn" onclick="setRsTier('MID',this)">🟡 MID</button>
-          <button class="filter-btn" onclick="setRsTier('LOW',this)">🔴 LOW</button>
-          <button class="filter-btn" onclick="setRsTier('all',this)">All Tiers</button>
+          <button class="filter-btn active" onclick="setRsTier('STRONG',this)" title="RS percentile 70 or more within its size class">🟢 Strong (70+ pct)</button>
+          <button class="filter-btn" onclick="setRsTier('MIDDLE',this)" title="RS percentile 40 to 69 within its size class">🟡 Middle (40–69)</button>
+          <button class="filter-btn" onclick="setRsTier('WEAK',this)" title="RS percentile under 40 within its size class">🔴 Weak (under 40)</button>
+          <button class="filter-btn" onclick="setRsTier('all',this)">All</button>
         </div>
       </div>
       <!-- Row 2: Cap + Quality filters -->
@@ -3364,7 +3367,7 @@
     <div class="res-filters filter-group" id="resToggles">
       <button class="filter-btn" data-f="both" onclick="resToggle(this)">Both year-on-year and quarter-on-quarter up</button>
       <button class="filter-btn" data-f="vcp" onclick="resToggle(this)">In VCP scan</button>
-      <button class="filter-btn" data-f="rs" onclick="resToggle(this)">Strong RS only</button>
+      <button class="filter-btn" data-f="rs" onclick="resToggle(this)" title="RS percentile 70 or more within its size class">Strong RS (70+ pct) only</button>
       <button class="filter-btn active" data-f="hide" onclick="resToggle(this)">Hide small base / turnaround</button>
       <span class="res-count" id="resCount"></span>
     </div>
@@ -3565,10 +3568,10 @@ function rdScoreColour(v) {
   if (v >= 45) return 'var(--amber)';
   return 'var(--red)';
 }
-function rdRsTag(tier) {
-  var cls = tier === 'HIGH' ? 'tag-rs-high' : (tier === 'MID' ? 'tag-rs-mid' : 'tag-rs-low');
-  if (!tier || tier === 'UNKNOWN') return '';
-  return '<span class="tag ' + cls + '">' + rdEsc(tier) + ' RS</span>';
+// Website Job 1 (H): the universe RS as a percentile in its size class, with
+// the 1-99 RS rating beside it. The HIGH/MID/LOW word is no longer shown here.
+function rdRsPair(s) {
+  return rsPairHTML(s.rs_percentile, s.cap_class, s.rs_benchmark, s.symbol);
 }
 
 async function loadRadar() {
@@ -3795,7 +3798,7 @@ function rdCard(s) {
     '<span class="rd-score">' + rdNum(s.score, 0) + '</span></div>' +
     '<div class="rd-name">' + rdEsc(s.name || '') + '</div>' +
     '<div class="rd-tags"><span class="rd-state rd-state-' + rdEsc(s.state) + '">' +
-    rdEsc(s.state) + '</span>' + rdRsTag(s.rs_tier) + catTag + catChip(s.symbol) + rdEarnChip(s) + '</div>' +
+    rdEsc(s.state) + '</span>' + rdRsPair(s) + catTag + catChip(s.symbol) + rdEarnChip(s) + '</div>' +
     '<div class="rd-pillars">' + bars + '</div>' +
     '<div class="rd-meta"><span>' + rdEsc(s.nse_sector || '') + '</span>' +
     '<span>' + rdSigned(s.pct_from_52w_high, 1, '% vs high') + '</span>' +
@@ -3836,7 +3839,8 @@ function rdOpenDossier(symbol) {
     ['Volume vs its average', rdNum(s.vol_ratio, 2, '×')],
     ['Delivery (20 sessions)', rdNum(s.deliv_pct, 1, '%')],
     ['ATR(14)', rdNum(s.atr_pct, 2, '%')],
-    ['RS in its class', rdEsc(s.rs_tier || '—') + ' · ' + rdNum(s.rs_percentile, 0) + 'th pct'],
+    ['RS in its size class', rdEsc(rsPctText(s.rs_percentile, s.cap_class, s.rs_benchmark))],
+    ['RS rating (1–99)', rdEsc(rsRatingText(s.symbol))],
     ['Sector', rdEsc(s.nse_sector || '—') + ' · ' + rdNum(s.sector_percentile, 0) + 'th pct'],
     ['Size class', rdEsc(s.cap_class || '—')],
     ['Quality tier', rdEsc(s.quality_tier || '—')],
@@ -3888,7 +3892,7 @@ function rdOpenDossier(symbol) {
     '<div class="rd-dossier-head">' + rdEsc(s.symbol) + '</div>' +
     '<div class="rd-name" style="white-space:normal">' + rdEsc(s.name || '') + '</div>' +
     '<div class="rd-tags" style="margin-bottom:10px"><span class="rd-state rd-state-' +
-    rdEsc(s.state) + '">' + rdEsc(s.state) + '</span>' + rdRsTag(s.rs_tier) +
+    rdEsc(s.state) + '">' + rdEsc(s.state) + '</span>' + rdRsPair(s) +
     '<span class="rd-score">' + rdNum(s.score, 0) + '</span></div>' +
     '<div class="rd-detail">' + rdEsc(s.reason || '') + '</div>' +
     '<div class="section-header" style="margin-top:16px"><div class="section-title">' +
@@ -4364,7 +4368,7 @@ function renderStockList(containerId, items, type) {
       +   '<div class="stock-tags">'
       +     (cat ? '<span class="tag tag-cat">' + catEsc(cat) + '</span>' : '')
       +     fcisSizeBadge(r)
-      +     (rs ? '<span class="tag tag-rs-' + rs.toLowerCase() + '">' + catEsc(rs) + ' RS</span>' : '')
+      +     rsSlotHTML(symbol, rs ? 'The FCIS score used the bot\'s own RS tier on the filing day, not this percentile.' : '')
       +     (r.scanner ? '<span class="tag tag-scanner">' + catEsc(r.scanner) + '</span>' : '')
       +     fcisConcallChips(r)
       +     (late ? '<span class="tag tag-late" title="Filed on BSE in a window already read; the laptop feed brought it in later">📥 BSE, arrived late</span>' : '')
@@ -4421,7 +4425,7 @@ var FQ_COLS = [
   {key: 'below_high_pct', label: 'Below high %', num: true, pct: true},
   {key: 'sector', label: 'Sector'},
   {key: 'cap', label: 'Cap'},
-  {key: 'rs', label: 'RS'}
+  {key: 'rs_pct', label: 'RS pct', num: true}
 ];
 
 function fqEsc(s) {
@@ -4495,6 +4499,8 @@ function fqToggleRow(sym) {
 
 function renderFcisQuality() {
   if (!_fq) return;
+  // RS percentile in its size class, from the universe (Job 1, H); null until it loads
+  (_fq.rows || []).forEach(function (r) { r.rs_pct = rsUniPct(r.symbol); });
   var wrap = document.getElementById('fqWrap');
   var rows = (_fq.rows || []).filter(function (r) {
     var cap = String(r.cap || '').toLowerCase();
@@ -4537,6 +4543,10 @@ function renderFcisQuality() {
       if (c.key === 'symbol') txt = '<span class="res-name">' + fqEsc(v) + '</span>';
       else if (c.key === 'filed') txt = fqEsc(String(v || '').slice(5).split('-').reverse().join('/'));
       else if (c.key === 'score') txt = v == null ? '—' : String(Math.round(v));
+      else if (c.key === 'rs_pct') {
+        var fu = rsUniverseBySym[String(r.symbol || '').toUpperCase()] || {};
+        txt = v == null ? '—' : '<span title="' + fqEsc(rsPctTip(v, fu.cap_class, fu.rs_benchmark)) + '">' + rsOrdinal(v) + '</span>';
+      }
       else if (c.pct) {
         txt = pct(v);
         if (c.colour && v != null) cls += v >= 0 ? ' res-pos' : ' res-neg';
@@ -4577,7 +4587,7 @@ function filterFcis(filter, btn) {
   document.querySelectorAll('#fcisFilter .filter-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   let data = allFcisData;
-  if (filter === 'HIGH') data = data.filter(r => (r.rs_tier||r.rs||'').toUpperCase() === 'HIGH');
+  if (filter === 'STRONG') data = data.filter(r => { const p = rsUniPct(r.symbol || r.stock || r.company); return p !== null && p >= RS_STRONG; });
   else if (filter !== 'all') data = data.filter(r => (r.cap_category||r.cap||'').toLowerCase().includes(filter));
   renderFCIS(data);
 }
@@ -4832,7 +4842,7 @@ function renderPositionCard(pos, idx, live) {
         </div>
       </div>
       <div class="pos-tags">
-        ${rs ? `<span class="tag tag-rs-${rs.toLowerCase()}">${rs} RS</span>` : ''}
+        ${rs ? '<span class="tag tag-rs-' + rs.toLowerCase() + '" title="' + RS_LIVE_TIP + '">' + rs + ' RS</span>' : ''}
         <span class="phase-badge phase-${phase}">Phase ${phase}</span>
         ${merged ? `<span class="tag merged-badge">×${count} slots merged</span>` : ''}
         ${phase2Price && phase < 2 ? `<span class="tag" style="background:rgba(var(--green-rgb),0.07);color:var(--muted);border:1px solid rgba(var(--green-rgb),0.15)">P2 @ ₹${phase2Price}</span>` : ''}
@@ -4858,7 +4868,7 @@ function renderPositionCard(pos, idx, live) {
 let allCkData       = [];
 let ckTierFilter    = 'all';
 let ckScannerFilter = 'all';
-let ckRsFilter      = 'ALL';  // ALL | HIGH | MID | LOW
+let ckRsFilter      = 'ALL';  // ALL | STRONG | MIDDLE | WEAK (RS percentile bands, Job 1 H)
 
 async function loadChartink() {
   try {
@@ -4909,12 +4919,18 @@ function renderBreadthBanner(b) {
   if (upd && b.updated) { upd.textContent = 'Updated ' + b.updated + ' IST'; }
 }
 
+function ckRsKey(s) {
+  const p = rsUniPct(s.symbol);
+  if (p !== null) return p;
+  const c = rsNum(s.rs_score);
+  return c === null ? -100000 : c - 10000;
+}
 function ckTierSort(a, b) {
   if (a.tier !== b.tier) return a.tier - b.tier;
   if (a.tier_star !== b.tier_star) return a.tier_star ? -1 : 1;
-  // Sort by rs_percentile descending (highest RS first)
-  const pa = parseFloat(a.rs_percentile !== undefined ? a.rs_percentile : (a.rs_score !== undefined ? a.rs_score : (a.rs === 'HIGH' ? 100 : a.rs === 'MID' ? 50 : 0)));
-  const pb = parseFloat(b.rs_percentile !== undefined ? b.rs_percentile : (b.rs_score !== undefined ? b.rs_score : (b.rs === 'HIGH' ? 100 : b.rs === 'MID' ? 50 : 0)));
+  // Then by RS percentile in its size class, highest first (Job 1, H); hits
+  // the universe has no percentile for follow, by the bot's composite score
+  const pa = ckRsKey(a), pb = ckRsKey(b);
   if (pa !== pb) return pb - pa;
   return (b.time || '').localeCompare(a.time || '');
 }
@@ -4938,7 +4954,7 @@ function filterChartinkRS(rs, btn) {
     const b = document.getElementById(id);
     if (b) b.className = 'filter-btn';
   });
-  const clsMap = {ALL:'rs-active-all', HIGH:'rs-active-high', MID:'rs-active-mid', LOW:'rs-active-low'};
+  const clsMap = {ALL:'rs-active-all', STRONG:'rs-active-high', MIDDLE:'rs-active-mid', WEAK:'rs-active-low'};
   btn.classList.add(clsMap[rs] || 'rs-active-all');
   ckRsFilter = rs;
   renderChartink();
@@ -5004,10 +5020,6 @@ function ckPriceHTML(price, pct) {
 function ckRowHTML(s, dateStr, i) {
   var badgeCls = s.tier_star ? 't1star' : 't' + s.tier;
   var badgeLabel = s.tier_star ? 'T1 🌟' : 'T' + s.tier;
-  var rsVal = String(s.rs_category || s.rs || '').toUpperCase();
-  var rsPct = (s.rs_percentile !== null && s.rs_percentile !== undefined) ? parseFloat(s.rs_percentile).toFixed(1)
-            : (s.rs_score !== null && s.rs_score !== undefined) ? parseFloat(s.rs_score).toFixed(1) : null;
-  var rsLabel = rsVal ? rsVal + ' RS' + (rsPct ? ' ' + rsPct : '') : '';
   var capRaw = String(s.cap || '').toLowerCase();
   var cap = (capRaw && capRaw !== 'default') ? String(s.cap).replace(' Cap', '').toUpperCase() : '';
   var scanTags = (s.scanners || []).map(function (sc) {
@@ -5026,7 +5038,7 @@ function ckRowHTML(s, dateStr, i) {
       (jsonPrev ? ' data-json-prev="' + jsonPrev.toFixed(4) + '"' : '') + '>' +
     '<div class="c-tier"><span class="ck-tier-badge ' + badgeCls + '">' + badgeLabel + '</span></div>' +
     '<div class="c-sym"><div class="ck-sym-name">' + shEsc(s.symbol) + appear + '</div><div class="ck-tags">' +
-      (rsLabel ? '<span class="tag tag-rs-' + rsVal.toLowerCase() + '">' + rsLabel + '</span>' : '') +
+      rsSlotHTML(s.symbol, 'This hit\'s tier (T1 to T4) used the bot\'s own RS tier at the scan, not this percentile.') +
       (cap ? '<span class="tag tag-cap">' + shEsc(cap) + '</span>' : '') + catChip(s.symbol) + '</div></div>' +
     '<div class="c-vol">' + ckVolHTML(s) + '</div>' +
     '<div class="c-price ck-price-slot">' + ckPriceHTML(jsonPrice, jsonPct) + '</div>' +
@@ -5078,8 +5090,7 @@ function renderChartink() {
     const tierMatch = ckTierFilter === 'all' ? true
       : ckTierFilter === '3' ? s.tier >= 3
       : s.tier === parseInt(ckTierFilter);
-    const sRs    = (s.rs_category || s.rs || '').toUpperCase();
-    const rsMatch = ckRsFilter === 'ALL' || sRs === ckRsFilter;
+    const rsMatch = ckRsFilter === 'ALL' || rsBand(rsUniPct(s.symbol)).toUpperCase() === ckRsFilter;
     return tierMatch && rsMatch;
   });
 
@@ -5167,7 +5178,95 @@ function _rsVolPillLabel(label, ratio) {
 // Information only (MJ, 6 Dec 2026): no trading rule, basket, Swing, alert or
 // ranking reads it. Labels: NSE's industry > basic industry, with the source.
 var _rsr = null, _rsrText = null;
-var RSR_TIER_TIP = 'RS tier: last 20/60 days vs a size-matched index (used by Swing)';
+// ─── RS percentile (Website Job 1, H — MJ 22 Dec 2026, website only) ──────
+// The site shows the universe RS as a percentile within the stock's size class
+// (each stock against its own index over the last 20 and 60 days; 100 = the
+// strongest of its class), with the 1-99 RS rating beside it. The HIGH/MID/LOW
+// universe word is no longer shown: it was not in order (a stock 5+ points
+// ahead of its index could be LOW). The bot still uses that word (FCIS points,
+// Radar's Leader state, Chartink tiers); nothing here changes them. Held
+// positions and closed trades keep their own buy-day RS label.
+var RS_STRONG = 70, RS_WEAK = 40;
+var RS_BENCH_NAME = { N50: 'Nifty 50', MC150: 'Nifty Midcap 150', SC250: 'Nifty Smallcap 250' };
+var RS_CLASS_BENCH = { LARGE: 'N50', MID: 'MC150', SMALL: 'SC250', MICRO: 'SC250' };
+var RS_PCT_TIP = 'RS percentile: where a stock ranks among stocks of its own size class, each against its own index ' +
+  '(Nifty 50, Midcap 150 or Smallcap 250) over the last 20 and 60 days; 100 = the strongest. Strong 70+, weak under 40.';
+var RS_BUYDAY_TIP = 'RS on the buy day: the shadow book\'s own ranking among that day\'s candidates. Not the RS percentile shown on Radar and RS Universe.';
+var RS_LIVE_TIP = 'RS recorded on the buy day. Live copies the shadow book\'s buys, which rank that day\'s candidates by their own RS. Not the RS percentile shown on Radar and RS Universe.';
+var RS_TRADE_TIP = 'RS tier recorded when this trade was bought (the bot\'s own label that day). Not the RS percentile shown on Radar and RS Universe.';
+function rsNum(p) {
+  if (p === null || p === undefined || p === '') return null;
+  var n = Number(p);
+  return isFinite(n) ? n : null;
+}
+function rsOrdinal(p) {
+  var n = Math.round(p), t = n % 100, o = n % 10;
+  if (t >= 11 && t <= 13) return n + 'th';
+  return n + (o === 1 ? 'st' : (o === 2 ? 'nd' : (o === 3 ? 'rd' : 'th')));
+}
+function rsBand(p) {
+  if (p === null || p === undefined) return '';
+  return p >= RS_STRONG ? 'strong' : (p >= RS_WEAK ? 'middle' : 'weak');
+}
+function rsBandText(b) {
+  return b === 'strong' ? 'strong (70+)' : (b === 'middle' ? 'middle (40–69)' : (b === 'weak' ? 'weak (under 40)' : ''));
+}
+function rsBenchName(cls, bench) {
+  var code = bench || RS_CLASS_BENCH[String(cls || '').toUpperCase()] || '';
+  return RS_BENCH_NAME[code] || code || 'its size-class index';
+}
+// The universe's percentile for a symbol (master_universe.json), or null
+function rsUniPct(sym) {
+  var u = rsUniverseBySym[String(sym || '').toUpperCase()];
+  return u ? rsNum(u.rs_percentile) : null;
+}
+function rsPctTip(p, cls, bench) {
+  p = rsNum(p);
+  if (p === null) return 'No RS percentile: not enough price history, or no size-class index.';
+  return 'RS percentile: ' + rsOrdinal(p) + ' among ' + (cls ? String(cls).toUpperCase() + ' ' : '') +
+    'stocks in its size class, against ' + rsBenchName(cls, bench) + ' over the last 20 and 60 days (100 = the strongest); ' +
+    rsBandText(rsBand(p)) + '.';
+}
+function rsPctText(p, cls, bench) {
+  p = rsNum(p);
+  if (p === null) return '—';
+  return rsOrdinal(p) + ' pct · ' + rsBandText(rsBand(p)) + ' · vs ' + rsBenchName(cls, bench);
+}
+function rsPctTag(p, cls, bench, note) {
+  p = rsNum(p);
+  if (p === null) return '';
+  var b = rsBand(p);
+  var tcls = b === 'strong' ? 'tag-rs-high' : (b === 'middle' ? 'tag-rs-mid' : 'tag-rs-low');
+  return '<span class="tag rs-pct ' + tcls + '" title="' + rsrEsc(rsPctTip(p, cls, bench) + (note ? ' ' + note : '')) + '">RS ' + rsOrdinal(p) + ' pct</span>';
+}
+function rsRatingChip(sym) {
+  var v = rsrRating(sym);
+  if (v === null) return '';
+  return '<span class="rsr ' + (v >= 80 ? 'hi' : (v >= 50 ? 'mid' : '')) + '" title="' + rsrEsc(rsrRatingTip()) + '">Rating ' + v + '</span>';
+}
+function rsRatingText(sym) {
+  var v = rsrRating(sym);
+  if (v === null) return '— (not rated)';
+  return v + ' · 12 months, against all ' + ((_rsr && _rsr.count) ? _rsr.count.toLocaleString('en-IN') + ' ' : '') + 'liquid stocks';
+}
+function rsPairHTML(p, cls, bench, sym, note) {
+  return rsPctTag(p, cls, bench, note) + rsRatingChip(sym);
+}
+// For lists drawn before the universe loads (FCIS, Chartink): loadRS fills them
+function rsSlotInner(sym, note) {
+  var u = rsUniverseBySym[String(sym || '').toUpperCase()] || {};
+  return rsPairHTML(rsUniPct(sym), u.cap_class, u.rs_benchmark, sym, note);
+}
+function rsSlotHTML(sym, note) {
+  return '<span class="rs-slot" data-rs-sym="' + rsrEsc(String(sym || '').toUpperCase()) + '"' +
+    (note ? ' data-rs-note="' + rsrEsc(note) + '"' : '') + '>' + rsSlotInner(sym, note) + '</span>';
+}
+function rsFillSlots() {
+  var els = document.querySelectorAll('.rs-slot[data-rs-sym]');
+  for (var i = 0; i < els.length; i++) {
+    els[i].innerHTML = rsSlotInner(els[i].getAttribute('data-rs-sym'), els[i].getAttribute('data-rs-note') || '');
+  }
+}
 async function rsrLoad() {
   try {
     var t = await ghFetch('rs_rating.json');
@@ -5291,10 +5390,16 @@ async function loadRS() {
     });
     // FCIS may have rendered first; redraw it if any card went without a sector
     if (allFcisData.some(function(r) { return !r.sector; })) renderFCIS(allFcisData);
+    // The RS percentiles that FCIS, Chartink and the FCIS quality list show come from here
+    rsFillSlots();
+    try { if (_fq) renderFcisQuality(); } catch (fe) { console.warn('[RS] quality list: ' + fe.message); }
+    // Chartink hits sort by this percentile within each tier (quotes are cached, so no new fetches)
+    try { if (allCkData && allCkData.length) renderChartink(); } catch (ce) { console.warn('[RS] Chartink: ' + ce.message); }
 
-    const high = allRsData.filter(function(s) { return (s.rs_tier||s.rs||'').toUpperCase() === 'HIGH'; }).length;
-    const mid  = allRsData.filter(function(s) { return (s.rs_tier||s.rs||'').toUpperCase() === 'MID';  }).length;
-    const low  = allRsData.filter(function(s) { return (s.rs_tier||s.rs||'').toUpperCase() === 'LOW';  }).length;
+    // Website Job 1 (H): counted by RS percentile in its size class, not the word
+    const high = allRsData.filter(function(s) { return rsBand(rsNum(s.rs_percentile)) === 'strong'; }).length;
+    const mid  = allRsData.filter(function(s) { return rsBand(rsNum(s.rs_percentile)) === 'middle'; }).length;
+    const low  = allRsData.filter(function(s) { return rsBand(rsNum(s.rs_percentile)) === 'weak'; }).length;
 
     document.getElementById('rsHighCount').textContent = high;
     document.getElementById('rsMidCount').textContent  = mid;
@@ -5324,7 +5429,7 @@ async function loadRS() {
     }
 
     // Reset filter state on fresh load
-    rsFilterState = { tier: 'HIGH', cap: 'all', qual: 'all' };
+    rsFilterState = { tier: 'STRONG', cap: 'all', qual: 'all' };
     rsFillIndustries();
     renderRS();
     if (_rsView === 'industries') indRender();
@@ -5335,7 +5440,7 @@ async function loadRS() {
 }
 
 // ─── RS FILTER STATE ─────────────────────────────────
-var rsFilterState = { tier: 'HIGH', cap: 'all', qual: 'all' };
+var rsFilterState = { tier: 'STRONG', cap: 'all', qual: 'all' };
 
 function setRsTier(val, btn) {
   rsFilterState.tier = val;
@@ -5365,7 +5470,7 @@ function rsFillIndustries() {
 function rsLegend() {
   var el = document.getElementById('rsLegend');
   if (!el) return;
-  el.innerHTML = '<span title="' + rsrEsc(RSR_TIER_TIP) + '">RS tier ⓘ</span>' +
+  el.innerHTML = '<span title="' + rsrEsc(RS_PCT_TIP) + '">RS percentile ⓘ</span>' +
     '<span title="' + rsrEsc(rsrRatingTip()) + '">RS rating ⓘ</span>' +
     (_rsr ? '' : '<span>RS rating not published yet (built after the close)</span>');
 }
@@ -5446,7 +5551,7 @@ function indStocks(r) {
   var list = r.symbols.map(function(sym) {
     var u = rsUniverseBySym[sym] || {};
     var tr = (_rsr.tracked || {})[sym] || [null, null];
-    return { sym: sym, rating: rsrRating(sym), tier: (u.rs_tier || '').toUpperCase(), hi: tr[0],
+    return { sym: sym, rating: rsrRating(sym), pct: rsNum(u.rs_percentile), cls: u.cap_class, bench: u.rs_benchmark, hi: tr[0],
              mcap: u.market_cap_cr, sector: u.sector || '', basic: u.nse_basic_industry || '' };
   });
   list.sort(function(a, b) {
@@ -5456,13 +5561,12 @@ function indStocks(r) {
     return b.rating - a.rating;
   });
   return '<tr class="ind-sub"><td colspan="' + IND_COLS.length + '"><div class="ind-sub"><table><thead><tr>' +
-    '<th>Stock</th><th title="' + rsrEsc(rsrRatingTip()) + '">RS rating</th><th title="' + rsrEsc(RSR_TIER_TIP) + '">RS tier</th>' +
+    '<th>Stock</th><th title="' + rsrEsc(rsrRatingTip()) + '">RS rating</th><th title="' + rsrEsc(RS_PCT_TIP) + '">RS percentile</th>' +
     '<th class="num">% from 52-week high</th><th class="num">Market cap (₹ Cr)</th><th>Sector (T10 rank)</th></tr></thead><tbody>' +
     list.map(function(x) {
-      var tierCls = x.tier === 'HIGH' ? 'tag-rs-high' : (x.tier === 'MID' ? 'tag-rs-mid' : 'tag-rs-low');
       return '<tr><td><b>' + rsrEsc(x.sym) + '</b>' + (_indLevel === 'industry' && x.basic ? '<div class="ind-line">' + rsrEsc(x.basic) + '</div>' : '') + '</td>' +
         '<td>' + (x.rating === null ? '<span class="td-muted" title="Not rated: under 252 sessions of history or under Rs 1 Cr median traded value">—</span>' : rsrBadge(x.sym)) + '</td>' +
-        '<td>' + (x.tier ? '<span class="tag ' + tierCls + '" style="font-size:8px;padding:1px 5px">' + rsrEsc(x.tier) + '</span>' : '—') + '</td>' +
+        '<td>' + (x.pct !== null ? rsPctTag(x.pct, x.cls, x.bench) : '—') + '</td>' +
         '<td class="num">' + (typeof x.hi === 'number' ? x.hi.toFixed(1) + '%' : '—') + '</td>' +
         '<td class="num">' + (x.mcap ? Math.round(x.mcap).toLocaleString('en-IN') : '—') + '</td>' +
         '<td>' + indT10(x.sector, ranks[x.sector]) + '</td></tr>';
@@ -5532,7 +5636,7 @@ function renderRS(capFilter) {
     base = allRsData.slice();
   } else {
     base = allRsData.filter(function(s) {
-      return (s.rs_tier || s.rs || '').toUpperCase() === rsFilterState.tier;
+      return rsBand(rsNum(s.rs_percentile)).toUpperCase() === rsFilterState.tier;
     });
   }
 
@@ -5609,15 +5713,16 @@ function renderRS(capFilter) {
     // RS: the enricher's fresh intraday number when it has one, else the
     // universe's (weekly; each stock vs its size-class index, Sep 2026). The
     // percentile is within the stock's own size class.
+    // Website Job 1 (H, 22 Dec 2026): the percentile in its size class is the
+    // main figure; how far it is ahead of (or behind) its index moves to the tooltip.
     var rsVal = (v && v.rs_score_fresh != null) ? v.rs_score_fresh : s.rs_composite;
-    var rsPct = (s.rs_percentile != null) ? ' · P' + Math.round(s.rs_percentile) : '';
-    var rsDisplay = (rsVal !== null && rsVal !== undefined)
-      ? rsVal.toFixed(1) + '%' + rsPct
-      : (s.rs_tier || 'N/A');
-    var rsTitle = (s.rs_percentile != null)
-      ? 'RS vs ' + (s.rs_benchmark || 'its index') + ': ' + Math.round(s.rs_percentile)
-        + 'th percentile among ' + (s.cap_class || '') + ' stocks'
-      : '';
+    var rsP = rsNum(s.rs_percentile);
+    var rsDisplay = rsP !== null ? 'RS ' + rsOrdinal(rsP) + ' pct'
+      : ((rsVal !== null && rsVal !== undefined) ? rsVal.toFixed(1) + '%' : 'N/A');
+    var rsTitle = rsrEsc(rsPctTip(rsP, s.cap_class, s.rs_benchmark) +
+      ((rsVal !== null && rsVal !== undefined)
+        ? ' Against its index: ' + (rsVal >= 0 ? '+' : '') + rsVal.toFixed(1) + '% (20/60-day blend' + ((v && v.rs_score_fresh != null) ? ', today' : '') + ').'
+        : ''));
 
     // Price row (from volume enricher)
     var priceHtml = '';
@@ -5632,7 +5737,8 @@ function renderRS(capFilter) {
         + '<span class="rs-card-rs-badge" title="' + rsTitle + '">' + rsDisplay + '</span>'
         + '</div>';
     } else {
-      priceHtml = '<div class="rs-card-price-row"><span style="font-size:10px;color:var(--muted)">Price loading\u2026</span>'
+      priceHtml = '<div class="rs-card-price-row"><span style="font-size:10px;color:var(--muted)"' +
+        ((hasVol && !v) ? ' title="The daily price and volume scan covers the bot\'s strongest-RS shortlist only">Not in the daily price scan' : '>Price loading\u2026') + '</span>'
         + '<span class="rs-card-rs-badge" title="' + rsTitle + '">' + rsDisplay + '</span></div>';
     }
 
@@ -5663,13 +5769,7 @@ function renderRS(capFilter) {
 
     var rsMjHtml = '';   // the MJ Investment Index was retired on 28 Nov 2026
 
-    // RS tier badge (shown when viewing MID/LOW/All tiers)
-    var rsTier = (s.rs_tier || s.rs || '').toUpperCase();
-    var rsTierHtml = '';
-    if (rsFilterState.tier !== 'HIGH') {
-      var rsCls = rsTier === 'HIGH' ? 'tag-rs-high' : (rsTier === 'MID' ? 'tag-rs-mid' : 'tag-rs-low');
-      rsTierHtml = '<span class="tag ' + rsCls + '" style="font-size:8px;padding:1px 5px" title="' + rsrEsc(RSR_TIER_TIP) + '">' + rsTier + '</span>';
-    }
+    var rsTierHtml = '';   // Website Job 1 (H): the universe RS word is no longer shown
 
     // Pullback zone badge — stock has pulled back into rising 9/21 EMA band on contracting volume
     var pullbackCardCls = '';
@@ -5694,7 +5794,7 @@ function renderRS(capFilter) {
       + (cap ? ' <span class="tag tag-cap" style="font-size:8px;padding:1px 5px">' + cap + '</span>' : '')
       + qtHtml
       + rsTierHtml
-      + rsrBadge(name)
+      + rsRatingChip(name)
       + rsMjHtml
       + catChip(name)
       + rsrIndLine(name, s.nse_industry, s.nse_basic_industry, s.nse_industry ? 'nse' : '')
@@ -6245,7 +6345,7 @@ function renderPerfTradeLog(trades) {
     const pct  = t.pnl_pct || 0;
     const col  = pct >= 0 ? 'var(--green)' : 'var(--red)';
     const sc   = (t.scanner && t.scanner.includes('VCP')) ? 'VCP' : (t.scanner && t.scanner.includes('Mark')) ? 'Mark' : (t.scanner && t.scanner.includes('Jadhav')) ? 'Jadhav' : (t.scanner || '—');
-    const rsTag = t.rs_tier ? `<span class="tag tag-rs-${t.rs_tier.toLowerCase()}" style="font-size:8px">${t.rs_tier}</span>` : '';
+    const rsTag = t.rs_tier ? `<span class="tag tag-rs-${t.rs_tier.toLowerCase()}" style="font-size:8px" title="${RS_TRADE_TIP}">${t.rs_tier}</span>` : '';
     const reason = (t.exit_reason || '').replace(' 🔴','').replace(' 🔵','').trim();
     return `<div class="sh-card">
       <div class="sh-card-top">
@@ -6266,7 +6366,7 @@ function renderPerfTradeLog(trades) {
     const inr  = t.pnl_inr != null ? t.pnl_inr : Math.round((t.pnl_pct || 0) / 100 * (t.capital_per_slot || SLOT_CAPITAL));
     const cls  = (t.pnl_pct || 0) >= 0 ? 'td-pos' : 'td-neg';
     const sc   = (t.scanner && t.scanner.includes('VCP')) ? 'VCP' : (t.scanner && t.scanner.includes('Mark')) ? 'Mark' : (t.scanner && t.scanner.includes('Jadhav')) ? 'Jadhav' : (t.scanner || '—');
-    const rsTag = t.rs_tier ? `<span class="tag tag-rs-${t.rs_tier.toLowerCase()}" style="font-size:8px">${t.rs_tier}</span>` : '—';
+    const rsTag = t.rs_tier ? `<span class="tag tag-rs-${t.rs_tier.toLowerCase()}" style="font-size:8px" title="${RS_TRADE_TIP}">${t.rs_tier}</span>` : '—';
     const reason = (t.exit_reason || '').replace(' 🔴','').replace(' 🔵','').replace(' ','');
     const entryDate = fmtPerfDate(t.entry_date || t.date);
     const exitDate = fmtPerfDate(t.exit_date);
@@ -9266,7 +9366,7 @@ function renderShTradeTables() {
     const rs = t.book === 'sleeve'
       ? '<span class="sl-pill hold" title="Defensive sleeve ETF">sleeve</span>'
       : t.rs_tier
-      ? `<span class="tag tag-rs-${String(t.rs_tier).toLowerCase()}" style="font-size:8px">${shEsc(t.rs_tier)}</span>` : '—';
+      ? `<span class="tag tag-rs-${String(t.rs_tier).toLowerCase()}" style="font-size:8px" title="${RS_BUYDAY_TIP}">${shEsc(t.rs_tier)}</span>` : '—';
     return `<tr>
       <td class="td-symbol">${shEsc(t.symbol)}</td>
       <td>₹${t.entry_price}</td>
@@ -9292,7 +9392,7 @@ function renderShTradeTables() {
     const qty = t.shares != null ? (Number.isInteger(t.shares) ? t.shares : (+t.shares).toFixed(2)) : '—';
     const tag = t.book === 'sleeve'
       ? '<span class="sl-pill hold">sleeve</span>'
-      : t.rs_tier ? `<span class="tag tag-rs-${String(t.rs_tier).toLowerCase()}" style="font-size:8px">${shEsc(t.rs_tier)}</span>` : '';
+      : t.rs_tier ? `<span class="tag tag-rs-${String(t.rs_tier).toLowerCase()}" style="font-size:8px" title="${RS_BUYDAY_TIP}">${shEsc(t.rs_tier)}</span>` : '';
     const r = t.r_multiple == null ? '' : ` · <b style="color:${col}">${t.r_multiple >= 0 ? '+' : ''}${t.r_multiple.toFixed(2)}R</b>`;
     return `<div class="sh-card">
       <div class="sh-card-top">
@@ -9544,7 +9644,7 @@ function renderShadowSizing(siz, snap) {
     return `<div class="sizing-card${p.phase === 2 ? '' : ''}">
       <div>
         <div class="sizing-sym">${shEsc(p.symbol)}${stale}</div>
-        <div class="sizing-meta">VCP · RS ${shEsc(p.rs_tier || '—')} · ${shEsc(p.cap || '—')}${p.sector ? ' · ' + shEsc(p.sector) : ''} · entered ${fmtPerfDate(p.entry_date)} · ${p.days_held}d · Phase ${p.phase}</div>
+        <div class="sizing-meta">VCP · <span title="${RS_BUYDAY_TIP}" style="cursor:help;border-bottom:1px dotted currentColor">RS ${shEsc(p.rs_tier || '—')}</span> · ${shEsc(p.cap || '—')}${p.sector ? ' · ' + shEsc(p.sector) : ''} · entered ${fmtPerfDate(p.entry_date)} · ${p.days_held}d · Phase ${p.phase}</div>
         <div class="sizing-compare">
           <div class="sizing-compare-block">
             <div class="sizing-compare-label">Position</div>
@@ -9635,7 +9735,7 @@ const RES_COLS = [
   { key: 'filing_date',       label: 'Filing date',         type: 'text', dir: -1 },
   { key: 'sales_qoq',         label: 'Sales QoQ',           type: 'num' },
   { key: 'margin_pct',        label: 'Core margin',         type: 'num' },
-  { key: 'rs_tier',           label: 'RS tier',             type: 'rs' },
+  { key: 'rs_percentile',     label: 'RS percentile',       type: 'rspct' },
   { key: 'radar',             label: 'Radar',               type: 'radar' },
   { key: 'in_vcp_scan',       label: 'In VCP scan',         type: 'bool' },
   { key: 'core_pe',           label: 'Core PE',             type: 'pe',  nosort: true, tip: RES_PE_TIP },
@@ -9684,7 +9784,6 @@ function resSector(r) {
   const v = r.sector || '';
   return Object.prototype.hasOwnProperty.call(RES_SECTOR_ALIAS, v) ? RES_SECTOR_ALIAS[v] : v;
 }
-const RES_RS_ORDER = { HIGH: 3, MID: 2, LOW: 1 };
 
 function resEsc(s) {
   return String(s === null || s === undefined ? '' : s)
@@ -9869,13 +9968,13 @@ function resFillIndustries() {
 }
 
 function resColTip(c) {
-  if (c.key === 'rs_tier') return RSR_TIER_TIP;
+  if (c.key === 'rs_percentile') return RS_PCT_TIP;
   if (c.key === 'rs_rating') return rsrRatingTip();
   return c.tip || '';
 }
 
 function resSortValue(r, key) {
-  if (key === 'rs_tier') return RES_RS_ORDER[r.rs_tier] || 0;
+  if (key === 'rs_percentile') return rsNum(r.rs_percentile);
   if (key === 'rs_rating') return rsrRating(r.symbol);
   if (key === 'radar') { const x = resRadar(r); return x ? x.score : null; }
   if (key === 'in_vcp_scan') return r.in_vcp_scan ? 1 : 0;
@@ -9900,7 +9999,7 @@ function resRows() {
     const flags = r.flags || [];
     if (_resFlags.both && flags.indexOf('Both year-on-year and quarter-on-quarter up') < 0) return false;
     if (_resFlags.vcp && !r.in_vcp_scan) return false;
-    if (_resFlags.rs && r.rs_tier !== 'HIGH') return false;
+    if (_resFlags.rs && !(rsNum(r.rs_percentile) >= RS_STRONG)) return false;
     if (_resFlags.hide && (flags.indexOf('Small base') >= 0 || flags.indexOf('Turnaround from loss') >= 0)) return false;
     if (_resFlags.grownp && r.grower_np !== 'yes') return false;
     if (_resFlags.growop && r.grower_op !== 'yes') return false;
@@ -9986,9 +10085,10 @@ function resCell(r, col) {
     const b = rsrBadge(r.symbol);
     return b ? '<td>' + b + '</td>' : '<td class="td-muted" title="Not rated: under 252 sessions of NSE history, under Rs 1 Cr median traded value, or not an NSE EQ stock">—</td>';
   }
-  if (col.key === 'rs_tier') {
-    if (!v || v === 'UNKNOWN') return '<td class="td-muted">—</td>';
-    return '<td><span class="tag tag-rs-' + String(v).toLowerCase() + '">' + resEsc(v) + '</span></td>';
+  if (col.key === 'rs_percentile') {
+    const p = rsNum(v);
+    if (p === null) return '<td class="td-muted">—</td>';
+    return '<td>' + rsPctTag(p, r.cap_class, r.rs_benchmark) + '</td>';
   }
   if (col.key === 'radar') {
     const x = resRadar(r);

@@ -1482,6 +1482,32 @@
   .sh-all-books { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important; }
   .sh-filter { display: flex; gap: 6px; flex-wrap: wrap; }
   .chart-bar.sh-bar-sleeve { background: linear-gradient(180deg, rgba(var(--gold-rgb),0.8), var(--gold)); box-shadow: none; }
+  /* Shadow tab: closed trades by month. Gains above the zero line, losses below;
+     in each bar the stock part sits next to the line, the sleeve part (gold) beyond it. */
+  .sh-mscroll { overflow-x: auto; overflow-y: hidden; }
+  .sh-mchart { position: relative; height: 170px; margin: 4px 0 2px; }
+  .sh-mchart-zero { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--border2); z-index: 1; }
+  .sh-mchart-zero span { position: absolute; left: 0; top: -14px; font-size: 9px; color: var(--muted); }
+  .sh-mchart-cols { position: absolute; inset: 0 10px 0 18px; display: flex; gap: 8px; }
+  .sh-mcol { position: relative; flex: 1 1 0; min-width: 0; max-width: 64px; margin: 0 auto; }
+  .sh-mseg { position: absolute; left: 12%; right: 12%; }
+  .sh-mseg.pos { background: var(--green); }
+  .sh-mseg.neg { background: var(--red); }
+  .sh-mseg.sleeve { background: var(--gold); }
+  .sh-mseg.end-up { border-radius: 4px 4px 0 0; }
+  .sh-mseg.end-down { border-radius: 0 0 4px 4px; }
+  .sh-mval { position: absolute; left: -6px; right: -6px; text-align: center; font-size: 9px; font-weight: 700;
+             white-space: nowrap; line-height: 12px; }
+  .sh-mval.pos { color: var(--green); }
+  .sh-mval.neg { color: var(--red); }
+  .sh-mlabels { display: flex; gap: 8px; margin: 0 10px 0 18px; }
+  .sh-mlabels div { flex: 1 1 0; min-width: 0; max-width: 64px; margin: 0 auto; text-align: center; font-size: 10px;
+                    color: var(--muted); line-height: 1.25; }
+  .sh-mlabels small { display: block; font-size: 9px; opacity: 0.8; }
+  @media (max-width: 600px) {
+    .sh-mchart-cols, .sh-mlabels { gap: 4px; }
+    .sh-mval { font-size: 8px; }
+  }
   /* Swing + Small-strong (inbox 032) */
   .ss-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10px;
               font-weight: 700; color: var(--teal, #3ddbd9); background: rgba(61,219,217,0.12); vertical-align: middle; }
@@ -3105,7 +3131,8 @@
 
       <div class="month-chart">
         <div class="month-chart-title">📅 Closed trades by month (₹), stocks and sleeve</div>
-        <div class="chart-bars" id="shMonthChart"></div>
+        <div id="shMonthChart"></div>
+        <div class="sh-note" id="shMonthKey"></div>
         <div class="sh-note">Basis: closed trades only, by exit month — the stock part and the sleeve part stacked.
           Open positions are not counted here; the Monthly returns table above is mark-to-market and includes them.</div>
       </div>
@@ -9341,20 +9368,73 @@ function renderShadowPerf(trades) {
     bm[m][t.book === 'sleeve' ? 'sleeve' : 'stock'] += (t.pnl_inr || 0);
   });
   const months = Object.keys(bm).sort();
-  const maxAbs = Math.max.apply(null, months.map(function (m) { return Math.abs(bm[m].stock) + Math.abs(bm[m].sleeve); }).concat([1]));
-  const chartEl = document.getElementById('shMonthChart');
-  chartEl.style.alignItems = 'flex-end';
-  chartEl.innerHTML = months.length ? months.map(function (m) {
-    const v = bm[m].stock + bm[m].sleeve, pos = v >= 0;
-    const h = function (x) { return Math.max(x ? 3 : 0, Math.abs(x) / maxAbs * 65); };
-    return '<div class="chart-bar-wrap">' +
-      '<div class="chart-bar-val ' + (pos ? 'pos' : 'neg') + '">' + shInr(v, true) + '</div>' +
-      '<div class="chart-bar ' + (bm[m].stock >= 0 ? 'pos' : 'neg') + '" title="Stocks ' + shInr(bm[m].stock, true) + '" style="height:' + h(bm[m].stock) + 'px"></div>' +
-      '<div class="chart-bar sh-bar-sleeve" title="Sleeve ' + shInr(bm[m].sleeve, true) + '" style="height:' + h(bm[m].sleeve) + 'px"></div>' +
-      '<div class="chart-bar-label">' + m.slice(5) + '</div></div>';
-  }).join('') + '<div class="sh-note" style="width:100%">Lower bar part: stocks (green/red). Upper, gold: the sleeve.</div>'
-    : '<div class="empty-state" style="width:100%">No shadow trades yet</div>';
+  const mc = document.getElementById('shMonthChart');
+  mc.innerHTML = shMonthChartHTML(months, bm);
+  const ms = mc.querySelector('.sh-mscroll');
+  if (ms) ms.scrollLeft = ms.scrollWidth;
+  const key = document.getElementById('shMonthKey');
+  if (key) key.innerHTML = months.length
+    ? 'Above the line: gains; below: losses. Next to the line, the stocks (green gain, red loss); beyond them, in gold, ' +
+      'the sleeve. The figure is the month\'s total, stocks plus sleeve.' : '';
   renderShTradeTables();
+}
+
+// Closed trades by month: a zero line, gains above it and losses below.
+// Each month's stock part sits next to the line and its sleeve part beyond
+// it, on the side of its own sign; the figure is the month's total.
+function shMonthChartHTML(months, bm) {
+  if (!months.length) return '<div class="empty-state" style="width:100%">No shadow trades yet</div>';
+  const H = 170, PAD = 16;                      // chart height; room kept for the figures
+  let up = 0, down = 0;
+  months.forEach(function (m) {
+    const s = bm[m].stock, l = bm[m].sleeve;
+    up = Math.max(up, Math.max(s, 0) + Math.max(l, 0));
+    down = Math.max(down, Math.max(-s, 0) + Math.max(-l, 0));
+  });
+  const span = (up + down) || 1;
+  const usable = H - 2 * PAD;
+  const zero = PAD + (up > 0 || down === 0 ? up / span * usable : 0);   // px from the top
+  const px = function (x) { return Math.abs(x) / span * usable; };
+  const NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const years = {};
+  months.forEach(function (m) { years[m.slice(0, 4)] = 1; });
+  const manyYears = Object.keys(years).length > 1;
+  const cols = months.map(function (m) {
+    const s = bm[m].stock, l = bm[m].sleeve, v = s + l;
+    let topEnd = zero, botEnd = zero;              // how far the bar reaches above / below the line
+    const parts = [];                              // stock first: it sits next to the line
+    [[s, s >= 0 ? 'pos' : 'neg', 'Stocks'], [l, 'sleeve', 'Sleeve']].forEach(function (p) {
+      const x = p[0];
+      if (!x) return;
+      const h = Math.max(2, px(x));
+      if (x > 0) { topEnd -= h; parts.push({top: topEnd, h: h, cls: p[1], up: true, title: p[2] + ' ' + shInr(x, true)}); }
+      else { parts.push({top: botEnd, h: h, cls: p[1], up: false, title: p[2] + ' ' + shInr(x, true)}); botEnd += h; }
+    });
+    const outerUp = parts.filter(function (p) { return p.up; }).pop();
+    const outerDown = parts.filter(function (p) { return !p.up; }).pop();
+    const segs = parts.map(function (p) {
+      const end = p === outerUp ? ' end-up' : (p === outerDown ? ' end-down' : '');
+      return '<div class="sh-mseg ' + p.cls + end + '" title="' + shEsc(p.title) + '" style="top:' + p.top.toFixed(1) +
+        'px;height:' + p.h.toFixed(1) + 'px"></div>';
+    }).join('');
+    const label = v >= 0
+      ? '<div class="sh-mval pos" style="top:' + (topEnd - 13).toFixed(1) + 'px">' + shInr(v, true) + '</div>'
+      : '<div class="sh-mval neg" style="top:' + (botEnd + 1).toFixed(1) + 'px">' + shInr(v, true) + '</div>';
+    return '<div class="sh-mcol" title="' + shEsc(NAMES[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4)) + ': ' +
+      shInr(v, true) + '">' + segs + label + '</div>';
+  }).join('');
+  const labels = months.map(function (m, i) {
+    const name = NAMES[+m.slice(5, 7) - 1] || m.slice(5);
+    const yr = (manyYears && (i === 0 || m.slice(5, 7) === '01')) || (!manyYears && i === 0) ? '<small>' + m.slice(0, 4) + '</small>' : '';
+    return '<div>' + name + yr + '</div>';
+  }).join('');
+  // A column needs ~56px for its figure: with many months a phone scrolls
+  // sideways (opening on the latest month) instead of squeezing the figures.
+  return '<div class="sh-mscroll"><div style="min-width:' + (28 + months.length * 56) + 'px">' +
+    '<div class="sh-mchart" style="height:' + H + 'px">' +
+    '<div class="sh-mchart-zero" style="top:' + zero.toFixed(1) + 'px"><span>₹0</span></div>' +
+    '<div class="sh-mchart-cols">' + cols + '</div></div>' +
+    '<div class="sh-mlabels">' + labels + '</div></div></div>';
 }
 
 function renderShTradeTables() {

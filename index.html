@@ -1484,7 +1484,10 @@
   .chart-bar.sh-bar-sleeve { background: linear-gradient(180deg, rgba(var(--gold-rgb),0.8), var(--gold)); box-shadow: none; }
   /* Shadow tab: closed trades by month. Gains above the zero line, losses below;
      in each bar the stock part sits next to the line, the sleeve part (gold) beyond it. */
-  .sh-mscroll { overflow-x: auto; overflow-y: hidden; }
+  /* direction: rtl makes the scroll start at the right-hand end (the latest month) even when
+     the chart is drawn while its tab is hidden; the content itself stays left to right. */
+  .sh-mscroll { overflow-x: auto; overflow-y: hidden; direction: rtl; }
+  .sh-mscroll > div { direction: ltr; }
   .sh-mchart { position: relative; height: 170px; margin: 4px 0 2px; }
   .sh-mchart-zero { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--border2); z-index: 1; }
   .sh-mchart-zero span { position: absolute; left: 0; top: -14px; font-size: 9px; color: var(--muted); }
@@ -2818,11 +2821,12 @@
     <!-- Monthly P&L bar chart -->
     <div class="month-chart">
       <div class="month-chart-title">📅 Monthly P&amp;L (₹)</div>
-      <div class="chart-bars" id="perfMonthChart">
+      <div id="perfMonthChart">
         <div class="loading-state" style="width:100%;justify-content:center">
           <div class="spinner"></div>
         </div>
       </div>
+      <div class="sh-note" id="perfMonthKey"></div>
     </div>
 
     <!-- Website Job 1 (C): the old scanner split, kept in full but folded away -->
@@ -6241,28 +6245,18 @@ function renderPerf(trades) {
     if (t.pnl_pct >= 0) byMonth[m].wins += 1;
   });
   const months    = Object.keys(byMonth).sort();
-  const monthInrs = months.map(m => byMonth[m].inr);
-  const maxAbs    = Math.max(...monthInrs.map(Math.abs), 1);
 
+  // Same drawing as the Shadow tab (PR #53): a zero line, gains above it and
+  // losses below, month names, and sideways scroll on a phone.
   const chartEl = document.getElementById('perfMonthChart');
-  if (!months.length) {
-    chartEl.innerHTML = '<div class="empty-state" style="width:100%">No monthly data yet</div>';
-  } else {
-    const zeroLinePos = 70; // % from top where zero line sits (gives room for pos bars above)
-    chartEl.style.alignItems = 'flex-end';
-    chartEl.innerHTML = months.map(m => {
-      const inr   = byMonth[m].inr;
-      const isPos = inr >= 0;
-      const hPct  = Math.max(3, (Math.abs(inr) / maxAbs) * 65); // max 65% of container height
-      const label = m.slice(5); // "MM"
-      const valStr = (inr >= 0 ? '+' : '-') + '₹' + Math.abs(inr).toLocaleString('en-IN');
-      return `<div class="chart-bar-wrap">
-        <div class="chart-bar-val ${isPos ? 'pos' : 'neg'}">${valStr}</div>
-        <div class="chart-bar ${isPos ? 'pos' : 'neg'}" style="height:${hPct}px"></div>
-        <div class="chart-bar-label">${label}</div>
-      </div>`;
-    }).join('');
-  }
+  const perfBm = {};
+  months.forEach(m => { perfBm[m] = { stock: byMonth[m].inr, sleeve: 0 }; });
+  chartEl.innerHTML = shMonthChartHTML(months, perfBm, 'No monthly data yet');
+  const perfScroll = chartEl.querySelector('.sh-mscroll');
+  if (perfScroll) perfScroll.scrollLeft = perfScroll.scrollWidth;
+  const perfKey = document.getElementById('perfMonthKey');
+  if (perfKey) perfKey.textContent = months.length
+    ? 'Closed trades, by the month each one closed. Above the line: gains; below: losses. The figure is the month\'s total.' : '';
 
   // ── Scanner breakdown ──────────────────────────────────
   const scanners = {};
@@ -9382,8 +9376,9 @@ function renderShadowPerf(trades) {
 // Closed trades by month: a zero line, gains above it and losses below.
 // Each month's stock part sits next to the line and its sleeve part beyond
 // it, on the side of its own sign; the figure is the month's total.
-function shMonthChartHTML(months, bm) {
-  if (!months.length) return '<div class="empty-state" style="width:100%">No shadow trades yet</div>';
+// Also draws the Performance tab's chart (sleeve 0 there).
+function shMonthChartHTML(months, bm, emptyText) {
+  if (!months.length) return '<div class="empty-state" style="width:100%">' + (emptyText || 'No shadow trades yet') + '</div>';
   const H = 170, PAD = 16;                      // chart height; room kept for the figures
   let up = 0, down = 0;
   months.forEach(function (m) {

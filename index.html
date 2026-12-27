@@ -525,6 +525,9 @@
   /* Trades recovered from positions.json history (27 Dec 2026): never in the bot's own ledger */
   .tag-recovered { background: rgba(var(--amber-rgb),0.12); color: var(--amber); border: 1px dashed rgba(var(--amber-rgb),0.45); font-size: 8px; cursor: help; }
   td .tag-recovered { margin-top: 3px; }
+  /* Same-run stops on a low from before the buy (27 Dec 2026): kept in the ledger, labelled only */
+  .tag-botfault { background: rgba(var(--red-rgb),0.10); color: var(--red); border: 1px dashed rgba(var(--red-rgb),0.45); font-size: 8px; cursor: help; }
+  td .tag-botfault { margin-top: 3px; }
   .eq-hist-note  { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
   .eq-hist-note b { color: var(--text-strong); font-weight: 600; }
   .sh-legend i.eq-dot-key { background: none !important; border-top: 2px dotted currentColor; height: 0 !important; width: 14px; vertical-align: middle; }
@@ -6178,6 +6181,35 @@ function perfRecoveredTag(t, newLine) {
   return (newLine ? '<br>' : ' ') + '<span class="tag tag-recovered" title="Recovered from positions.json history' + (c ? ' (commit ' + c + ')' : '') +
     ': the bot closed this trade but never wrote it to trade_history.json. Bot\'s record, not Zerodha fills. Shown here only; position sizing does not count it.">recovered</span>';
 }
+// Ledger trades the bot bought and stopped in the same run on a low printed
+// before the buy (checked on Kite minute bars, 27 Dec 2026). MJ: leave the
+// ledger and sizing as they are, label them "bot fault" here. Display only.
+var PERF_BOT_FAULTS = [
+  {symbol: 'CUPID', entry_date: '2026-06-16', exit_date: '2026-06-16', entry_price: 164.55, why: 'bought 11:25 at 164.55; the stop used the day\'s 09:15 low of 152.52, from before the buy (lowest after the buy 163.65)'},
+  {symbol: 'CUPID', entry_date: '2026-06-16', exit_date: '2026-06-16', entry_price: 164.31, why: 'bought 13:25 at 164.31; the stop used the day\'s 09:15 low of 152.52, from before the buy (lowest after the buy 163.65)'},
+  {symbol: 'CUPID', entry_date: '2026-06-16', exit_date: '2026-06-16', entry_price: 164.63, why: 'bought 15:25 at 164.63; the stop used the day\'s 09:15 low of 152.52, from before the buy (lowest after the buy 164.90)'},
+  {symbol: 'BLISSGVS', entry_date: '2026-07-07', exit_date: '2026-07-07', entry_price: 507.6, why: 'bought 15:02 at 507.60; the stop used the day\'s 09:17 low of 470.25, from before the buy (lowest after the buy 507.00)'}
+];
+function perfBotFault(t) {
+  if (!t) return null;
+  for (var i = 0; i < PERF_BOT_FAULTS.length; i++) {
+    var f = PERF_BOT_FAULTS[i];
+    if (String(t.symbol) === f.symbol && String(t.entry_date) === f.entry_date && String(t.exit_date) === f.exit_date &&
+        Math.abs((+t.entry_price) - f.entry_price) < 0.005) return f;
+  }
+  return null;
+}
+function perfBotFaultTag(t, newLine) {
+  var f = perfBotFault(t);
+  if (!f) return '';
+  return (newLine ? '<br>' : ' ') + '<span class="tag tag-botfault" title="Bot fault: ' + f.why +
+    '. Kept in trade_history.json and in position sizing (MJ, 27 Dec 2026).">bot fault</span>';
+}
+// Every tag a closed trade carries, for the trade cards and tables.
+function perfTradeTags(t, newLine) {
+  var s = perfRecoveredTag(t, newLine) + perfBotFaultTag(t, newLine && !t.recovered);
+  return newLine ? s : s.replace(/^ /, '');
+}
 // The recovered trades' P&L at time ts: what the bot's own record leaves out.
 function eqRecoveredAt(recovered, ts) {
   var t = new Date(ts).getTime(), sum = 0;
@@ -6346,9 +6378,10 @@ function renderPerf(trades) {
   document.getElementById('perfAvgHold').textContent   = avgHold || '—';
   document.getElementById('perfTradeCount').textContent = trades.length;
   const nRecovered = trades.filter(t => t.recovered).length;
+  const nBotFault  = trades.filter(t => perfBotFault(t)).length;
   document.getElementById('perfDateRange').textContent  = (dates.length
     ? dates[0] + ' → ' + dates[dates.length - 1]
-    : 'No exits yet') + (nRecovered ? ' · ' + nRecovered + ' recovered' : '');
+    : 'No exits yet') + (nRecovered ? ' · ' + nRecovered + ' recovered' : '') + (nBotFault ? ' · ' + nBotFault + ' bot fault' : '');
 
   try { renderPerfRulesSplit(trades); } catch (e) { console.warn('[rules split] not rendered', e); }
 
@@ -6421,7 +6454,7 @@ function renderPerf(trades) {
     const inr = t.pnl_inr != null ? t.pnl_inr : Math.round(t.pnl_pct / 100 * (t.capital_per_slot || SLOT_CAPITAL));
     const cls = t.pnl_pct >= 0 ? 'td-pos' : 'td-neg';
     return `<tr>
-      <td class="td-symbol">${t.symbol}${perfRecoveredTag(t, true)}</td>
+      <td class="td-symbol">${t.symbol}${perfTradeTags(t, true)}</td>
       <td class="td-muted">${(t.scanner ? t.scanner.split(' ')[0] : '') || '—'}</td>
       <td class="${cls}">${t.pnl_pct >= 0 ? '+' : ''}${t.pnl_pct != null ? t.pnl_pct.toFixed(1) : '—'}%</td>
       <td class="${cls}">${inr >= 0 ? '+' : '-'}₹${Math.abs(inr).toLocaleString('en-IN')}</td>
@@ -6494,7 +6527,7 @@ function renderPerfTradeLog(trades) {
       </div>
       <div class="sh-card-row">
         <span>₹<b>${t.entry_price}</b> → ₹<b>${t.exit_price}</b></span>
-        <span>${perfRecoveredTag(t).trim()}${t.recovered ? ' ' : ''}<b>${t.hold_days != null ? t.hold_days : '—'}</b>d held</span>
+        <span>${perfTradeTags(t)}${perfTradeTags(t) ? ' ' : ''}<b>${t.hold_days != null ? t.hold_days : '—'}</b>d held</span>
       </div>
       <div class="sh-card-foot">
         <span>${fmtPerfDate(t.entry_date || t.date)} → ${fmtPerfDate(t.exit_date)}</span>
@@ -6511,7 +6544,7 @@ function renderPerfTradeLog(trades) {
     const entryDate = fmtPerfDate(t.entry_date || t.date);
     const exitDate = fmtPerfDate(t.exit_date);
     return `<tr>
-      <td class="td-symbol">${t.symbol}${perfRecoveredTag(t, true)}</td>
+      <td class="td-symbol">${t.symbol}${perfTradeTags(t, true)}</td>
       <td class="td-muted">${sc}</td>
       <td>₹${t.entry_price}</td>
       <td class="td-muted" style="font-size:10px">${entryDate}</td>

@@ -35,7 +35,8 @@ ok(!/\b(let|const)\b|=>/.test(noComments), "var and function only in the new hel
 const ctx = { ghFetch: () => Promise.reject(new Error("no network")) };
 vm.createContext(ctx);
 vm.runInContext(code, ctx);
-const { perfMergeTrades, perfRecoveredTag, eqRecoveredAt, eqWithHistory, eqDayFractions, eqLabelIdx } = ctx;
+const { perfMergeTrades, perfRecoveredTag, eqRecoveredAt, eqWithHistory, eqDayFractions, eqLabelIdx,
+        perfBotFault, perfBotFaultTag, perfTradeTags } = ctx;
 
 // ── merge
 const ledger = [
@@ -57,6 +58,20 @@ ok(perfMergeTrades(ledger, []).map((t) => t.symbol).join() === "CUPID,SYRMA,PFOC
 const tag = perfRecoveredTag(merged[merged.length - 1]);
 ok(/tag-recovered/.test(tag) && />recovered</.test(tag) && /2963f0ff/.test(tag) && !/2963f0ff0/.test(tag), "tag says recovered and names the short commit");
 ok(perfRecoveredTag(ledger[0]) === "", "no tag on a ledger trade");
+
+// ── bot fault (MJ, 27 Dec 2026): labelled only, never changed
+const cupid = { symbol: "CUPID", scanner: "Mark Screener", entry_date: "2026-06-16", exit_date: "2026-06-16", entry_price: 164.31, pnl_inr: -10000 };
+const cupidReal = { symbol: "CUPID", scanner: "VCP Breakout", entry_date: "2026-06-17", exit_date: "2026-06-17", entry_price: 169.03, pnl_inr: -10000 };
+const bliss = { symbol: "BLISSGVS", entry_date: "2026-07-07", exit_date: "2026-07-07", entry_price: 507.6, pnl_inr: -10000 };
+const blissReal = { symbol: "BLISSGVS", entry_date: "2026-07-02", exit_date: "2026-07-06", entry_price: 527.1, pnl_inr: -10000 };
+ok(perfBotFault(cupid) && perfBotFault(bliss), "CUPID 16 Jun and BLISSGVS 7 Jul are bot faults");
+ok(!perfBotFault(cupidReal) && !perfBotFault(blissReal), "CUPID 17 Jun and BLISSGVS 6 Jul (real stops) are not");
+ok(/>bot fault</.test(perfBotFaultTag(cupid)) && /152\.52/.test(perfBotFaultTag(cupid)) && /Kept in trade_history\.json/.test(perfBotFaultTag(cupid)), "tag says bot fault, names the pre-buy low, says the ledger keeps it");
+ok(/^<br><span class="tag tag-botfault"/.test(perfTradeTags(bliss, true)) && !/recovered/.test(perfTradeTags(bliss, true)), "table: bot-fault tag under the name");
+ok(/^<span class="tag tag-recovered"/.test(perfTradeTags(recovered[0])) && !/bot fault/.test(perfTradeTags(recovered[0])), "card: a recovered trade gets only its recovered tag");
+ok(perfTradeTags(ledger[0]) === "" && perfTradeTags(ledger[0], true) === "", "no tags on an ordinary trade");
+const cupidCopy = JSON.stringify(cupid); perfTradeTags(cupid, true); perfMergeTrades([cupid], []);
+ok(JSON.stringify(cupid) === cupidCopy, "labelling does not change the ledger row");
 
 // ── recovered P&L by time
 ok(eqRecoveredAt(recovered, "2026-07-20T11:25:39+05:30") === 11600, "20 Jul: the March-April recovered P&L");
@@ -111,6 +126,9 @@ if (existsSync(join(dataDir, "equity_rebuilt.json"))) {
   ok(JSON.stringify(eq) === before, "real: equity_curve.json object unchanged");
   const m = perfMergeTrades(th, rc);
   ok(m.length === th.length + 14 && m[m.length - 1].symbol === "AEROFLEX" && m[m.length - 1].exit_date === "2026-03-19", "real: " + m.length + " trades, oldest AEROFLEX 19 Mar");
+  const faults = th.filter((t) => perfBotFault(t));
+  ok(faults.length === 4 && faults.reduce((a, t) => a + t.pnl_inr, 0) === -40000 &&
+     faults.filter((t) => t.symbol === "CUPID").length === 3, "real: 4 bot-fault trades in the ledger (CUPID x3, BLISSGVS), -Rs 40,000");
   const jump = Math.abs(all[nReb].total_equity / all[nReb - 1].total_equity - 1) * 100;
   ok(jump < 2, "real: 17 Jul -> 20 Jul join moves " + jump.toFixed(2) + "% (no false step)");
 } else {

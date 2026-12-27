@@ -522,6 +522,12 @@
     font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
   }
   .tag-rs-high   { background: rgba(var(--green-rgb),0.12); color: var(--green);  border: 1px solid rgba(var(--green-rgb),0.25); }
+  /* Trades recovered from positions.json history (27 Dec 2026): never in the bot's own ledger */
+  .tag-recovered { background: rgba(var(--amber-rgb),0.12); color: var(--amber); border: 1px dashed rgba(var(--amber-rgb),0.45); font-size: 8px; cursor: help; }
+  td .tag-recovered { margin-top: 3px; }
+  .eq-hist-note  { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+  .eq-hist-note b { color: var(--text-strong); font-weight: 600; }
+  .sh-legend i.eq-dot-key { background: none !important; border-top: 2px dotted currentColor; height: 0 !important; width: 14px; vertical-align: middle; }
   .tag-rs-mid    { background: rgba(var(--amber-rgb),0.12);  color: var(--amber);  border: 1px solid rgba(var(--amber-rgb),0.25); }
   .tag-rs-low    { background: rgba(var(--red-rgb),0.12);   color: var(--red);    border: 1px solid rgba(var(--red-rgb),0.25); }
   .tag-hc        { background: rgba(var(--accent-rgb),0.1);    color: var(--accent); border: 1px solid rgba(var(--accent-rgb),0.25); }
@@ -2667,6 +2673,8 @@
       <div><span style="color:var(--accent)">position_sizing.json</span> → Sizing (risk throttles, recommended vs actual)</div>
       <div><span style="color:var(--accent)">equity_curve.json</span> → Performance and Sizing (equity curve, drawdown, heat)</div>
       <div><span style="color:var(--accent)">trade_history.json</span> → Performance (closed trades, P&amp;L, monthly breakdown)</div>
+      <div><span style="color:var(--accent)">trade_history_recovered.json</span> → Performance: 14 closed trades the bot never wrote to its ledger, marked "recovered" (bot's record, not Zerodha fills; display only)</div>
+      <div><span style="color:var(--accent)">equity_rebuilt.json</span> → Performance: the equity curve before 20 Jul, rebuilt from trade records (dotted; display only)</div>
       <div><span style="color:var(--accent)">master_universe.json</span> → RS Universe (HIGH / MID / LOW), sectors for other tabs</div>
       <div><span style="color:var(--accent)">rs_volume.json</span> → RS Universe (price, volume, pullback zone)</div>
       <div><span style="color:var(--accent)">shadow/comparison.json · shadow/sector_strength.json</span> → Small-strong basket tab</div>
@@ -2760,6 +2768,7 @@
       </div>
       <div class="equity-x-labels" id="eqXLabels"></div>
       <div class="sh-legend" id="eqBmLegend"></div>
+      <div class="eq-hist-note" id="eqHistNote" style="display:none"></div>
     </div>
     <div class="equity-card">
       <div class="equity-card-head"><div>
@@ -6123,6 +6132,114 @@ function showToast(msg, type='') {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
 }
 
+// ─── Missing history (MJ, 27 Dec 2026) ───────────────
+// trade_history_recovered.json: 14 closed trades the bot made but never wrote to
+// trade_history.json (13 closed 19 Mar - 17 Apr 2026, before the ledger began on
+// 20 Apr, and RATNAVEER, 6 Nov), recovered from positions.json history: the bot's
+// record, not Zerodha fills. Both AEROFLEX buys of 24 Mar are left out (MJ).
+// equity_rebuilt.json: the days before equity_curve.json began (18 Mar - 17 Jul),
+// rebuilt from trade records. Both are display only: the bot sizes from its own
+// trade_history.json and equity_curve.json, which this page never changes.
+var _perfRecP = null, _eqRebuiltP = null;
+function perfRecoveredLoad() {
+  if (!_perfRecP) {
+    _perfRecP = ghFetch('trade_history_recovered.json').then(function (t) {
+      var d = JSON.parse(t);
+      return (d && d.trades) || [];
+    }).catch(function () { return []; });
+  }
+  return _perfRecP;
+}
+function eqRebuiltLoad() {
+  if (!_eqRebuiltP) {
+    _eqRebuiltP = ghFetch('equity_rebuilt.json').then(function (t) { return JSON.parse(t); })
+      .catch(function () { return null; });
+  }
+  return _eqRebuiltP;
+}
+// The ledger and the recovered trades, newest first. Within a day the ledger's
+// own order (the order the bot wrote them) is kept.
+function perfMergeTrades(ledger, recovered) {
+  var all = [];
+  (ledger || []).forEach(function (t, i) { all.push({t: t, k: String(t.exit_date || ''), r: 0, i: i}); });
+  (recovered || []).forEach(function (t, i) {
+    var o = {};
+    Object.keys(t).forEach(function (k) { o[k] = t[k]; });
+    o.recovered = true;
+    all.push({t: o, k: String(t.exit_date || ''), r: 1, i: i});
+  });
+  all.sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : (a.r - b.r) || (a.i - b.i); });
+  return all.map(function (x) { return x.t; }).reverse();
+}
+// newLine: in a table, under the stock's name, so the column keeps its width.
+function perfRecoveredTag(t, newLine) {
+  if (!t || !t.recovered) return '';
+  var c = String(t.source_commit || '').slice(0, 8);
+  return (newLine ? '<br>' : ' ') + '<span class="tag tag-recovered" title="Recovered from positions.json history' + (c ? ' (commit ' + c + ')' : '') +
+    ': the bot closed this trade but never wrote it to trade_history.json. Bot\'s record, not Zerodha fills. Shown here only; position sizing does not count it.">recovered</span>';
+}
+// The recovered trades' P&L at time ts: what the bot's own record leaves out.
+function eqRecoveredAt(recovered, ts) {
+  var t = new Date(ts).getTime(), sum = 0;
+  (recovered || []).forEach(function (r) {
+    var x = new Date(String(r.exit_date) + 'T' + (r.exit_time || '15:30') + ':00+05:30').getTime();
+    if (!isNaN(x) && !isNaN(t) && x <= t) sum += (+r.pnl_inr || 0);
+  });
+  return sum;
+}
+// The Performance curve: the rebuilt days before the bot's first snapshot
+// (rebuilt: true, drawn dotted), then the bot's snapshots plus the recovered
+// trades' P&L, so one method (Rs 10L + every closed trade + open positions)
+// runs from the first buy to today.
+function eqWithHistory(snaps, rebuilt, recovered) {
+  var first = snaps.length ? String(snaps[0].timestamp).slice(0, 10) : '9999-12-31';
+  var pre = ((rebuilt && rebuilt.points) || []).filter(function (p) { return p.date < first; }).map(function (p) {
+    return {timestamp: p.date + 'T15:30:00+05:30', total_equity: p.total_equity, realized_pnl: p.realized_pnl,
+            unrealized_pnl: p.unrealized_pnl, open_positions: p.open_positions, rebuilt: true};
+  });
+  var post = snaps.map(function (s) {
+    var adj = eqRecoveredAt(recovered, s.timestamp);
+    if (!adj) return s;
+    var o = {};
+    Object.keys(s).forEach(function (k) { o[k] = s[k]; });
+    o.recorded_total_equity = s.total_equity;
+    o.recovered_pnl = adj;
+    if (typeof s.total_equity === 'number') o.total_equity = s.total_equity + adj;
+    if (typeof s.realized_pnl === 'number') o.realized_pnl = s.realized_pnl + adj;
+    return o;
+  });
+  return pre.concat(post);
+}
+// x positions (0..1) that give every trading day the same width, whether it
+// has one point (a rebuilt day) or the bot's five or six snapshots.
+function eqDayFractions(stamps) {
+  var days = [], count = {}, seen = {};
+  stamps.forEach(function (ts) {
+    var d = String(ts).slice(0, 10);
+    if (!count[d]) { count[d] = 0; days.push(d); }
+    count[d]++;
+  });
+  var at = {};
+  days.forEach(function (d, i) { at[d] = i; });
+  var pos = stamps.map(function (ts) {
+    var d = String(ts).slice(0, 10), k = seen[d] || 0;
+    seen[d] = k + 1;
+    return at[d] + (k + 0.5) / count[d];
+  });
+  var lo = pos[0], hi = pos[pos.length - 1];
+  return pos.map(function (v) { return hi > lo ? (v - lo) / (hi - lo) : 0.5; });
+}
+// Up to `n` label positions, evenly spaced along fractions xf.
+function eqLabelIdx(xf, n) {
+  var out = [];
+  for (var g = 0; g < n; g++) {
+    var target = n > 1 ? g / (n - 1) : 0, best = 0, bd = Infinity;
+    for (var i = 0; i < xf.length; i++) { var dd = Math.abs(xf[i] - target); if (dd < bd) { bd = dd; best = i; } }
+    if (out.indexOf(best) < 0) out.push(best);
+  }
+  return out;
+}
+
 // ─── PERFORMANCE ──────────────────────────────────────
 let allPerfTrades = [];
 
@@ -6130,7 +6247,8 @@ async function loadPerf() {
   try {
     const text = await ghFetch('trade_history.json');
     const data = JSON.parse(text);
-    allPerfTrades = (data.trades || []).slice().reverse(); // newest first
+    const recovered = await perfRecoveredLoad();      // [] if the file is not there
+    allPerfTrades = perfMergeTrades(data.trades || [], recovered); // newest first
     renderPerf(allPerfTrades);
   } catch(e) {
     // trade_history.json doesn't exist yet — show empty state
@@ -6227,9 +6345,10 @@ function renderPerf(trades) {
   document.getElementById('perfWinLoss').textContent   = `${wins.length} W / ${losses.length} L`;
   document.getElementById('perfAvgHold').textContent   = avgHold || '—';
   document.getElementById('perfTradeCount').textContent = trades.length;
-  document.getElementById('perfDateRange').textContent  = dates.length
+  const nRecovered = trades.filter(t => t.recovered).length;
+  document.getElementById('perfDateRange').textContent  = (dates.length
     ? dates[0] + ' → ' + dates[dates.length - 1]
-    : 'No exits yet';
+    : 'No exits yet') + (nRecovered ? ' · ' + nRecovered + ' recovered' : '');
 
   try { renderPerfRulesSplit(trades); } catch (e) { console.warn('[rules split] not rendered', e); }
 
@@ -6302,7 +6421,7 @@ function renderPerf(trades) {
     const inr = t.pnl_inr != null ? t.pnl_inr : Math.round(t.pnl_pct / 100 * (t.capital_per_slot || SLOT_CAPITAL));
     const cls = t.pnl_pct >= 0 ? 'td-pos' : 'td-neg';
     return `<tr>
-      <td class="td-symbol">${t.symbol}</td>
+      <td class="td-symbol">${t.symbol}${perfRecoveredTag(t, true)}</td>
       <td class="td-muted">${(t.scanner ? t.scanner.split(' ')[0] : '') || '—'}</td>
       <td class="${cls}">${t.pnl_pct >= 0 ? '+' : ''}${t.pnl_pct != null ? t.pnl_pct.toFixed(1) : '—'}%</td>
       <td class="${cls}">${inr >= 0 ? '+' : '-'}₹${Math.abs(inr).toLocaleString('en-IN')}</td>
@@ -6375,7 +6494,7 @@ function renderPerfTradeLog(trades) {
       </div>
       <div class="sh-card-row">
         <span>₹<b>${t.entry_price}</b> → ₹<b>${t.exit_price}</b></span>
-        <span><b>${t.hold_days != null ? t.hold_days : '—'}</b>d held</span>
+        <span>${perfRecoveredTag(t).trim()}${t.recovered ? ' ' : ''}<b>${t.hold_days != null ? t.hold_days : '—'}</b>d held</span>
       </div>
       <div class="sh-card-foot">
         <span>${fmtPerfDate(t.entry_date || t.date)} → ${fmtPerfDate(t.exit_date)}</span>
@@ -6392,7 +6511,7 @@ function renderPerfTradeLog(trades) {
     const entryDate = fmtPerfDate(t.entry_date || t.date);
     const exitDate = fmtPerfDate(t.exit_date);
     return `<tr>
-      <td class="td-symbol">${t.symbol}</td>
+      <td class="td-symbol">${t.symbol}${perfRecoveredTag(t, true)}</td>
       <td class="td-muted">${sc}</td>
       <td>₹${t.entry_price}</td>
       <td class="td-muted" style="font-size:10px">${entryDate}</td>
@@ -6433,8 +6552,14 @@ async function loadEquity() {
   try {
     const text = await ghFetch('equity_curve.json');
     const data = JSON.parse(text);
-    _eqSnapshots = (data.snapshots || []).slice().sort((a,b) => new Date(a.timestamp) - new Date(b.timestamp));
-    if (!_eqSnapshots.length) throw new Error('empty');
+    const recorded = (data.snapshots || []).slice().sort((a,b) => new Date(a.timestamp) - new Date(b.timestamp));
+    if (!recorded.length) throw new Error('empty');
+    // 27 Dec 2026: the days before 20 Jul (rebuilt, dotted) and the recovered
+    // trades the bot's record leaves out. Display only: equity_curve.json is
+    // read, never written, and the Sizing tab keeps the bot's own figures.
+    const extra = await Promise.all([eqRebuiltLoad(), perfRecoveredLoad()]);
+    _eqSnapshots = eqWithHistory(recorded, extra[0], extra[1]);
+    renderEqHistNote(_eqSnapshots, extra[0], extra[1]);
     _eqFlows = (data.flows || []).slice();
     _eqAdj = capAdjustSnaps(_eqSnapshots, _eqFlows);
     canvas.style.display = 'block'; emptyEl.style.display = 'none'; loadingEl.style.display = 'none';
@@ -6469,6 +6594,28 @@ function renderEquityFreshness(latest) {
   const label = ts.toLocaleDateString('en-IN', {day:'numeric', month:'short'}) + ' ' +
                 ts.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
   badge.innerHTML = `<span class="dot"></span>${isFresh ? 'Fresh' : 'Stale'} · ${label}`;
+}
+
+// The line under the chart that says which part is rebuilt and what the
+// recovered trades add, so the ₹ figure here and the Sizing tab's can be told apart.
+function renderEqHistNote(snaps, rebuilt, recovered) {
+  var el = document.getElementById('eqHistNote');
+  if (!el) return;
+  var reb = snaps.filter(function (s) { return s.rebuilt; });
+  var last = snaps[snaps.length - 1] || {};
+  var adj = last.recovered_pnl || 0;
+  if (!reb.length && !adj) { el.style.display = 'none'; return; }
+  var d = function (ts) { return new Date(ts).toLocaleDateString('en-IN', {day: 'numeric', month: 'short'}); };
+  var firstRec = snaps.filter(function (s) { return !s.rebuilt; })[0];
+  var parts = [];
+  if (reb.length) parts.push('<b>Dotted, ' + d(reb[0].timestamp) + ' – ' + d(reb[reb.length - 1].timestamp) +
+    ': rebuilt from trade records</b> (₹10L + every closed trade + open positions at each NSE close; ' +
+    reb[0].timestamp.slice(0, 10) + ' is the close before the first buy). On ALL, the index lines, the return and the worst fall start there too.');
+  if (firstRec) parts.push('From ' + d(firstRec.timestamp) + ': the bot\'s recorded values' +
+    (adj ? ', plus ' + mInr(adj, true) + ' from ' + (recovered || []).length + ' recovered trades (bot\'s record, not Zerodha fills; marked "recovered" below) that trade_history.json leaves out' : '') + '.');
+  parts.push('Shown here only: position sizing and the Sizing tab use the bot\'s own figures.');
+  el.innerHTML = parts.join(' ');
+  el.style.display = 'block';
 }
 
 // Drawdown is always computed on the FULL all-time series, never period-filtered,
@@ -6593,12 +6740,15 @@ function drawEquityChart(snapshots, period) {
   // in the rupee view the peak line is in each day's own money, so it steps with the capital change too
   const peaks = pctView ? adjPeaks : rawVals.map((v, i) => adjVals[i] ? v * adjPeaks[i] / adjVals[i] : v);
   const eqDates = filtered.map(s => String(s.timestamp).slice(0, 10));
+  const eqXf = eqDayFractions(filtered.map(s => s.timestamp));   // every trading day the same width
+  let nReb = 0;                                                    // rebuilt days lead the series
+  while (nReb < filtered.length && filtered[nReb].rebuilt) nReb++;
   const eqBm = bmSeries(eqDates, vals[0]);
   const eqBmVals = [].concat.apply([], eqBm.map(b => b.vals.filter(v => v !== null)));
   const minV = Math.min(...vals, ...eqBmVals), maxV = Math.max(...vals, ...peaks, ...eqBmVals);
   const rng = Math.max(maxV - minV, 1);
   const lo = minV - rng*0.08, hi = maxV + rng*0.08;
-  const xOf = i => PAD.left + (filtered.length > 1 ? (i/(filtered.length-1)) * cW : cW/2);
+  const xOf = i => PAD.left + (filtered.length > 1 ? eqXf[i] * cW : cW/2);
   const yOf = v => PAD.top + (1 - (v-lo)/(hi-lo)) * cH;
 
   // Grid
@@ -6640,16 +6790,37 @@ function drawEquityChart(snapshots, period) {
   ctx.lineTo(xOf(0), PAD.top+cH);
   ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
 
-  // Equity line
-  ctx.beginPath(); ctx.strokeStyle = lineCol; ctx.lineWidth = 2.25; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  ctx.moveTo(xOf(0), yOf(vals[0]));
-  filtered.forEach((s,i) => { if (i>0) ctx.lineTo(xOf(i), yOf(vals[i])); });
-  ctx.stroke();
+  // Equity line: dotted where the days are rebuilt from trade records (it runs
+  // on into the bot's first snapshot), solid where the bot recorded them.
+  const strokeRange = (a, b, dash) => {
+    if (b <= a) return;
+    ctx.beginPath(); ctx.strokeStyle = lineCol; ctx.lineWidth = 2.25; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.setLineDash(dash);
+    ctx.moveTo(xOf(a), yOf(vals[a]));
+    for (let i = a + 1; i <= b; i++) ctx.lineTo(xOf(i), yOf(vals[i]));
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  const lastDot = nReb ? Math.min(nReb, filtered.length - 1) : 0;
+  if (nReb) strokeRange(0, lastDot, [1.5, 4]);
+  strokeRange(lastDot, filtered.length - 1, []);
+  if (nReb >= 2) {
+    const sx = xOf(lastDot);
+    if (nReb < filtered.length) {           // where the bot's own record begins
+      ctx.setLineDash([2, 3]); ctx.strokeStyle = themeRGBA('amber', 0.35); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(sx, PAD.top); ctx.lineTo(sx, PAD.top + cH); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.font = '9px monospace'; ctx.fillStyle = themeColor('muted'); ctx.textAlign = 'left';
+    ctx.fillText('rebuilt from trade records', xOf(0) + 4, PAD.top + 9);
+  }
 
   // Midcap 150 / Smallcap 250, rebased to the book's first value (dashed)
   bmDraw(ctx, eqBm, xOf, yOf);
   bmLegend('eqBmLegend', eqBm);
-  bmPanel('eq', eqDates, 'Live book', adjVals, lineCol);   // falls and returns: always flow-adjusted
+  if (nReb) {
+    const lg = document.getElementById('eqBmLegend');
+    if (lg) lg.innerHTML = '<span style="color:' + lineCol + '"><i class="eq-dot-key"></i>Live book, dotted: rebuilt from trade records</span>' + lg.innerHTML;
+  }
+  bmPanel('eq', eqDates, 'Live book', adjVals, lineCol, eqXf);   // falls and returns: always flow-adjusted
 
   // Capital changes MJ saved: a marker where each one lands
   _eqFlows.forEach(f => {
@@ -6671,12 +6842,9 @@ function drawEquityChart(snapshots, period) {
   ctx.beginPath(); ctx.arc(lx,ly,7,0,Math.PI*2); ctx.fillStyle = lineCol+'33'; ctx.fill();
   ctx.beginPath(); ctx.arc(lx,ly,3.5,0,Math.PI*2); ctx.fillStyle = lineCol; ctx.fill();
 
-  // X labels
+  // X labels, evenly spaced along the trading days
   const labelDiv = document.getElementById('eqXLabels');
-  const step = Math.max(1, Math.floor(filtered.length/5));
-  const idxs = [];
-  for (let i=0; i<filtered.length; i+=step) idxs.push(i);
-  if (idxs[idxs.length-1] !== filtered.length-1) idxs.push(filtered.length-1);
+  const idxs = eqLabelIdx(eqXf, 6);
   labelDiv.innerHTML = idxs.map(i => {
     const d = new Date(filtered[i].timestamp);
     return `<span>${d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span>`;
@@ -6694,7 +6862,9 @@ function drawEquityChart(snapshots, period) {
     const sincePct = adjVals[0] ? (adjVals[nearest] / adjVals[0] - 1) * 100 : 0;
     tooltip.innerHTML = `<div class="tt-date">${d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
       <div class="tt-val">${pctView ? (sincePct >= 0 ? '+' : '') + sincePct.toFixed(2) + '% since ' + new Date(filtered[0].timestamp).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : mInr(s.total_equity)}</div>
-      <div style="color:var(--muted);margin-top:2px">${pctView ? 'Value ' + mInr(s.total_equity) + ' · ' : ''}Realized ${mInr(s.realized_pnl)} · Unrealized ${mInr(s.unrealized_pnl)}</div>`;
+      <div style="color:var(--muted);margin-top:2px">${pctView ? 'Value ' + mInr(s.total_equity) + ' · ' : ''}Realized ${mInr(s.realized_pnl)} · Unrealized ${mInr(s.unrealized_pnl)}</div>
+      ${s.rebuilt ? '<div style="color:var(--amber);margin-top:2px">Rebuilt from trade records (day\'s NSE close)</div>'
+        : (s.recovered_pnl ? '<div style="color:var(--muted);margin-top:2px">Bot\'s record ' + mInr(s.recorded_total_equity) + ' · recovered trades ' + mInr(s.recovered_pnl, true) + '</div>' : '')}`;
     const tx = Math.min(Math.max(xOf(nearest) - 60, 4), W - 170);
     tooltip.style.left = tx + 'px';
     tooltip.style.top  = (yOf(vals[nearest]) - 58) + 'px';
@@ -7675,9 +7845,11 @@ function bmLegend(elId, benches) {
     return '<span><i style="background:' + b.color + '"></i>' + shEsc(b.label) + ' (dashed)</span>'; }).join('');
 }
 // The drawdown panel and summary under a hand-drawn ₹ chart.
-function bmPanel(prefix, dates, label, vals, color) {
+// xf (optional): each point's x position, 0..1 (the Performance chart gives every
+// trading day the same width); without it the points are evenly spaced.
+function bmPanel(prefix, dates, label, vals, color, xf) {
   const benches = bmSeries(dates, vals[0]);
-  const rows = dates.map(function (d) { return {date: d}; });
+  const rows = dates.map(function (d, i) { return xf && xf.length === dates.length ? {date: d, xf: xf[i]} : {date: d}; });
   const pct = function (v) { return (+v).toFixed(1) + '%'; };
   shLineChart(prefix + 'DDCanvas', prefix + 'DDX', prefix + 'DDLegend', rows,
     [{vals: bmDD(vals), color: color, label: label}].concat(benches.map(function (b) {
@@ -7861,7 +8033,8 @@ function shLineChart(canvasId, xId, legendId, rows, series, shade, fmt) {
   if (maxV - minV < 1e-9) { minV -= 1; maxV += 1; }
   const padV = (maxV - minV) * 0.08; minV -= padV; maxV += padV;
   const n = rows.length;
-  const x = function (i) { return PAD.left + (n <= 1 ? cW / 2 : i / (n - 1) * cW); };
+  const hasXf = n > 1 && rows.every(function (r) { return typeof r.xf === 'number'; });
+  const x = function (i) { return PAD.left + (n <= 1 ? cW / 2 : (hasXf ? rows[i].xf : i / (n - 1)) * cW); };
   const y = function (v) { return PAD.top + (1 - (v - minV) / (maxV - minV)) * cH; };
   const css = getComputedStyle(document.documentElement);
   // gate-off shading
@@ -7891,9 +8064,10 @@ function shLineChart(canvasId, xId, legendId, rows, series, shade, fmt) {
   });
   ctx.setLineDash([]);
   const step = Math.max(1, Math.floor(n / 5));
-  const idx = [];
+  let idx = [];
   for (let i = 0; i < n; i += step) idx.push(i);
   if (idx[idx.length - 1] !== n - 1) idx.push(n - 1);
+  if (hasXf) idx = eqLabelIdx(rows.map(function (r) { return r.xf; }), 6);
   document.getElementById(xId).innerHTML = idx.map(function (i) {
     return '<span>' + shDateShort(rows[i].date) + '</span>'; }).join('');
   document.getElementById(legendId).innerHTML = series.map(function (sr) {

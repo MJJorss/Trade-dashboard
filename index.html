@@ -2228,6 +2228,109 @@
     .refresh-btn, .theme-btn, .mask-btn, :root:not([data-theme="terminal"]) .theme-btn { min-width: 40px; min-height: 40px; }
     details.sh-sec > summary, details.res-cov > summary { min-height: 40px; display: flex; align-items: center; }
   }
+  /* ─── MARKET TAB (market.json; information only, MJ 31 Dec 2026) ───────────
+     A weather-radar view of the market. Green = strong, red = weak, from the
+     theme's --green / --red; every % is printed, so colour is never the only
+     signal. Every id, class and function here starts with mk. */
+  .mk-top { display: grid; gap: 10px; margin-bottom: 16px; }
+  .mk-kick { font-size: 12.5px; color: var(--muted); }
+  .mk-kick .mk-old, .mk-strip-old { color: var(--amber); font-weight: 700; }
+  .mk-title { font-family: var(--font-head); font-size: clamp(24px, 4.6vw, 40px); font-weight: 600; line-height: 1.1;
+              color: var(--text-strong); margin: 0; letter-spacing: -0.5px; }
+  .mk-now { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 13.5px; color: var(--muted); }
+  .mk-now b { font: 600 18px var(--font-mono); color: var(--text-strong); margin-right: 6px; }
+  .mk-soft { color: var(--muted); }
+  .mk-up { color: var(--green); }
+  .mk-dn { color: var(--red); }
+  .mk-btn { font: 500 13.5px var(--font-body); color: var(--text); background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--radius); min-height: 44px; padding: 0 14px; cursor: pointer; }
+  .mk-btn:focus-visible, .mk-day:focus-visible, .mk-tile:focus-visible, .mk-strip:focus-visible,
+  .mk-fold summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mk-play { background: var(--accent2); border-color: var(--accent2); color: #fff; font-weight: 600; width: 92px; }
+  .mk-ctl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; margin-bottom: 10px; }
+  .mk-day { width: 100%; accent-color: var(--accent); height: 44px; margin: 0; }
+  .mk-when { font: 600 15px var(--font-mono); color: var(--text-strong); min-width: 112px; text-align: right; }
+  .mk-seg { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .mk-seg .mk-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--text-strong); background: rgba(var(--accent-rgb), 0.14); }
+  .mk-map { position: relative; border-radius: 14px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
+  .mk-cv { display: block; width: 100%; height: 100%; }
+  .mk-tile { position: absolute; padding: 7px 8px; min-height: 0; text-align: left; background: none; border: 0; border-radius: 0;
+             color: #fff; line-height: 1.15; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+             text-shadow: 0 1px 2px rgba(0,0,0,0.85), 0 0 8px rgba(0,0,0,0.65); cursor: pointer; font-family: var(--font-body); }
+  .mk-light .mk-tile { color: #0f172a; text-shadow: 0 0 2px #fff, 0 0 5px #fff, 0 0 9px rgba(255,255,255,0.9); }
+  .mk-tile span { font-size: 13.5px; font-weight: 600; }
+  .mk-tile b { font: 600 15px var(--font-mono); }
+  .mk-tile i { font-style: normal; font-size: 12.5px; margin-left: 5px; }
+  .mk-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--text-strong); }
+  .mk-key { display: flex; align-items: center; gap: 8px 10px; font-size: 12.5px; color: var(--text); margin-top: 10px; flex-wrap: wrap; }
+  .mk-grad { flex: 0 1 240px; height: 12px; border-radius: 6px; border: 1px solid var(--border); }
+  .mk-box { margin-top: 14px; font-size: 13.5px; }
+  .mk-box.on, .mk-fold { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .mk-names { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+              gap: 2px 22px; font-size: 13px; }
+  .mk-names li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 0; }
+  .mk-names i { width: 12px; height: 12px; border-radius: 3px; }
+  .mk-names em { font: 500 12.5px var(--font-mono); font-style: normal; color: var(--muted); }
+  .mk-names em.mk-up { color: var(--green); } .mk-names em.mk-dn { color: var(--red); }
+  .mk-names span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+  .mk-names small { font-size: 12px; color: var(--muted); margin-left: 6px; }
+  .mk-sec { margin-top: 36px; }
+  .mk-sec h2, .mk-two h2 { font-family: var(--font-head); font-size: 20px; font-weight: 600; line-height: 1.15; color: var(--text-strong); margin: 0; }
+  .mk-sec > p, .mk-two p { margin-top: 8px; font-size: 13.5px; max-width: 72ch; }
+  .mk-pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px 36px; margin-top: 16px; }
+  .mk-pair svg { display: block; width: 100%; height: 290px; }
+  .mk-pair h3 { font: 600 14px var(--font-body); margin: 0 0 8px; color: var(--text-strong); }
+  .mk-svg text { font: 500 12.5px var(--font-body); fill: var(--muted); }
+  .mk-svg .mk-t-num { font: 600 14px var(--font-mono); fill: var(--text-strong); }
+  .mk-svg .mk-t-nm { font-weight: 600; fill: var(--text-strong); }
+  .mk-svg .mk-t-g { fill: var(--green); } .mk-svg .mk-t-r { fill: var(--red); }
+  .mk-f-g { fill: var(--green); } .mk-f-r { fill: var(--red); } .mk-f-m { fill: var(--muted); } .mk-f-same { fill: var(--border2); }
+  .mk-fold { margin-top: 12px; }
+  .mk-fold summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-weight: 600; color: var(--text-strong); }
+  .mk-secs { columns: 2; column-gap: 40px; margin-top: 14px; }
+  .mk-db { display: grid; grid-template-columns: 104px minmax(0, 1fr) 92px; gap: 10px; align-items: center; break-inside: avoid;
+           height: 32px; font-size: 13px; color: var(--text); }
+  .mk-db > div { position: relative; height: 2px; background: var(--border2); }
+  .mk-db u { position: absolute; top: -3px; height: 8px; border-radius: 4px; opacity: 0.55; }
+  .mk-db i, .mk-db s { position: absolute; width: 14px; height: 14px; border-radius: 50%; top: -6px; margin-left: -7px; }
+  .mk-db s { background: var(--bg); border: 2px solid var(--muted); }
+  .mk-db b { font: 500 12.5px var(--font-mono); text-align: right; white-space: nowrap; }
+  .mk-bg-up { background: var(--green); } .mk-bg-dn { background: var(--red); } .mk-bg-eq { background: var(--muted); }
+  .mk-two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 36px; margin-top: 40px; }
+  .mk-tl { display: block; width: 100%; height: 330px; margin-top: 12px; }
+  .mk-l-idx { fill: none; stroke: var(--text-strong); stroke-width: 2.5; }
+  .mk-l-ma { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 4; }
+  .mk-l-dot { fill: var(--text-strong); }
+  .mk-b-sg { fill: var(--green); } .mk-b-wg { fill: rgba(var(--green-rgb), 0.42); }
+  .mk-b-wr { fill: rgba(var(--red-rgb), 0.42); } .mk-b-sr { fill: var(--red); }
+  .mk-hrow { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; gap: 10px; align-items: center; font-size: 13px;
+             margin-top: 12px; color: var(--text); }
+  .mk-hrow > div { height: 22px; }
+  .mk-hrow i { display: block; height: 100%; border-radius: 0 5px 5px 0; background: var(--border2); }
+  .mk-hrow.on { color: var(--text-strong); font-weight: 600; }
+  .mk-hrow.on i { background: var(--accent); }
+  .mk-hrow b { font: 600 14px var(--font-mono); text-align: right; }
+  .mk-hrow small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .mk-info { margin-top: 32px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  @media (max-width: 860px) { .mk-two { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .mk-pair { grid-template-columns: minmax(0, 1fr); } .mk-secs { columns: 1; } }
+  @media (max-width: 560px) {
+    .mk-ctl { grid-template-columns: auto 1fr; } .mk-ctl .mk-day { grid-column: 1 / -1; grid-row: 2; }
+    .mk-tile { padding: 5px 6px; } .mk-tile span { font-size: 12.5px; } .mk-tile b { font-size: 13.5px; } .mk-tile i { display: none; }
+    .mk-hrow { grid-template-columns: 118px minmax(0, 1fr) 40px; }
+  }
+  /* The Market line in the MC100 Breadth banner: a real button, 40 px high,
+     on its own row on a phone. It always shows its date (MC100 updates in the
+     day, this in the evening). */
+  .breadth-banner { flex-wrap: wrap; row-gap: 6px; }
+  .mk-strip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px; flex-shrink: 0;
+              border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text);
+              font: 500 12px var(--font-body); cursor: pointer; text-align: left; }
+  .mk-strip:hover { border-color: var(--accent); }
+  .mk-strip-k { color: var(--muted); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; font-size: 11px; }
+  @media (max-width: 560px) {
+    .mk-strip { flex: 1 0 100%; white-space: normal; line-height: 1.35; }
+  }
 </style>
 </head>
 <body class="masked">
@@ -2268,6 +2371,9 @@
   <button class="tab-btn active" onclick="switchTab('radar',this)">
     <span class="tab-icon">📡</span>Radar
     <span class="tab-badge" id="rdBadge" style="display:none">0</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('market',this)">
+    <span class="tab-icon">🌦️</span>Market
   </button>
   <button class="tab-btn" onclick="switchTab('fcis',this)">
     <span class="tab-icon">⚡</span>FCIS
@@ -2316,6 +2422,8 @@
   <span class="breadth-count" id="breadthCount">—/100 above 21 EMA</span>
   <span class="breadth-signal" id="breadthSignal">Loading…</span>
   <span class="breadth-updated" id="breadthUpdated"></span>
+  <!-- Market weather (market.json, evenings): opens the Market tab -->
+  <button class="mk-strip" id="mkStrip" type="button" onclick="mkOpen()" style="display:none"></button>
 </div>
 
 <!-- ─── MAIN ───────────────────────────────────────── -->
@@ -2370,6 +2478,65 @@
     <button class="rd-close" onclick="rdCloseDossier()">×</button>
     <div id="rdDossier"></div>
   </aside>
+
+  <!-- ══ MARKET TAB (market.json; information only, MJ 31 Dec 2026) ══ -->
+  <div class="tab-panel" id="tab-market">
+    <div class="notice" id="mkEmpty">Loading the market weather…</div>
+    <div id="mkBody" style="display:none">
+      <header class="mk-top">
+        <div class="mk-kick" id="mkKick"></div>
+        <h1 class="mk-title" id="mkTitle"></h1>
+        <div class="mk-now" id="mkNow"></div>
+      </header>
+
+      <section aria-label="Moving map">
+        <div class="mk-ctl">
+          <button class="mk-btn mk-play" id="mkPlay" type="button">Play</button>
+          <input class="mk-day" id="mkDay" type="range" min="0" max="20" step="1" value="20" aria-label="Day shown on the map">
+          <div class="mk-when" id="mkWhen"></div>
+        </div>
+        <div class="mk-seg" id="mkSeg">
+          <button class="mk-btn" type="button" data-mkr="6" aria-pressed="true">Last week</button>
+          <button class="mk-btn" type="button" data-mkr="21" aria-pressed="false">Last month</button>
+          <button class="mk-btn" type="button" data-mkm="g" aria-pressed="true">Short term (21-day)</button>
+          <button class="mk-btn" type="button" data-mkm="l" aria-pressed="false">MJ's three lists</button>
+        </div>
+        <div class="mk-map" id="mkMap"></div>
+        <div class="mk-key" id="mkKey"></div>
+      </section>
+      <section class="mk-box" id="mkBox" aria-live="polite"></section>
+
+      <section class="mk-sec">
+        <h2 id="mkMjT">MJ's Leading list</h2>
+        <p class="mk-soft" id="mkMjP"></p>
+        <div class="mk-pair">
+          <div><h3 id="mkFlH">Where stocks moved</h3>
+            <svg class="mk-svg" id="mkFlow" role="img" aria-label="Stocks moving between the Leading, Between and Lagging lists"></svg></div>
+          <div><h3>Joined and left each day</h3>
+            <svg class="mk-svg" id="mkDaily" role="img" aria-label="Stocks joining and leaving the Leading list each day"></svg></div>
+        </div>
+        <details class="mk-fold" open><summary id="mkJH">Joined the Leading list</summary><ul class="mk-names" id="mkJL"></ul></details>
+        <details class="mk-fold"><summary id="mkLH">Left the Leading list</summary><ul class="mk-names" id="mkLL"></ul></details>
+      </section>
+
+      <section class="mk-sec">
+        <h2 id="mkScT">Sector movement</h2>
+        <p class="mk-soft" id="mkScP"></p>
+        <div class="mk-secs" id="mkSecs"></div>
+      </section>
+
+      <div class="mk-two">
+        <section><h2>Last month: the index and its stocks</h2>
+          <p class="mk-soft" id="mkMonthP"></p>
+          <svg class="mk-svg mk-tl" id="mkTl" role="img" aria-label="Midcap 150 and its 21-day average above; the daily split of strong and weak stocks below, for the last 21 sessions"></svg></section>
+        <section><h2>How often a 5% fall followed</h2>
+          <p class="mk-soft" id="mkHistP"></p>
+          <div id="mkHist"></div>
+          <p class="mk-soft" id="mkHistNote"></p></section>
+      </div>
+      <p class="mk-info" id="mkInfo">Information only. It does not change the Swing gate or any buying rule.</p>
+    </div>
+  </div>
 
   <div class="tab-panel" id="tab-fcis">
     <div class="notice cat-stale-note" id="catStaleFcis" style="display:none"></div>
@@ -2682,6 +2849,7 @@
       <div><span style="color:var(--accent)">rs_volume.json</span> → RS Universe (price, volume, pullback zone)</div>
       <div><span style="color:var(--accent)">shadow/comparison.json · shadow/sector_strength.json</span> → Small-strong basket tab</div>
       <div><span style="color:var(--accent)">benchmarks.json</span> → Midcap 150 and Smallcap 250 lines on every equity chart</div>
+      <div><span style="color:var(--accent)">market.json</span> → Market tab and the Market line under MC100 Breadth (built in the Results Scanner's 9 pm run; information only)</div>
       <div><span style="color:var(--accent)">shadow/*.json</span> → Shadow (paper book, gate log, comparison)</div>
     </div>
 
@@ -4077,7 +4245,8 @@ async function loadAllData() {
     loadSizing(),
     loadShadow(),
     loadResults(),
-    loadRadar()
+    loadRadar(),
+    loadMarket()
   ]);
 
   const now = new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', timeZone:'Asia/Kolkata'});
@@ -5859,6 +6028,623 @@ async function signOut() {
   location.href = '/logout';
 }
 
+// ─── MARKET TAB (market.json, built in the Results Scanner's 9 pm run) ─────
+// A weather-radar view of the market: where it is weak, how heavy, and whether
+// it is scattered or widespread (MJ, 31 Dec 2026). Information only: no rule in
+// the bot or on this site reads it. Every number shown comes from market.json;
+// the headline numbers come from its `summary`, worked out once by
+// market_weather.py, so the banner line and this tab always agree. Every name
+// here starts with mk. var and function only, no template literals (older
+// Android Chrome).
+var _mk = null, _mkText = null, _mkTried = false, _mkDirty = true;
+var mkS = { mode: 'g', range: 6, pos: 20, playing: false, pick: -1, hold: 0, acc: 0, last: 0, raf: 0,
+            shown: -1, box: [], ramp: null, light: false, W: 0, H: 0, ready: false };
+var mkReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var MK_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var MK_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+var MK_INFO = 'Information only. It does not change the Swing gate or any buying rule.';
+
+function mkEsc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+// '2026-12-29' -> '29 Dec', 'Tue 29 Dec' (dow), '29 Dec 2026' (year)
+function mkDate(iso, dow, year) {
+  var p = String(iso || '').split('-');
+  if (p.length !== 3) return String(iso || '');
+  var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  var s = d.getUTCDate() + ' ' + MK_MON[d.getUTCMonth()];
+  if (dow) s = MK_DOW[d.getUTCDay()] + ' ' + s;
+  if (year) s += ' ' + d.getUTCFullYear();
+  return s;
+}
+// Calendar days from the file's date to today in India.
+function mkAgeDays(iso, nowMs) {
+  var p = String(iso || '').split('-');
+  if (p.length !== 3) return 999;
+  var ist = new Date(nowMs + 5.5 * 3600000);
+  var today = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate());
+  return Math.round((today - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 86400000);
+}
+function mkSigned(v, dp) {
+  if (typeof v !== 'number' || !isFinite(v)) return '—';
+  var a = Math.abs(v).toFixed(dp);
+  if (+a === 0) return a;
+  return (v > 0 ? '+' : '−') + a;
+}
+function mkPct(a, f) {
+  if (!a.length) return NaN;
+  var n = 0;
+  for (var i = 0; i < a.length; i++) if (f(a[i])) n++;
+  return 100 * n / a.length;
+}
+function mkBand(share) {
+  return share >= 60 ? 'clear' : share >= 40 ? 'cloudy' : share >= 25 ? 'rain' : 'heavy';
+}
+
+// market.json -> stocks with gaps (in 21-day ATRs) and list codes per day.
+function mkPrepare(d) {
+  if (!d || !d.days || !d.stocks || !d.order || !d.summary || !d.mc || !d.ma) throw new Error('market.json: parts missing');
+  var N = d.days.length;
+  if (N < 7 || d.mc.length !== N || d.ma.length !== N) throw new Error('market.json: wrong number of days');
+  var S = d.stocks.map(function (r) {
+    var l = [], codes = String(r[3] || '');
+    for (var i = 0; i < N; i++) {
+      var c = codes.charAt(i);
+      l.push(c === '0' || c === '1' || c === '2' ? +c : NaN);
+    }
+    return { n: String(r[0]), s: +r[1], g: r[2].map(function (x) { return x / 10; }), l: l,
+             w: typeof r[4] === 'number' ? r[4] : null, sub: r[5] ? String(r[5]) : '' };
+  });
+  d.N = N;
+  d.S = S;
+  d.secs = d.order.map(function (name, i) { return { n: String(name), st: S.filter(function (x) { return x.s === i; }) }; });
+  d.msecs = d.secs.filter(function (s) { return s.st.length > 0; });
+  return d;
+}
+
+// What the banner line says: the same words and numbers as the tab's headline.
+function mkStripText(s) {
+  return s.weather + ', ' + s.spread + ' · ' + Math.round(s.above) + '% above 21-day · ' +
+    s.leading.left + ' left / ' + s.leading.joined + ' joined · ' + mkDate(s.date);
+}
+function mkGateWord(g) { return g === null || g === undefined ? 'Not recorded' : g ? 'Open' : 'Closed'; }
+function mkNowHTML(s) {
+  var lead = s.leading;
+  return '<span><b>' + Math.round(s.above) + '%</b>of stocks above their 21-day average, ' + Math.round(s.above_5) +
+      '% on ' + mkEsc(mkDate(s.date_5, true)) + '</span>' +
+    '<span><b>' + s.weak_sectors + ' of ' + s.sectors + '</b>sectors weak (under 40% of their stocks above it)</span>' +
+    '<span><b>' + lead.now + '</b>on MJ\'s Leading list: ' + lead.left + ' left, ' + lead.joined + ' joined since ' +
+      mkEsc(mkDate(lead.from, true)) + '</span>' +
+    '<span><b>' + mkSigned(s.index_vs_ma, 1) + '%</b>Midcap 150 against its 21-day average</span>' +
+    '<span><b>' + mkGateWord(s.gate) + '</b>Swing gate, 2:40 pm reading</span>';
+}
+function mkMonthText(m) {
+  var move = m.index_change > 0 ? 'rose ' + Math.abs(m.index_change).toFixed(1) + '%'
+    : m.index_change < 0 ? 'fell ' + Math.abs(m.index_change).toFixed(1) + '%' : 'was unchanged';
+  return 'From ' + mkDate(m.from) + ' to ' + mkDate(m.to) + ' the Midcap 150 ' + move +
+    ', and the share of stocks above their 21-day average went from ' + Math.round(m.above_from) + '% to ' +
+    Math.round(m.above_to) + '%.';
+}
+// MJ's lists over days j..k: who left and joined Leading (stocks with a list on both days).
+function mkLeadMoves(S, j, k) {
+  var L = S.filter(function (z) { return !isNaN(z.l[j]) && !isNaN(z.l[k]); });
+  return {
+    L: L,
+    left: L.filter(function (z) { return z.l[j] === 2 && z.l[k] < 2; }),
+    join: L.filter(function (z) { return z.l[j] < 2 && z.l[k] === 2; }),
+    was: L.filter(function (z) { return z.l[j] === 2; }).length,
+    now: L.filter(function (z) { return z.l[k] === 2; }).length
+  };
+}
+
+async function loadMarket() {
+  try {
+    var t = await ghFetch('market.json');
+    if (t !== _mkText) { _mk = mkPrepare(JSON.parse(t)); _mkText = t; _mkDirty = true; }
+  } catch (e) {
+    console.warn('[market] ' + e.message);
+    _mk = null; _mkText = null;
+  }
+  _mkTried = true;
+  mkRenderStrip();
+  if (mkTabActive()) { mkRender(); mkStart(); }
+}
+
+function mkRenderStrip() {
+  var b = document.getElementById('mkStrip');
+  if (!b) return;
+  if (!_mk) { b.style.display = 'none'; return; }
+  var s = _mk.summary, old = mkAgeDays(s.date, Date.now()) > 4;
+  b.innerHTML = '<span class="mk-strip-k">Market</span><span>' + mkEsc(mkStripText(s)) + '</span>' +
+    (old ? '<span class="mk-strip-old">out of date</span>' : '');
+  b.title = 'Market weather, prices to ' + mkDate(s.date, false, true) + '. Opens the Market tab.';
+  b.style.display = '';
+}
+function mkOpen() {
+  var btns = document.querySelectorAll('#mainNav .tab-btn');
+  for (var i = 0; i < btns.length; i++) {
+    if ((btns[i].getAttribute('onclick') || '').indexOf("switchTab('market'") === 0) {
+      switchTab('market', btns[i]);
+      window.scrollTo(0, 0);
+      return;
+    }
+  }
+}
+function mkTabActive() {
+  var p = document.getElementById('tab-market');
+  return !!(p && p.classList.contains('active'));
+}
+function mkOnShow() {
+  mkRender();
+  mkStart();
+}
+
+// ── colours: green above the average, red below, the theme's surface between
+function mkRGB(s) {
+  s = String(s || '').trim();
+  if (s.charAt(0) === '#') {
+    if (s.length === 4) s = '#' + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2) + s.charAt(3) + s.charAt(3);
+    return [parseInt(s.substr(1, 2), 16), parseInt(s.substr(3, 2), 16), parseInt(s.substr(5, 2), 16)];
+  }
+  var m = s.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/);
+  return m ? [+m[1], +m[2], +m[3]] : [128, 128, 128];
+}
+function mkMix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+function mkCss(c) { return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')'; }
+function mkRamp(bg, surface, green, red) {
+  var light = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255 > 0.5, white = [255, 255, 255], mid;
+  if (light) {          // Daylight: the middle of the map is light, the labels dark
+    mid = [248, 250, 252];
+    return { light: true, ramp: [[-4, red], [-2.2, mkMix(red, mid, 0.3)], [-0.9, mkMix(red, mid, 0.72)], [0, mid],
+      [0.9, mkMix(green, mid, 0.72)], [2.2, mkMix(green, mid, 0.3)], [4, green]] };
+  }
+  mid = mkMix(surface, white, 0.07);
+  return { light: false, ramp: [[-4, mkMix(red, white, 0.3)], [-2.2, red], [-0.9, mkMix(red, mid, 0.6)], [0, mid],
+    [0.9, mkMix(green, mid, 0.6)], [2.2, green], [4, mkMix(green, white, 0.3)]] };
+}
+function mkTheme() {
+  var cs = getComputedStyle(document.documentElement);
+  var r = mkRamp(mkRGB(cs.getPropertyValue('--bg')), mkRGB(cs.getPropertyValue('--surface')),
+                 mkRGB(cs.getPropertyValue('--green')), mkRGB(cs.getPropertyValue('--red')));
+  mkS.ramp = r.ramp;
+  mkS.light = r.light;
+  var map = document.getElementById('mkMap');
+  if (map) map.classList.toggle('mk-light', r.light);
+}
+function mkCol(v) {
+  var R = mkS.ramp;
+  v = Math.max(-4, Math.min(4, v));
+  for (var k = 1; k < R.length; k++) {
+    if (v <= R[k][0]) {
+      var a = R[k - 1][0], p = R[k - 1][1], b = R[k][0], q = R[k][1], t = (v - a) / (b - a);
+      return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
+    }
+  }
+  return R[R.length - 1][1];
+}
+function mkVal(x, i) { return mkS.mode === 'g' ? x.g[i] : (isNaN(x.l[i]) ? 0 : (x.l[i] - 1) * 2.6); }
+function mkUp(x, i) { return mkS.mode === 'g' ? x.g[i] > 0 : x.l[i] === 2; }
+
+// ── the whole tab (only while it is open: canvases need a width)
+function mkRender() {
+  var empty = document.getElementById('mkEmpty'), body = document.getElementById('mkBody');
+  if (!empty || !body) return;
+  if (!_mk) {
+    mkStop();
+    body.style.display = 'none';
+    empty.style.display = '';
+    empty.textContent = _mkTried
+      ? 'market.json has not been published yet: it is built after the close, in the Results Scanner\'s 9 pm run. Nothing else on the site depends on it.'
+      : 'Loading the market weather…';
+    return;
+  }
+  empty.style.display = 'none';
+  body.style.display = '';
+  if (_mkDirty) { mkBuild(); _mkDirty = false; }
+  mkTheme();
+  mkHead();
+  mkKey();
+  if (mkLayout()) mkDraw(true);
+  mkDetail();
+  mkMoves();
+  mkHist();
+}
+function mkBuild() {
+  var N = _mk.N, map = document.getElementById('mkMap');
+  map.innerHTML = '<canvas class="mk-cv" id="mkCv" aria-hidden="true"></canvas>' + _mk.msecs.map(function (s, i) {
+    return '<button class="mk-tile" type="button" data-i="' + i + '" aria-pressed="false"><span>' + mkEsc(s.n) +
+      '</span><div><b></b><i></i></div></button>';
+  }).join('');
+  if (!mkS.ready) {                       // first load: play the last week, or show the last day
+    mkS.playing = !mkReduced;
+    mkS.pos = mkS.playing ? N - mkS.range : N - 1;
+    mkS.ready = true;
+  }
+  if (mkS.pick >= _mk.msecs.length) mkS.pick = -1;
+  var day = document.getElementById('mkDay');
+  day.min = N - mkS.range; day.max = N - 1;
+  mkS.shown = -1;
+  mkPP();
+}
+function mkHead() {
+  var s = _mk.summary, old = mkAgeDays(s.date, Date.now()) > 4;
+  document.getElementById('mkKick').innerHTML = 'Market weather · Prices to ' + mkEsc(mkDate(s.date, false, true)) +
+    (old ? ' · <span class="mk-old">out of date</span>' : '');
+  document.getElementById('mkTitle').textContent = s.headline;
+  document.getElementById('mkNow').innerHTML = mkNowHTML(s);
+  document.getElementById('mkMonthP').textContent = mkMonthText(s.month);
+  document.getElementById('mkInfo').textContent = _mk.info || MK_INFO;
+}
+function mkLayout() {
+  var map = document.getElementById('mkMap'), cv = document.getElementById('mkCv');
+  var W = map ? map.clientWidth : 0;
+  if (!W || !cv) return false;
+  var H = W < 560 ? 760 : W < 900 ? 600 : 560;
+  map.style.height = H + 'px';
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  // rows keep related sectors side by side, so the areas never move
+  var secs = _mk.msecs, w = secs.map(function (s) { return Math.pow(s.st.length, 0.62); });
+  var T = w.reduce(function (a, b) { return a + b; }, 0), R = W < 560 ? 9 : W < 900 ? 6 : 4, rows = [[]], acc = 0, done = 0;
+  w.forEach(function (x, i) {
+    rows[rows.length - 1].push(i);
+    acc += x;
+    if (acc >= T / R * (done + 1) - x * 0.25 && i < w.length - 1 && rows.length < R) { rows.push([]); done++; }
+  });
+  var btns = map.querySelectorAll('.mk-tile'), y = 0;
+  mkS.box = [];
+  rows.forEach(function (r) {
+    var rw = r.reduce(function (a, i) { return a + w[i]; }, 0), h = H * rw / T, x = 0;
+    r.forEach(function (i) {
+      var ww = W * w[i] / rw, st = btns[i].style;
+      mkS.box[i] = [x, y, ww, h];
+      st.left = x + 'px'; st.top = y + 'px'; st.width = ww + 'px'; st.height = h + 'px';
+      x += ww;
+    });
+    y += h;
+  });
+  mkS.W = W; mkS.H = H;
+  return true;
+}
+var mkTileCv = document.createElement('canvas'), mkTileCx = mkTileCv.getContext('2d');
+// Every frame: the map only. Text and charts change only when the day does.
+function mkDraw(force) {
+  var cv = document.getElementById('mkCv');
+  if (!cv || !mkS.box.length || !mkS.ramp) return;
+  var cx = cv.getContext('2d'), N = _mk.N, pos = mkS.pos, k = Math.round(pos);
+  var a = Math.floor(pos), b = Math.min(N - 1, a + 1), t = pos - a;
+  if (mkReduced || !mkS.playing) { a = k; b = k; t = 0; }
+  cx.fillStyle = mkCss(mkS.ramp[3][1]);
+  cx.fillRect(0, 0, mkS.W, mkS.H);
+  cx.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in cx) cx.imageSmoothingQuality = 'high';
+  _mk.msecs.forEach(function (s, i) {
+    var bx = mkS.box[i];
+    if (!bx) return;
+    var st = s.st, n = st.length, c = Math.max(1, Math.round(Math.sqrt(n * bx[2] / bx[3]))), r = Math.ceil(n / c);
+    mkTileCv.width = c; mkTileCv.height = r;
+    var im = mkTileCx.createImageData(c, r), px = im.data;
+    for (var q = 0; q < c * r; q++) {
+      var cl = Math.floor(q / r), rw = q % r, z = st[Math.min(n - 1, q)];
+      var p = mkCol(mkVal(z, a) * (1 - t) + mkVal(z, b) * t), o = (rw * c + cl) * 4;
+      px[o] = p[0]; px[o + 1] = p[1]; px[o + 2] = p[2]; px[o + 3] = 255;
+    }
+    mkTileCx.putImageData(im, 0, 0);
+    cx.drawImage(mkTileCv, bx[0] + 1, bx[1] + 1, Math.max(1, bx[2] - 2), Math.max(1, bx[3] - 2));
+  });
+  if (force || k !== mkS.shown) { mkS.shown = k; mkDayText(k); }
+}
+function mkDayText(k) {
+  var N = _mk.N, j = N - mkS.range, btns = document.querySelectorAll('#mkMap .mk-tile');
+  _mk.msecs.forEach(function (s, i) {
+    if (!btns[i]) return;
+    var p = mkPct(s.st, function (z) { return mkUp(z, k); }), p0 = mkPct(s.st, function (z) { return mkUp(z, j); });
+    var d = Math.round(p) - Math.round(p0), e = btns[i].children[1];
+    e.children[0].textContent = Math.round(p) + '%';
+    e.children[1].textContent = (k === j || !d) ? '' : (d > 0 ? '▲' : '▼') + Math.abs(d);
+    btns[i].setAttribute('aria-label', s.n + ': ' + Math.round(p) + '% ' +
+      (mkS.mode === 'g' ? 'above the 21-day average' : 'on the Leading list') + ' on ' + mkDate(_mk.days[k]));
+  });
+  document.getElementById('mkWhen').textContent = mkDate(_mk.days[k], true);
+  document.getElementById('mkDay').value = k;
+  mkLine(k);
+}
+function mkKey() {
+  var el = document.getElementById('mkKey');
+  if (mkS.mode === 'g') {
+    var stops = mkS.ramp.map(function (r) { return mkCss(r[1]) + ' ' + ((r[0] + 4) * 12.5) + '%'; }).join(',');
+    el.innerHTML = '<span class="mk-dn">Well below the 21-day average</span><div class="mk-grad" style="background:linear-gradient(90deg,' +
+      stops + ')"></div><span class="mk-up">Well above</span><span class="mk-soft">The % is the share of a sector\'s stocks above it; ' +
+      'the arrow is the change since the first day shown.</span>';
+  } else {
+    el.innerHTML = '<span class="mk-up">Green: Leading, above the 50 and 150-day averages.</span>' +
+      '<span class="mk-soft">Middle: between the two.</span><span class="mk-dn">Red: Lagging, below both.</span>' +
+      '<span class="mk-soft">The % is the share on the Leading list.</span>';
+  }
+}
+function mkItem(z, colour, sub) {
+  var cls = z.w === null ? '' : z.w > 0 ? 'mk-up' : z.w < 0 ? 'mk-dn' : '';
+  return '<li><i style="background:' + colour + '"></i><span>' + mkEsc(z.n) + (sub ? '<small>' + mkEsc(sub) + '</small>' : '') +
+    '</span><em class="' + cls + '">' + mkSigned(z.w, 1) + '%</em></li>';
+}
+function mkSecName(z) {
+  var s = _mk.secs[z.s];
+  return s ? (s.n === 'Others' && z.sub ? z.sub : s.n) : '';
+}
+function mkDetail() {
+  var b = document.getElementById('mkBox'), k = _mk.N - 1;
+  if (mkS.pick < 0 || !_mk.msecs[mkS.pick]) {
+    b.className = 'mk-box';
+    b.innerHTML = '<p class="mk-soft">Tap any sector on the map to see its stocks.</p>';
+    return;
+  }
+  var s = _mk.msecs[mkS.pick], a = s.st.slice().sort(function (x, y) { return y.g[k] - x.g[k]; });
+  b.className = 'mk-box on';
+  b.innerHTML = '<p><strong>' + mkEsc(s.n) + '</strong> <span class="mk-soft">' + s.st.length +
+    ' stocks, strongest first, with their price change over the last week</span></p><ul class="mk-names">' +
+    a.map(function (z) { return mkItem(z, mkCss(mkCol(mkVal(z, k))), s.n === 'Others' ? z.sub : ''); }).join('') + '</ul>';
+}
+
+// MJ's lists: who moved between Leading, Between and Lagging over the period.
+function mkMoves() {
+  var S = _mk.S, N = _mk.N, k = N - 1, j = N - mkS.range, wk = mkS.range === 6;
+  var ago = wk ? 'a week ago' : 'a month ago', per = wk ? 'week' : 'month', nm = ['Lagging', 'Between', 'Leading'], ord = [2, 1, 0];
+  var mv = mkLeadMoves(S, j, k), L = mv.L;
+  var left = mv.left.slice().sort(function (x, y) { return (x.w || 0) - (y.w || 0); });
+  var join = mv.join.slice().sort(function (x, y) { return (y.w || 0) - (x.w || 0); });
+  document.getElementById('mkMjT').textContent = left.length + ' stocks left MJ\'s Leading list, ' + join.length + ' joined';
+  document.getElementById('mkMjP').textContent = 'The list went from ' + mv.was + ' to ' + mv.now + ' stocks in the last ' + per +
+    ' (' + mkDate(_mk.days[j]) + ' to ' + mkDate(_mk.days[k]) + '). Leading means above both the 50 and 150-day averages, ' +
+    'Lagging means below both. Some stocks leave and rejoin, so the daily counts add up to more than the total. ' +
+    'The % beside each stock is its price change over the last week.';
+  document.getElementById('mkJH').textContent = 'Joined the Leading list (' + join.length + ')';
+  document.getElementById('mkLH').textContent = 'Left the Leading list (' + left.length + ')';
+  document.getElementById('mkJL').innerHTML = join.map(function (z) { return mkItem(z, 'var(--green)', mkSecName(z)); }).join('');
+  document.getElementById('mkLL').innerHTML = left.map(function (z) {
+    return mkItem(z, z.l[k] === 0 ? 'var(--red)' : 'var(--muted)', mkSecName(z) + (z.l[k] === 0 ? ' · now Lagging' : ' · now Between'));
+  }).join('');
+  mkFlow(L, j, k, ago, nm, ord);
+  mkDaily(j, k);
+  mkSectors(j, k, ago, per);
+}
+function mkFlow(L, j, k, ago, nm, ord) {
+  var sv = document.getElementById('mkFlow'), W = sv.clientWidth || 600, H = 290, gap = 16, top = 22;
+  var q = (H - top - 6 - 2 * gap) / Math.max(1, L.length), lw = 74, x0 = lw, x1 = W - lw - 12, mid = (x0 + x1) / 2 + 6;
+  var A = {}, B = {}, y = top, o = '', rib = [];
+  document.getElementById('mkFlH').textContent = 'Where stocks moved, ' + ago + ' to now';
+  function cnt(a, b) { return L.filter(function (z) { return z.l[j] === a && z.l[k] === b; }).length; }
+  ord.forEach(function (a) { var n = L.filter(function (z) { return z.l[j] === a; }).length; A[a] = { y: y, n: n, o: 0 }; y += n * q + gap; });
+  y = top;
+  ord.forEach(function (a) { var n = L.filter(function (z) { return z.l[k] === a; }).length; B[a] = { y: y, n: n, o: 0 }; y += n * q + gap; });
+  ord.forEach(function (a) {
+    ord.forEach(function (b) {
+      var n = cnt(a, b), h = n * q, ya = A[a].y + A[a].o, yb = B[b].y + B[b].o;
+      A[a].o += h; B[b].o += h;
+      if (!n) return;
+      rib.push([a === b ? 0 : 1, '<path d="M' + (x0 + 12) + ' ' + ya + 'C' + mid + ' ' + ya + ' ' + mid + ' ' + yb + ' ' + x1 + ' ' + yb +
+        'V' + (yb + h) + 'C' + mid + ' ' + (yb + h) + ' ' + mid + ' ' + (ya + h) + ' ' + (x0 + 12) + ' ' + (ya + h) + 'Z" class="' +
+        (a === b ? 'mk-f-same' : b < a ? 'mk-f-r' : 'mk-f-g') + '" opacity="' + (a === b ? 1 : 0.8) + '"><title>' + nm[a] + ' to ' + nm[b] +
+        ': ' + n + ' stocks</title></path>']);
+    });
+  });
+  o += rib.sort(function (a, b) { return a[0] - b[0]; }).map(function (z) { return z[1]; }).join('');
+  var nc = ['mk-f-r', 'mk-f-m', 'mk-f-g'];
+  ord.forEach(function (a) {
+    var ha = Math.max(2, A[a].n * q), hb = Math.max(2, B[a].n * q), d = B[a].n - A[a].n, ma = A[a].y + ha / 2, mb = B[a].y + hb / 2;
+    var dc = (a === 1 || !d) ? '' : ((a === 2) === (d > 0) ? 'mk-t-g' : 'mk-t-r');
+    o += '<rect x="' + x0 + '" y="' + A[a].y + '" width="12" height="' + ha + '" class="' + nc[a] + '"/>' +
+      '<rect x="' + x1 + '" y="' + B[a].y + '" width="12" height="' + hb + '" class="' + nc[a] + '"/>' +
+      '<text class="mk-t-nm" x="' + (x0 - 8) + '" y="' + (ma - 2) + '" text-anchor="end">' + nm[a] + '</text>' +
+      '<text class="mk-t-num" x="' + (x0 - 8) + '" y="' + (ma + 16) + '" text-anchor="end">' + A[a].n + '</text>' +
+      '<text class="mk-t-num" x="' + (W - lw + 8) + '" y="' + (mb - 2) + '">' + B[a].n + '</text>' +
+      '<text class="' + dc + '" x="' + (W - lw + 8) + '" y="' + (mb + 16) + '">' + mkSigned(d, 0) + '</text>';
+  });
+  sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  sv.innerHTML = o + '<text x="' + x0 + '" y="13">' + mkDate(_mk.days[j], true) + '</text><text x="' + (x1 + 12) +
+    '" y="13" text-anchor="end">' + mkDate(_mk.days[k], true) + '</text>';
+}
+function mkDaily(j, k) {
+  var S = _mk.S, sv = document.getElementById('mkDaily'), W = sv.clientWidth || 400, H = 290, d = [];
+  for (var i = j + 1; i <= k; i++) {
+    d.push({ i: i,
+      a: S.filter(function (z) { return z.l[i - 1] < 2 && z.l[i] === 2; }).length,
+      b: S.filter(function (z) { return z.l[i - 1] === 2 && z.l[i] < 2; }).length });
+  }
+  var mx = Math.max.apply(null, d.map(function (z) { return z.a; })), mn = Math.max.apply(null, d.map(function (z) { return z.b; }));
+  var q = (H - 70) / Math.max(1, mx + mn), y0 = 20 + mx * q, st = W / d.length, bw = Math.min(46, st * 0.7), few = d.length < 8;
+  var o = d.map(function (z, n) {
+    var x = st * n + st / 2, s = '<rect x="' + (x - bw / 2) + '" y="' + (y0 - z.a * q - 1) + '" width="' + bw + '" height="' + (z.a * q) +
+      '" class="mk-f-g"/><rect x="' + (x - bw / 2) + '" y="' + (y0 + 1) + '" width="' + bw + '" height="' + (z.b * q) + '" class="mk-f-r"/>';
+    if (few) {
+      s += '<text class="mk-t-num" x="' + x + '" y="' + (y0 - z.a * q - 7) + '" text-anchor="middle">' + z.a + '</text>' +
+        '<text class="mk-t-num" x="' + x + '" y="' + (y0 + z.b * q + 18) + '" text-anchor="middle">' + z.b + '</text>' +
+        '<text x="' + x + '" y="' + (H - 6) + '" text-anchor="middle">' + mkDate(_mk.days[z.i]) + '</text>';
+    } else {
+      s += '<title>' + mkDate(_mk.days[z.i], true) + ': ' + z.a + ' joined, ' + z.b + ' left</title>';
+    }
+    return s;
+  }).join('');
+  if (!few) {
+    o += '<text x="0" y="' + (H - 6) + '">' + mkDate(_mk.days[j + 1], true) + '</text><text x="' + W + '" y="' + (H - 6) +
+      '" text-anchor="end">' + mkDate(_mk.days[k], true) + '</text>';
+  }
+  o += '<text class="mk-t-g" x="0" y="12">Joined ▲</text><text class="mk-t-r" x="' + W + '" y="12" text-anchor="end">Left ▼</text>';
+  sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  sv.innerHTML = o;
+}
+// Sector movement: ring = start of the period, dot = now, biggest falls first.
+function mkSectors(j, k, ago, per) {
+  var m = _mk.msecs.map(function (s) {
+    return { n: s.n, a: Math.round(mkPct(s.st, function (z) { return mkUp(z, j); })), b: Math.round(mkPct(s.st, function (z) { return mkUp(z, k); })) };
+  }).sort(function (x, y) { return (x.b - x.a) - (y.b - y.a) || x.b - y.b; });
+  var w = m[0], what = mkS.mode === 'g' ? 'above their 21-day average' : 'on MJ\'s Leading list';
+  var best = m.slice().sort(function (x, y) { return y.b - x.b; }).slice(0, 3);
+  var dn = m.filter(function (z) { return z.b < z.a; }).length, un = m.filter(function (z) { return z.b > z.a; }).length;
+  document.getElementById('mkScT').textContent = w.b < w.a ? w.n + ' weakened most, from ' + w.a + '% to ' + w.b + '%'
+    : 'No sector weakened in the last ' + per;
+  document.getElementById('mkScP').textContent = dn + ' sectors got weaker in the last ' + per + ' and ' + un + ' got stronger. Strongest now: ' +
+    best.map(function (z) { return z.n + ' ' + z.b + '%'; }).join(', ') + '. The figures are the share of a sector\'s stocks ' + what +
+    ': ring ' + ago + ', dot now.';
+  document.getElementById('mkSecs').innerHTML = m.map(function (z) {
+    var c = z.b > z.a ? 'mk-bg-up' : z.b < z.a ? 'mk-bg-dn' : 'mk-bg-eq';
+    return '<div class="mk-db"><span>' + mkEsc(z.n) + '</span><div><u class="' + c + '" style="left:' + Math.min(z.a, z.b) + '%;width:' +
+      Math.abs(z.a - z.b) + '%"></u><s style="left:' + z.a + '%"></s><i class="' + c + '" style="left:' + z.b + '%"></i></div><b>' +
+      z.a + '→' + z.b + '%</b></div>';
+  }).join('');
+}
+// Last month: Midcap 150 and its 21-day average, above the daily split of strong and weak stocks.
+function mkLine(k) {
+  var svg = document.getElementById('mkTl');
+  if (!svg || !_mk) return;
+  var W = svg.clientWidth || 600, H = 330, N = _mk.N, mc = _mk.mc, ma = _mk.ma, S = _mk.S, h1 = 120;
+  var lo = Math.min.apply(null, mc.concat(ma)), hi = Math.max.apply(null, mc.concat(ma));
+  if (hi === lo) hi = lo + 1;
+  function x(i) { return 8 + (W - 76) * i / (N - 1); }
+  function y(v) { return 14 + (h1 - 14) * (1 - (v - lo) / (hi - lo)); }
+  var bw = (W - 76) / (N - 1) * 0.78, bars = '';
+  var cls = [[function (z) { return z <= -1.6; }, 'mk-b-sr'], [function (z) { return z > -1.6 && z <= 0; }, 'mk-b-wr'],
+             [function (z) { return z > 0 && z < 1.6; }, 'mk-b-wg'], [function (z) { return z >= 1.6; }, 'mk-b-sg']];
+  for (var i = 0; i < N; i++) {
+    var t = 300;
+    for (var c = 0; c < cls.length; c++) {
+      var f = cls[c][0], n = 0;
+      for (var s = 0; s < S.length; s++) if (f(S[s].g[i])) n++;
+      var h = 130 * n / S.length;
+      t -= h;
+      bars += '<rect x="' + (x(i) - bw / 2 + 4) + '" y="' + t + '" width="' + bw + '" height="' + Math.max(0, h - 1) + '" class="' +
+        cls[c][1] + '" opacity="' + (i === k ? 1 : 0.72) + '"><title>' + mkDate(_mk.days[i], true) + '</title></rect>';
+    }
+  }
+  function pt(a) { return a.map(function (v, i) { return (i ? 'L' : 'M') + (x(i) + 4) + ' ' + y(v); }).join(''); }
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.innerHTML = '<path d="' + pt(ma) + '" class="mk-l-ma"/><path d="' + pt(mc) + '" class="mk-l-idx"/>' +
+    '<circle cx="' + (x(k) + 4) + '" cy="' + y(mc[k]) + '" r="5" class="mk-l-dot"/>' +
+    '<text x="8" y="' + (h1 + 26) + '">Midcap 150 (solid) and its 21-day average (dashed)</text>' + bars +
+    '<text x="8" y="322">' + mkDate(_mk.days[0], true) + '</text><text x="' + (W - 58) + '" y="322" text-anchor="end">' +
+    mkDate(_mk.days[N - 1], true) + '</text><text class="mk-t-r" x="' + (W - 46) + '" y="298">Weak</text>' +
+    '<text class="mk-t-g" x="' + (W - 46) + '" y="182">Strong</text>';
+}
+// How often a 5% fall followed (worked out once from the price history).
+function mkHist() {
+  var box = document.getElementById('mkHist'), p = document.getElementById('mkHistP'), note = document.getElementById('mkHistNote');
+  var h = _mk.history;
+  if (!h || !h.rows || !h.rows.length) {
+    box.innerHTML = '';
+    p.textContent = 'This table is being checked against the price history from 2007. It will appear here once that is done.';
+    note.textContent = '';
+    return;
+  }
+  var band = mkBand(_mk.summary.above);
+  p.textContent = 'Chance that the Midcap 150 closed 5% or more below the day\'s close at some point in the next 20 sessions, ' +
+    'by the share of stocks above their 21-day average. ' + (h.period || '') + '.';
+  box.innerHTML = h.rows.map(function (r) {
+    var on = r.band === band, pct = +r.pct;
+    return '<div class="mk-hrow' + (on ? ' on' : '') + '"><span>' + mkEsc(r.label) + (on ? ' · today' : '') +
+      (r.days ? '<small>' + Number(r.days).toLocaleString('en-IN') + ' days</small>' : '') + '</span><div><i style="width:' +
+      Math.max(0, Math.min(100, pct * 2.5)) + '%"></i></div><b>' + Math.round(pct) + '%</b></div>';
+  }).join('');
+  note.textContent = h.note || '';
+}
+
+// ── play, slider, buttons
+function mkPP() {
+  var b = document.getElementById('mkPlay');
+  if (b) { b.textContent = mkS.playing ? 'Pause' : 'Play'; b.setAttribute('aria-pressed', mkS.playing ? 'true' : 'false'); }
+}
+function mkTick(ts) {
+  mkS.raf = 0;
+  if (!_mk || !mkS.playing || !mkTabActive() || document.hidden) { mkS.last = 0; return; }
+  var dt = mkS.last ? Math.min(60, ts - mkS.last) : 16, N = _mk.N, step = mkS.range === 6 ? 1100 : 420;
+  mkS.last = ts;
+  if (mkReduced) {                         // reduced motion: whole days, no sliding
+    mkS.acc += dt;
+    if (mkS.acc >= step * 1.5) { mkS.acc = 0; mkS.pos = mkS.pos >= N - 1 ? N - mkS.range : Math.round(mkS.pos) + 1; mkDraw(); }
+  } else if (mkS.pos >= N - 1) {           // a pause on the last day: nothing to redraw until it restarts
+    mkS.hold += dt;
+    if (mkS.hold > 2200) { mkS.hold = 0; mkS.pos = N - mkS.range; mkDraw(); }
+  } else {
+    mkS.pos = Math.min(N - 1, mkS.pos + dt / step);
+    mkDraw();
+  }
+  mkS.raf = requestAnimationFrame(mkTick);
+}
+function mkStart() {
+  if (!mkS.raf && _mk && mkS.playing && mkTabActive() && !document.hidden) { mkS.last = 0; mkS.raf = requestAnimationFrame(mkTick); }
+}
+function mkStop() {
+  if (mkS.raf) cancelAnimationFrame(mkS.raf);
+  mkS.raf = 0;
+}
+function mkInit() {
+  var play = document.getElementById('mkPlay'), day = document.getElementById('mkDay'), seg = document.getElementById('mkSeg');
+  var map = document.getElementById('mkMap');
+  if (!play || !day || !seg || !map) return;
+  play.addEventListener('click', function () {
+    if (!_mk) return;
+    mkS.playing = !mkS.playing;
+    if (mkS.playing && mkS.pos >= _mk.N - 1) mkS.pos = _mk.N - mkS.range;
+    mkS.hold = 0; mkS.acc = 0;
+    mkPP();
+    if (mkS.playing) mkStart(); else { mkStop(); mkS.pos = Math.round(mkS.pos); mkDraw(true); }
+  });
+  day.addEventListener('input', function () {
+    if (!_mk) return;
+    mkS.playing = false; mkStop(); mkPP();
+    mkS.pos = Math.max(_mk.N - mkS.range, +day.value);
+    mkDraw(true);
+  });
+  seg.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b || !_mk) return;
+    var isR = b.hasAttribute('data-mkr'), attr = isR ? 'data-mkr' : 'data-mkm', all = seg.querySelectorAll('[' + attr + ']');
+    for (var i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', all[i] === b ? 'true' : 'false');
+    if (isR) {
+      mkS.range = +b.getAttribute('data-mkr');
+      day.min = _mk.N - mkS.range;
+      mkS.pos = mkS.playing ? _mk.N - mkS.range : Math.max(Math.round(mkS.pos), _mk.N - mkS.range);
+    } else {
+      mkS.mode = b.getAttribute('data-mkm');
+      mkKey();
+    }
+    mkS.hold = 0;
+    mkDraw(true); mkDetail(); mkMoves();
+  });
+  map.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.mk-tile') : null;
+    if (!b || !_mk) return;
+    var i = +b.getAttribute('data-i');
+    mkS.pick = mkS.pick === i ? -1 : i;
+    var all = map.querySelectorAll('.mk-tile');
+    for (var n = 0; n < all.length; n++) all[n].setAttribute('aria-pressed', n === mkS.pick ? 'true' : 'false');
+    mkDetail();
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) mkStop(); else mkStart(); });
+  // A new width (rotation, resize) re-lays the map and the charts; a new theme
+  // recolours the map (setTheme also fires a resize).
+  var timer = 0;
+  function refit() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (!_mk || !mkTabActive() || _mkDirty) return;
+      mkTheme(); mkKey();
+      if (mkLayout()) mkDraw(true);
+      mkDetail(); mkMoves();
+    }, 120);
+  }
+  window.addEventListener('resize', refit);
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(refit).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    var lastW = 0;
+    new ResizeObserver(function () { var w = map.clientWidth; if (w && w !== lastW) { lastW = w; refit(); } }).observe(map);
+  }
+}
+mkInit();
+// ─── end MARKET TAB ──────────────────────────────────────────────────────────
+
 // ─── TAB SWITCHING ────────────────────────────────────
 function switchTab(name, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -5879,6 +6665,9 @@ function switchTab(name, btn) {
   // land for someone who switches tabs and comes back.
   setTimeout(redrawVisibleCharts, 0);
   if (name === 'investment' && typeof ssFetchLive === 'function') ssFetchLive();
+  // Market tab: draw it now it has a width, animate only while it is open.
+  if (name === 'market') { if (typeof mkOnShow === 'function') mkOnShow(); }
+  else if (typeof mkStop === 'function') mkStop();
 }
 
 /* ─── Chart redraw plumbing ────────────────────────────────────────────────

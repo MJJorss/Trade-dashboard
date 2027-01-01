@@ -1609,7 +1609,15 @@
   .swt-judge h4 { margin: 0 0 4px; font-size: 13.5px; color: var(--text-strong); font-family: var(--font-head);
     display: flex; gap: 7px; align-items: center; }
   @media (max-width: 1000px) { .swt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  #swtWrap .sh-tbl th.num { text-align: right; }
+  .swt-short { display: none; }
   @media (max-width: 600px) {
+    .swt-long { display: none; }
+    .swt-short { display: inline; }
+    #swtMonthly .sh-tbl td, #swtMonthly .sh-tbl th { padding: 6px 3px; }
+    #swtMonthly .sh-tbl th { white-space: normal; vertical-align: bottom; }
+    #swtMonthly .sh-tbl td.num { font-size: 12px; }
+    #swtMonthly .swt-part { padding: 1px 5px; display: inline-block; margin-top: 3px; }
     .swt-grid { gap: 8px; }
     .swt-card { padding: 10px 11px; }
     .swt-big { font-size: 17px; }
@@ -8765,10 +8773,16 @@ function swtNum(v) {
   var n = +v;
   return isNaN(n) ? null : n;
 }
+function swtZ(n, dp) {
+  // toFixed without a "-0.0": a value that rounds to zero is shown as 0
+  var t = (+n).toFixed(dp);
+  return parseFloat(t) === 0 ? (0).toFixed(dp) : t;
+}
 function swtPct(v, dp) {
-  var n = swtNum(v);
+  var n = swtNum(v), d = dp === undefined ? 1 : dp;
   if (n === null) return '—';
-  return (n > 0 ? '+' : '') + n.toFixed(dp === undefined ? 1 : dp) + '%';
+  var t = swtZ(n, d);
+  return (parseFloat(t) > 0 ? '+' : '') + t + '%';
 }
 function swtInr(v) { var n = swtNum(v); return n === null ? '—' : shInr(n); }
 function swtFix(v, dp) { var n = swtNum(v); return n === null ? '—' : n.toFixed(dp); }
@@ -9055,7 +9069,7 @@ function swtLines(rows, dd) {
 
 // One line chart. Book lines solid from go-live and dashed before it (the
 // rebuilt part, on a light band); index lines dotted; a marker at go-live.
-function swtChart(canvasId, xId, legendId, rows, series, fmt, h) {
+function swtChart(canvasId, xId, legendId, rows, series, fmt, h, lim) {
   var canvas = document.getElementById(canvasId);
   if (!canvas) return;
   var sc = sizeCanvas(canvas, h), ctx = sc.ctx, W = sc.W, H = sc.H;
@@ -9068,6 +9082,9 @@ function swtChart(canvasId, xId, legendId, rows, series, fmt, h) {
   var minV = Math.min.apply(null, all), maxV = Math.max.apply(null, all);
   if (maxV - minV < 1e-9) { minV -= 1; maxV += 1; }
   var pv = (maxV - minV) * 0.08; minV -= pv; maxV += pv;
+  // lim.floor / lim.ceil: the padding never crosses a value the series cannot pass (0 for a fall, heat or money in stocks)
+  if (lim && lim.floor !== undefined && minV < lim.floor && Math.min.apply(null, all) >= lim.floor) minV = lim.floor;
+  if (lim && lim.ceil !== undefined && maxV > lim.ceil && Math.max.apply(null, all) <= lim.ceil) maxV = lim.ceil;
   var x = function (i) { return PAD.left + (n <= 1 ? cW / 2 : i / (n - 1) * cW); };
   var y = function (v) { return PAD.top + (1 - (v - minV) / (maxV - minV)) * cH; };
   var css = getComputedStyle(document.documentElement);
@@ -9161,7 +9178,7 @@ function swtRenderCharts() {
   var rows = swtCut(swtViewRows());
   var note = document.getElementById('swtEqNote');
   var f100 = function (v) { return (+v).toFixed(1); };
-  var fpc = function (v) { return (+v).toFixed(1) + '%'; };
+  var fpc = function (v) { return swtZ(v, 1) + '%'; };
   swtHook('swtEqCanvas', 'swtEqRead');
   swtHook('swtDDCanvas', 'swtDDRead');
   document.getElementById('swtEqRead').innerHTML = '';
@@ -9173,7 +9190,7 @@ function swtRenderCharts() {
     return;
   }
   swtChart('swtEqCanvas', 'swtEqX', 'swtEqLegend', rows, swtLines(rows, false), f100, 230);
-  swtChart('swtDDCanvas', 'swtDDX', 'swtDDLegend', rows, swtLines(rows, true), fpc, 160);
+  swtChart('swtDDCanvas', 'swtDDX', 'swtDDLegend', rows, swtLines(rows, true), fpc, 160, {ceil: 0});
   var hasReb = rows.some(function (r) { return !r.live; });
   var same = swtLines(rows, false).filter(function (sr) { return sr.key === 'ns' || sr.key === 'swing_fresh'; });
   var under = same.length === 2 && same[0].vals.every(function (v, i) { var w = same[1].vals[i]; return v === w || (v !== null && w !== null && Math.abs(v - w) < 1e-6); });
@@ -9205,15 +9222,18 @@ function swtMonthRows() {
     return o;
   });
 }
+var SWT_SHORT = {ns_tight: 'Tight stop', ns: 'No stretched', swing_fresh: 'Swing', mc150: 'Midcap'};
 function swtRenderMonthly() {
   var el = document.getElementById('swtMonthly'), rows = swtMonthRows(), keys = SWT_KEYS.concat(['mc150']);
   if (!rows.length) { el.innerHTML = '<div class="sh-note">No months yet.</div>'; return; }
   el.innerHTML = '<table class="sh-tbl"><thead><tr><th>Month</th>' + keys.map(function (k) {
-    return '<th class="num"><span class="swt-dot" style="background:' + shEsc(swtColor(k)) + ';width:8px;height:8px"></span> ' + shEsc(swtName(k)) + '</th>';
+    // phones: short names, so all four columns fit without sideways scrolling
+    return '<th class="num"><span class="swt-dot" style="background:' + shEsc(swtColor(k)) + ';width:8px;height:8px"></span> ' +
+      '<span class="swt-long">' + shEsc(swtName(k)) + '</span><span class="swt-short">' + shEsc(SWT_SHORT[k] || swtName(k)) + '</span></th>';
   }).join('') + '</tr></thead><tbody>' + rows.slice().reverse().map(function (r) {
     var d = new Date(r.month + '-01T00:00:00');
     var label = d.toLocaleDateString('en-IN', {month: 'short', year: 'numeric'});
-    return '<tr><td>' + shEsc(label) + (r.latest ? ' <span class="swt-part">so far</span>' : (r.first ? ' <span class="swt-part">part month</span>' : '')) +
+    return '<tr><td><span style="white-space:nowrap">' + shEsc(label) + '</span>' + (r.latest ? ' <span class="swt-part">so far</span>' : (r.first ? ' <span class="swt-part">part month</span>' : '')) +
       (r.part ? ' <span class="swt-part">' + r.part + '</span>' : '') + '</td>' +
       keys.map(function (k) { return '<td class="num" style="color:' + shPctCol(r[k]) + '">' + swtPct(r[k], 2) + '</td>'; }).join('') + '</tr>';
   }).join('') + '</tbody></table><div class="sh-note">Each month from the last value of the month before (marked to market, open positions included).</div>';
@@ -9431,15 +9451,15 @@ function swtHeatRows() {
   return dates.map(function (d) { return byDate[d]; });
 }
 function swtRenderHeat() {
-  var rows = swtHeatRows(), pc = function (v) { return (+v).toFixed(1) + '%'; };
+  var rows = swtHeatRows(), pc = function (v) { return swtZ(v, 1) + '%'; };
   var line = function (field) {
     return SWT_KEYS.map(function (k) {
       return {key: k, color: swtColor(k), label: swtName(k), index: false,
         vals: rows.map(function (r) { return r[k] ? swtNum(r[k][field]) : null; })};
     });
   };
-  swtChart('swtHeatCanvas', 'swtHeatX', 'swtHeatLegend', rows, rows.length ? line('heat_pct') : [], pc, 140);
-  swtChart('swtUsedCanvas', 'swtUsedX', 'swtUsedLegend', rows, rows.length ? line('stocks_pct') : [], pc, 140);
+  swtChart('swtHeatCanvas', 'swtHeatX', 'swtHeatLegend', rows, rows.length ? line('heat_pct') : [], pc, 140, {floor: 0});
+  swtChart('swtUsedCanvas', 'swtUsedX', 'swtUsedLegend', rows, rows.length ? line('stocks_pct') : [], pc, 140, {floor: 0});
   var el = document.getElementById('swtHeatTbl');
   if (!rows.length) { el.innerHTML = '<div class="sh-note">No days yet.</div>'; return; }
   var last = rows[rows.length - 1];

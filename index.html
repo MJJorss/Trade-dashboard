@@ -1549,6 +1549,77 @@
     .sh-tbl td, .sh-tbl th { padding: 6px 5px; }
   }
 
+  /* Swing tests section (MJ, 1 Jan 2027; shadow/swing_tests.json). One fixed colour per book, never the
+     site's green or red (they mean good and bad here); buttons and selects at least 40px tall. */
+  .swt-status { font-size: 12px; color: var(--muted); margin: -6px 0 16px; line-height: 1.5; }
+  .swt-status:empty { display: none; }
+  .swt-status b { color: var(--text); font-weight: 600; }
+  .swt-top { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; font-size: 12px;
+    color: var(--muted); margin: 0 0 10px; line-height: 1.5; }
+  .swt-paper { font-weight: 700; color: var(--text-strong); }
+  .swt-warn { border: 1px solid rgba(var(--amber-rgb),0.55); background: rgba(var(--amber-rgb),0.08);
+    border-radius: 10px; padding: 10px 12px; font-size: 12.5px; margin: 0 0 10px; color: var(--text); line-height: 1.5; }
+  .swt-missing { border: 1px dashed var(--border); border-radius: 10px; padding: 14px; font-size: 13px;
+    color: var(--text); line-height: 1.55; margin: 4px 0 10px; }
+  .swt-note { font-size: 11.5px; color: var(--muted); margin: 0 0 10px; line-height: 1.5; }
+  .swt-note:empty { display: none; }
+  .swt-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+  .swt-range { margin: 0; }
+  .swt-btn { min-height: 40px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-weight: 700; font-size: 12px; cursor: pointer;
+    font-family: var(--font-head); }
+  .swt-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .swt-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb),0.1); }
+  .swt-btn[disabled] { opacity: 0.45; cursor: default; }
+  .swt-sel { min-height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--card);
+    color: var(--text); padding: 0 8px; font-size: 12px; max-width: 100%; }
+  .swt-chk { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 12px;
+    color: var(--text); cursor: pointer; padding: 0 4px; }
+  .swt-chk input { width: 18px; height: 18px; margin: 0; }
+  .swt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .swt-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 12px 14px; min-width: 0; border-top: 3px solid var(--border); }
+  .swt-card-name { display: flex; gap: 7px; align-items: center; font-family: var(--font-head); font-weight: 700;
+    font-size: 13px; color: var(--text-strong); line-height: 1.3; }
+  .swt-card-tag { font-size: 10.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .swt-card-rules { margin-top: 8px; }
+  .swt-rules-mob { display: none; }
+  .swt-big { font-family: var(--font-head); font-weight: 700; font-size: 20px; margin-top: 8px; }
+  .swt-kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-size: 11.5px; margin-top: 8px; }
+  .swt-kv span { color: var(--muted); }
+  .swt-kv b { font-family: var(--font-mono); font-weight: 600; color: var(--text); text-align: right; white-space: nowrap; }
+  .swt-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: 0 0 10px; }
+  .swt-line { display: inline-block; width: 16px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 5px; }
+  .swt-line.dot { border-top-width: 2px; border-top-style: dotted; }
+  .swt-line.dash { border-top-width: 2px; border-top-style: dashed; }
+  .swt-tt td, .swt-tt th { white-space: nowrap; }
+  .swt-dt td:first-child { white-space: nowrap; }
+  .swt-read { font-size: 11px; color: var(--muted); min-height: 16px; margin-top: 4px; line-height: 1.45; }
+  .swt-part { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    background: rgba(148,163,184,0.16); color: var(--muted); font-family: var(--font-head); }
+  .swt-prog { margin: 10px 0; }
+  .swt-prog-top { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--text); }
+  .swt-prog-top span { color: var(--muted); white-space: nowrap; }
+  .swt-prog-bar { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .swt-prog-bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+  .swt-rules { font-size: 12.5px; line-height: 1.6; color: var(--text); margin: 6px 0 10px; padding-left: 18px; }
+  .swt-rules li { margin: 2px 0; }
+  .swt-judge { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 12px 14px; margin-bottom: 12px; border-left: 4px solid var(--border); }
+  .swt-judge h4 { margin: 0 0 4px; font-size: 13.5px; color: var(--text-strong); font-family: var(--font-head);
+    display: flex; gap: 7px; align-items: center; }
+  @media (max-width: 1000px) { .swt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) {
+    .swt-grid { gap: 8px; }
+    .swt-card { padding: 10px 11px; }
+    .swt-big { font-size: 17px; }
+    .swt-kv { font-size: 11px; gap: 2px 6px; }
+    .swt-filters .swt-sel { flex: 1 1 44%; }
+    .swt-card-rules { display: none; }
+    .swt-rules-mob { display: block; }
+    .swt-rules-mob .swt-rules { font-size: 11.5px; padding-left: 0; list-style: none; }
+  }
+
   /* Phone layout for the Shadow tab. Wide tables (12 columns of closed trades,
      7 of sleeve legs) scrolled sideways and hid the P&L off the right edge, so
      under 600px each row becomes a card with the number that matters on top.
@@ -3151,6 +3222,9 @@
         <!-- 2. every book, one row of cards -->
         <div class="section-header"><div class="section-title"><span class="icon">📊</span>All books</div></div>
         <div class="sh-score-grid sh-all-books" id="shScores"></div>
+        <!-- Swing tests (MJ, 1 Jan 2027): the paper test book cards and one status line (shadow/swing_tests.json) -->
+        <div class="sh-score-grid sh-all-books" id="swtCardsA"></div>
+        <div class="swt-status" id="swtStatusA"></div>
         <!-- Website Job 1 (D): the finished paper tests, folded away; the charts below still draw every book -->
         <details class="sh-sec" id="shOldTestsWrap">
           <summary>🗂️ Old paper tests — Blend, Book C, Book D, Swing with sector strength</summary>
@@ -3362,6 +3436,93 @@
       <div class="sizing-summary-bar" id="shSleeveStrip"></div>
       <div id="shSleeveLegs"></div>
       <div id="shSleeveClosed"></div>
+    </details>
+
+    <!-- Swing tests (MJ, 1 Jan 2027): two paper test books and a fresh Swing on the same start, from
+         shadow/swing_tests.json (trade-alerts shadow/swingtests.py). Rendered on its own: a missing file
+         says so here and leaves the rest of the tab working. -->
+    <details class="sh-sec" id="swtWrap" open>
+      <summary>🧪 Swing tests: new versions against today's Swing</summary>
+      <div class="swt-top" id="swtTop"></div>
+      <div class="swt-warns" id="swtWarns"></div>
+      <div class="swt-missing" id="swtMissing" style="display:none"></div>
+      <div id="swtParts" style="display:none">
+        <div class="swt-bar" id="swtViewBar" role="group" aria-label="Which days to show">
+          <button class="swt-btn" type="button" data-v="live" onclick="swtSetView('live')">Since go-live</button>
+          <button class="swt-btn" type="button" data-v="rebuilt" onclick="swtSetView('rebuilt')">Since 15 Sep (rebuilt)</button>
+        </div>
+        <div class="swt-note" id="swtViewNote"></div>
+
+        <div class="section-header"><div class="section-title"><span class="icon">📊</span>Results</div></div>
+        <div class="swt-grid" id="swtCards"></div>
+        <div class="swt-rules-mob" id="swtRulesMob"></div>
+
+        <div class="equity-card">
+          <div class="equity-card-head">
+            <div>
+              <div class="equity-card-title" id="swtEqTitle">📈 Equity curve — every line 100 on the same day</div>
+              <div class="sh-legend" id="swtEqLegend"></div>
+            </div>
+            <div class="swt-bar swt-range" id="swtRangeBar" role="group" aria-label="Chart range">
+              <button class="swt-btn" type="button" data-r="1M" onclick="swtSetRange('1M')">1M</button>
+              <button class="swt-btn" type="button" data-r="3M" onclick="swtSetRange('3M')">3M</button>
+              <button class="swt-btn" type="button" data-r="ALL" onclick="swtSetRange('ALL')">ALL</button>
+            </div>
+          </div>
+          <div class="equity-chart-wrap"><canvas id="swtEqCanvas" height="230"></canvas></div>
+          <div class="equity-x-labels" id="swtEqX"></div>
+          <div class="swt-read" id="swtEqRead"></div>
+          <div class="sh-note" id="swtEqNote"></div>
+        </div>
+
+        <div class="equity-card">
+          <div class="equity-card-head"><div>
+            <div class="equity-card-title">📉 Fall from the previous peak (%) — the same lines</div>
+            <div class="sh-legend" id="swtDDLegend"></div>
+          </div></div>
+          <div class="equity-chart-wrap"><canvas id="swtDDCanvas" height="160"></canvas></div>
+          <div class="equity-x-labels" id="swtDDX"></div>
+          <div class="swt-read" id="swtDDRead"></div>
+        </div>
+
+        <div class="section-header"><div class="section-title"><span class="icon">📅</span>Monthly returns</div></div>
+        <div class="sh-table-wrap" id="swtMonthly"></div>
+
+        <div class="section-header"><div class="section-title"><span class="icon">📋</span>Open positions</div></div>
+        <div id="swtPositions"></div>
+
+        <div class="section-header"><div class="section-title"><span class="icon">📜</span>Closed trades</div></div>
+        <div class="swt-bar swt-filters" id="swtFilters"></div>
+        <div id="swtTrades"></div>
+
+        <div class="section-header"><div class="section-title"><span class="icon">↔️</span>Where the books differed</div></div>
+        <div id="swtDiffs"></div>
+
+        <div class="section-header"><div class="section-title"><span class="icon">🔥</span>Heat and money used</div></div>
+        <div class="equity-card">
+          <div class="equity-card-head"><div>
+            <div class="equity-card-title">Open risk (heat) — % of the book</div>
+            <div class="sh-legend" id="swtHeatLegend"></div>
+          </div></div>
+          <div class="equity-chart-wrap"><canvas id="swtHeatCanvas" height="140"></canvas></div>
+          <div class="equity-x-labels" id="swtHeatX"></div>
+        </div>
+        <div class="equity-card">
+          <div class="equity-card-head"><div>
+            <div class="equity-card-title">Money in stocks — % of the book</div>
+            <div class="sh-legend" id="swtUsedLegend"></div>
+          </div></div>
+          <div class="equity-chart-wrap"><canvas id="swtUsedCanvas" height="140"></canvas></div>
+          <div class="equity-x-labels" id="swtUsedX"></div>
+        </div>
+        <div class="sh-table-wrap" id="swtHeatTbl"></div>
+
+        <div class="section-header"><div class="section-title"><span class="icon">🧭</span>Is it behaving like the backtest?</div></div>
+        <div id="swtBehaviour"></div>
+
+        <div class="section-header"><div class="section-title"><span class="icon">⚖️</span>How it will be judged</div></div>
+        <div id="swtJudging"></div>
+      </div>
     </details>
 
     <details class="sh-sec">
@@ -8547,6 +8708,7 @@ async function shGet(name) {
 }
 
 async function loadShadow() {
+  loadSwingTests();   // its own file, read and drawn on its own (the Swing tests section)
   const names = ['state.json', 'equity_curve.json', 'trade_history.json',
                  'position_sizing.json', 'gate_log.json', 'sleeve.json'];
   const got = await Promise.allSettled(names.map(shGet));
@@ -8570,6 +8732,798 @@ async function loadShadow() {
   try { renderSSTab(comp); } catch (e) { console.warn('[ss tab] not rendered', e); }
   try { renderInvTab(comp); } catch (e) { console.warn('[investment tab] not rendered', e); }
 }
+
+// ─── SWING TESTS (shadow/swing_tests.json; MJ, 1 Jan 2027) ──────────────────
+// Two paper test books beside Swing, and Swing's own rules restarted on the
+// same day: trade-alerts shadow/swingtests.py writes the file after Swing's
+// 2:40 pm decide run. Paper only: nothing here is a real order or a signal.
+// Each part draws on its own, so one failing never blanks the others; a
+// missing file is said in the section and the rest of the tab is untouched.
+// Older Android Chrome: var and function only, no template literals, no
+// nullish or optional-chaining operators, no .at().
+var _swt = null, _swtView = null, _swtRange = 'ALL', _swtShowAllDiffs = false, _swtShowAllTrades = false;
+var _swtF = {book: 'all', res: 'all', why: 'all', month: 'all', one: false};
+var _swtTradeRows = [], _swtCharts = {}, _swtResizeT = null;
+var SWT_KEYS = ['ns_tight', 'ns', 'swing_fresh'];
+var SWT_IDX = ['mc150', 'sc250'];
+var SWT_TRADE_COLS = ['part', 'book', 'symbol', 'sector', 'entry_date', 'entry_price', 'exit_date', 'exit_price',
+  'hold_days', 'shares', 'pnl_pct', 'pnl_inr', 'r_multiple', 'exit_reason', 'rs_tier', 'stop_price', 'price_at_run',
+  'booked_vs_run_pct', 'in_swing', 'books_with_it'];
+
+function loadSwingTests() {
+  return shGet('swing_tests.json').then(function (doc) {
+    _swt = doc;
+  }, function () {
+    _swt = null;
+  }).then(function () {
+    try { swtRender(); } catch (e) { if (window.console) console.warn('Swing tests: not rendered', e); }
+  });
+}
+
+function swtNum(v) {
+  if (v === null || v === undefined || v === '' || typeof v === 'boolean') return null;
+  var n = +v;
+  return isNaN(n) ? null : n;
+}
+function swtPct(v, dp) {
+  var n = swtNum(v);
+  if (n === null) return '—';
+  return (n > 0 ? '+' : '') + n.toFixed(dp === undefined ? 1 : dp) + '%';
+}
+function swtInr(v) { var n = swtNum(v); return n === null ? '—' : shInr(n); }
+function swtFix(v, dp) { var n = swtNum(v); return n === null ? '—' : n.toFixed(dp); }
+function swtDay(iso) {
+  if (!iso) return '—';
+  var d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
+  if (isNaN(d.getTime())) return shEsc(iso);
+  return d.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
+}
+function swtObjs(t) {
+  var out = [], i, j, o;
+  if (!t || !t.cols || !t.rows) return out;
+  for (i = 0; i < t.rows.length; i++) {
+    o = {};
+    for (j = 0; j < t.cols.length; j++) o[t.cols[j]] = t.rows[i][j];
+    out.push(o);
+  }
+  return out;
+}
+function swtBook(key) {
+  var b = (_swt && _swt.books) || [], i;
+  for (i = 0; i < b.length; i++) if (b[i].key === key) return b[i];
+  return null;
+}
+function swtName(key) {
+  var b = swtBook(key);
+  if (b) return b.name;
+  var ix = _swt && _swt.index ? _swt.index[key] : null;
+  return ix && ix.name ? ix.name : key;
+}
+function swtColor(key) {
+  var b = swtBook(key);
+  if (b && b.color) return b.color;
+  var ix = _swt && _swt.index ? _swt.index[key] : null;
+  return ix && ix.color ? ix.color : '#94a3b8';
+}
+function swtSum(key) {
+  var b = swtBook(key);
+  return b && b.summary ? b.summary : {};
+}
+function swtRebSum(key) {
+  var r = _swt && _swt.rebuilt && _swt.rebuilt.summary ? _swt.rebuilt.summary[key] : null;
+  return r || {};
+}
+function swtHasLive() { return !!(_swt && _swt.daily && _swt.daily.rows && _swt.daily.rows.length > 1); }
+function swtHasReb() { return !!(_swt && _swt.rebuilt && _swt.rebuilt.daily && _swt.rebuilt.daily.rows && _swt.rebuilt.daily.rows.length > 1); }
+function swtPricesDay() {
+  if (!_swt) return null;
+  if (_swt.as_of) return _swt.as_of;
+  return _swt.rebuilt ? _swt.rebuilt.end : null;
+}
+
+function swtRender() {
+  var miss = document.getElementById('swtMissing');
+  var parts = document.getElementById('swtParts');
+  if (!miss || !parts) return;
+  if (!_swt || !_swt.books || !_swt.books.length) { swtMissing(); return; }
+  miss.style.display = 'none';
+  parts.style.display = 'block';
+  if (_swtView === null) _swtView = (_swt.show_rebuilt_first && swtHasReb()) || !swtHasLive() ? 'rebuilt' : 'live';
+  if (_swtView === 'rebuilt' && !swtHasReb()) _swtView = 'live';
+  [swtRenderA, swtRenderTop, swtRenderBars, swtRenderCards, swtRenderCharts, swtRenderMonthly, swtRenderPositions,
+   swtRenderFilters, swtRenderTrades, swtRenderDiffs, swtRenderHeat, swtRenderBehaviour, swtRenderJudging].forEach(function (f) {
+    try { f(); } catch (e) { if (window.console) console.warn('Swing tests: ' + (f.name || 'part') + ' failed', e); }
+  });
+}
+
+function swtMissing() {
+  var miss = document.getElementById('swtMissing');
+  var parts = document.getElementById('swtParts');
+  if (parts) parts.style.display = 'none';
+  if (miss) {
+    miss.style.display = 'block';
+    miss.innerHTML = '<b>The Swing tests file is not available yet</b> (shadow/swing_tests.json). It is written after ' +
+      'Swing\'s 2:40 pm decide run, once the change is live. The rest of the Shadow tab is not affected.';
+  }
+  var top = document.getElementById('swtTop');
+  if (top) top.innerHTML = '<span class="swt-paper">Paper only.</span><span>No file yet.</span>';
+  var w = document.getElementById('swtWarns');
+  if (w) w.innerHTML = '';
+  var a = document.getElementById('swtCardsA');
+  if (a) a.innerHTML = '';
+  var st = document.getElementById('swtStatusA');
+  if (st) st.innerHTML = '';
+}
+
+// ── A. the cards in "All books" and the one status line ─────────────────────
+function swtNsDiffers() {
+  var c = _swt.check || {};
+  if (c.same_as_swing_fresh_so_far === false) return true;
+  if (c.same_as_swing_fresh_so_far === true) return false;
+  var a = swtSum('ns'), b = swtSum('swing_fresh');
+  if (swtNum(a.value) === null || swtNum(b.value) === null) return false;
+  return Math.abs(a.value - b.value) >= 1 || a.closed_trades !== b.closed_trades || a.open_positions !== b.open_positions;
+}
+function swtCardA(key) {
+  var b = swtBook(key), s = swtSum(key), live = swtHasLive() && swtNum(s.return_pct) !== null;
+  var reb = swtRebSum(key), head, sub, line;
+  head = '<span class="swt-dot" style="background:' + shEsc(b.color) + '"></span>' + shEsc(b.name) +
+    ' <span class="sh-pill warn">' + shEsc(b.tag) + '</span>';
+  if (live) {
+    sub = shInr(s.value) + ' · since ' + shDateShort(_swt.go_live);
+    line = 'Worst fall ' + swtPct(s.worst_fall_pct) + ' · now ' + swtPct(s.current_fall_pct) + ' · ' +
+      (s.closed_trades || 0) + ' closed, ' + (s.open_positions || 0) + ' open';
+  } else {
+    sub = _swt.go_live ? 'Starts ' + swtDay(_swt.go_live) : 'Starts at the first 2:40 pm run after the change goes live';
+    line = swtNum(reb.return_pct) === null ? 'No rebuilt history yet' :
+      'Rebuilt since 15 Sep: ' + swtPct(reb.return_pct, 2) + ', worst fall ' + swtPct(reb.worst_fall_pct) + ' (not counted)';
+  }
+  return '<div class="stat-card" style="border-top:3px solid ' + shEsc(b.color) + '">' +
+    '<div class="stat-label" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + head + '</div>' +
+    '<div class="stat-value" style="color:' + (live ? shPctCol(s.return_pct) : 'var(--text-strong)') + '">' +
+    (live ? swtPct(s.return_pct, 2) : 'Paper test') + '</div>' +
+    '<div class="stat-sub">' + sub + '</div><div class="sh-score-line">' + line + '</div></div>';
+}
+function swtStatusText() {
+  var st = _swt.stretched || {}, c = _swt.check || {}, parts = [];
+  var differs = swtNsDiffers();
+  if (c.ok === false) parts.push('<span class="sh-pill warn">CHECK</span> No stretched buys did not match Swing before the first stretched day');
+  else if (differs) parts.push('<b>No stretched buys:</b> different from Swing since its first stretched day' +
+    (c.first_stretched_day ? ' (' + shEsc(shDateShort(c.first_stretched_day)) + ')' : '') + ' — see its card');
+  else parts.push('<b>No stretched buys:</b> same as Swing so far');
+  parts.push('Stretched spells: ' + (st.spells_done || 0) + ' of ' + (st.spells_needed || 3) + (st.in_spell ? ' (one under way)' : ''));
+  var now = swtNum(st.now_pct);
+  parts.push('Midcap 150 is now ' + (now === null ? '—' : swtPct(now, 1)) + ' from its 50-day EMA (limit +' +
+    swtFix(st.limit_pct === undefined ? 9 : st.limit_pct, 0) + '%)' +
+    (st.now_as_of ? ' on ' + shEsc(shDateShort(st.now_as_of)) : '') + (st.today_stretched ? ' — stretched: no new buys in the two test books' : ''));
+  return parts.join('. ') + '.';
+}
+function swtRenderA() {
+  var el = document.getElementById('swtCardsA'), st = document.getElementById('swtStatusA');
+  if (!el || !st) return;
+  var html = swtCardA('ns_tight');
+  if (swtNsDiffers()) html += swtCardA('ns');
+  el.innerHTML = html;
+  st.innerHTML = swtStatusText();
+}
+
+// ── B. the section ───────────────────────────────────────────────────────────
+function swtRenderTop() {
+  var top = document.getElementById('swtTop'), w = document.getElementById('swtWarns');
+  var d = _swt, h = d.health || {}, warns = [];
+  top.innerHTML = '<span class="swt-paper">Paper only — no real orders, and no buy or sell messages in Telegram.</span>' +
+    '<span>Prices as of ' + swtDay(swtPricesDay()) + (d.run_ist ? ' (file made ' + shEsc(d.run_ist) + ' IST)' : '') + '</span>' +
+    (swtNum(h.last_run_s) === null ? '' : '<span>Last run ' + Math.round(h.last_run_s) + ' s</span>') +
+    '<span>' + (d.go_live ? 'Go-live ' + swtDay(d.go_live) + ' · ' + (d.sessions_live || 0) + ' session' +
+      ((d.sessions_live || 0) === 1 ? '' : 's') + ' counted' : 'Go-live: the first 2:40 pm run after the change goes live') + '</span>';
+  var j = (d.judging && d.judging.ns_tight) || {};
+  if (j.alarm) warns.push('<b>No stretched + tight stop has fallen more than ' + swtFix(j.alarm_fall_pct, 1) +
+    '% from its peak</b> (worst ' + swtPct(j.worst_fall_pct) + '). The rules say: stop and ask MJ.');
+  if (swtNum(h.last_run_s) !== null && h.last_run_s > 0.7 * (h.limit_s || 300)) warns.push('The last run took ' + Math.round(h.last_run_s) +
+    ' seconds of its ' + Math.round((h.limit_s || 300) / 60) + '-minute limit. It grows with every stock since go-live; past the limit the ' +
+    'run stops and this page keeps the last good file.');
+  if ((h.consecutive_failures || 0) > 0) warns.push('The last run failed' + (h.last_failure_ist ? ' (' + shEsc(h.last_failure_ist) + ' IST)' : '') +
+    '. This is the last good file, with prices as of ' + swtDay(swtPricesDay()) + '.');
+  var c = d.check || {};
+  if (c.ok === false) warns.push('<b>Check failed:</b> ' + shEsc(c.warning || 'No stretched buys should equal Swing (same start) until the first stretched day.'));
+  if (d.trimmed) warns.push('The file was trimmed to stay small: the oldest differences and stop touches are not shown.');
+  w.innerHTML = warns.map(function (x) { return '<div class="swt-warn">' + x + '</div>'; }).join('');
+}
+function swtRenderBars() {
+  var i, b = document.querySelectorAll('#swtViewBar .swt-btn');
+  for (i = 0; i < b.length; i++) {
+    var v = b[i].getAttribute('data-v');
+    b[i].classList.toggle('active', v === _swtView);
+    b[i].disabled = v === 'rebuilt' ? !swtHasReb() : false;
+  }
+  var r = document.querySelectorAll('#swtRangeBar .swt-btn');
+  for (i = 0; i < r.length; i++) r[i].classList.toggle('active', r[i].getAttribute('data-r') === _swtRange);
+  var n = document.getElementById('swtViewNote'), reb = _swt.rebuilt || {};
+  if (_swtView === 'rebuilt') {
+    n.innerHTML = 'Rebuilt history, ' + swtDay(reb.start) + ' to ' + swtDay(reb.end) + ': the three books replayed on Swing\'s saved ' +
+      'signals and prices. <b>Rebuilt, not counted</b> — it is never used to judge the tests. ' +
+      (reb.swing_check && reb.swing_check.identical ? 'Check: Swing (same start) matched Swing\'s own book on all ' +
+        reb.swing_check.days + ' days. ' : '') + (swtHasLive() ? 'From go-live the lines carry on with the live books.' : '');
+  } else {
+    n.innerHTML = swtHasLive() ? 'Counted from go-live: ' + swtDay(_swt.go_live) + '. All three books started with ' +
+      shInr(_swt.capital_inr || 1350000) + ', no positions and full size.' :
+      'The live books start at go-live. Until then, switch to "Since 15 Sep (rebuilt)".';
+  }
+}
+function swtSetView(v) {
+  if (v === 'rebuilt' && !swtHasReb()) return;
+  _swtView = v;
+  _swtShowAllDiffs = false;
+  swtRender();
+}
+function swtSetRange(r) {
+  _swtRange = r;
+  try { swtRenderBars(); swtRenderCharts(); } catch (e) { if (window.console) console.warn('Swing tests: range', e); }
+}
+
+// 1. result cards: one per book and the Midcap 150
+function swtRenderCards() {
+  var el = document.getElementById('swtCards');
+  var reb = _swtView === 'rebuilt', html = '', rules = '';
+  SWT_KEYS.forEach(function (k) {
+    var b = swtBook(k), s = reb ? swtRebSum(k) : swtSum(k);
+    var rows = [['Value', swtInr(s.value)], ['Worst fall', swtPct(s.worst_fall_pct)], ['Current fall', swtPct(s.current_fall_pct)],
+      ['Closed trades', s.closed_trades === undefined ? '—' : s.closed_trades], ['Win rate', swtPct(s.win_rate_pct).replace('+', '')],
+      ['Average win', swtPct(s.avg_win_pct)], ['Average loss', swtPct(s.avg_loss_pct)], ['Average R', swtFix(s.avg_r, 2)],
+      ['Avg days held', swtFix(s.avg_days_held, 1)], ['Stop exits', s.stop_exits === undefined ? '—' :
+        s.stop_exits + (swtNum(s.stop_share_pct) === null ? '' : ' (' + swtFix(s.stop_share_pct, 0) + '%)')],
+      ['Open now', s.open_positions === undefined ? '—' : s.open_positions]];
+    html += '<div class="swt-card" style="border-top-color:' + shEsc(b.color) + '">' +
+      '<div class="swt-card-name"><span class="swt-dot" style="background:' + shEsc(b.color) + '"></span>' + shEsc(b.name) + '</div>' +
+      '<div class="swt-card-tag">' + shEsc(b.tag) + '</div>' +
+      '<div class="swt-big" style="color:' + shPctCol(s.return_pct) + '">' + swtPct(s.return_pct, 2) + '</div>' +
+      '<div class="swt-kv">' + rows.map(function (r) { return '<span>' + r[0] + '</span><b>' + r[1] + '</b>'; }).join('') + '</div>' +
+      '<div class="swt-card-tag swt-card-rules">' + shEsc(b.rules) + ' ' + shEsc(b.research) + '</div></div>';
+    rules += '<li><span class="swt-dot" style="background:' + shEsc(b.color) + ';width:8px;height:8px"></span> <b>' + shEsc(b.name) + '</b>: ' +
+      shEsc(b.rules) + ' ' + shEsc(b.research) + '</li>';
+  });
+  var ix = reb ? ((_swt.rebuilt || {}).index || {}).mc150 : (_swt.index || {}).mc150;
+  ix = ix || {};
+  html += '<div class="swt-card" style="border-top-color:' + shEsc(swtColor('mc150')) + '">' +
+    '<div class="swt-card-name"><span class="swt-dot" style="background:' + shEsc(swtColor('mc150')) + '"></span>Midcap 150</div>' +
+    '<div class="swt-card-tag">Price index, for comparison</div>' +
+    '<div class="swt-big" style="color:' + shPctCol(ix.return_pct) + '">' + swtPct(ix.return_pct, 2) + '</div>' +
+    '<div class="swt-kv"><span>Level</span><b>' + (swtNum(ix.value) === null ? '—' : (+ix.value).toLocaleString('en-IN', {maximumFractionDigits: 0})) +
+    '</b><span>Worst fall</span><b>' + swtPct(ix.worst_fall_pct) + '</b><span>Current fall</span><b>' + swtPct(ix.current_fall_pct) + '</b></div>' +
+    '<div class="swt-card-tag swt-card-rules">' + (reb ? 'Over the rebuilt days.' : 'Since go-live.') + '</div></div>';
+  el.innerHTML = html;
+  var rl = document.getElementById('swtRulesMob');
+  if (rl) rl.innerHTML = '<ul class="swt-rules">' + rules + '</ul>';
+}
+
+// The rows of the chosen view: each book's value and both index closes per day.
+// "Since 15 Sep (rebuilt)" joins the rebuilt history and the live books: from
+// go-live each book line moves by its live book's own daily change.
+function swtViewRows() {
+  var live = swtObjs(_swt.daily), out = [], cap = _swt.capital_inr || 1350000;
+  if (_swtView !== 'rebuilt') {
+    live.forEach(function (r) { var o = {date: r.date, live: true}; SWT_KEYS.concat(SWT_IDX).forEach(function (k) { o[k] = swtNum(r[k]); }); out.push(o); });
+    return out;
+  }
+  var reb = swtObjs(_swt.rebuilt.daily);
+  reb.forEach(function (r) { var o = {date: r.date, live: false}; SWT_KEYS.concat(SWT_IDX).forEach(function (k) { o[k] = swtNum(r[k]); }); out.push(o); });
+  if (!reb.length) return out;
+  var last = out[out.length - 1];
+  live.forEach(function (r) {
+    if (r.date <= last.date) return;
+    var o = {date: r.date, live: true};
+    SWT_KEYS.forEach(function (k) {
+      var v = swtNum(r[k]);
+      o[k] = v === null || last[k] === null ? null : last[k] * v / cap;
+    });
+    SWT_IDX.forEach(function (k) { o[k] = swtNum(r[k]); });
+    out.push(o);
+  });
+  return out;
+}
+function swtCut(rows) {
+  if (_swtRange === 'ALL' || rows.length < 3) return rows;
+  var lastD = new Date(rows[rows.length - 1].date + 'T00:00:00');
+  lastD.setMonth(lastD.getMonth() - (_swtRange === '1M' ? 1 : 3));
+  var cut = lastD.toISOString().slice(0, 10), i = 0;
+  while (i < rows.length - 2 && rows[i + 1].date <= cut) i++;
+  return rows.slice(i);
+}
+function swtRebase(rows, key) {
+  var base = null;
+  return rows.map(function (r) {
+    var v = r[key];
+    if (v === null || v === undefined) return null;
+    if (base === null) base = v;
+    return base ? v / base * 100 : null;
+  });
+}
+function swtDD(vals) {
+  var peak = null;
+  return vals.map(function (v) {
+    if (v === null) return null;
+    if (peak === null || v > peak) peak = v;
+    return (v / peak - 1) * 100;
+  });
+}
+function swtLines(rows, dd) {
+  return SWT_KEYS.concat(SWT_IDX).map(function (k) {
+    var v = swtRebase(rows, k);
+    return {key: k, vals: dd ? swtDD(v) : v, color: swtColor(k), label: swtName(k), index: SWT_IDX.indexOf(k) >= 0};
+  }).filter(function (sr) { return sr.vals.some(function (v) { return v !== null; }); });
+}
+
+// One line chart. Book lines solid from go-live and dashed before it (the
+// rebuilt part, on a light band); index lines dotted; a marker at go-live.
+function swtChart(canvasId, xId, legendId, rows, series, fmt, h) {
+  var canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  var sc = sizeCanvas(canvas, h), ctx = sc.ctx, W = sc.W, H = sc.H;
+  var PAD = {top: 14, right: 10, bottom: 6, left: 46};
+  var cW = W - PAD.left - PAD.right, cH = H - PAD.top - PAD.bottom, n = rows.length;
+  var all = [];
+  series.forEach(function (sr) { sr.vals.forEach(function (v) { if (v !== null && !isNaN(v)) all.push(v); }); });
+  var xl = document.getElementById(xId), lg = document.getElementById(legendId);
+  if (!all.length || !n) { if (xl) xl.innerHTML = ''; if (lg) lg.innerHTML = '<span>No data yet</span>'; _swtCharts[canvasId] = null; return; }
+  var minV = Math.min.apply(null, all), maxV = Math.max.apply(null, all);
+  if (maxV - minV < 1e-9) { minV -= 1; maxV += 1; }
+  var pv = (maxV - minV) * 0.08; minV -= pv; maxV += pv;
+  var x = function (i) { return PAD.left + (n <= 1 ? cW / 2 : i / (n - 1) * cW); };
+  var y = function (v) { return PAD.top + (1 - (v - minV) / (maxV - minV)) * cH; };
+  var css = getComputedStyle(document.documentElement);
+  var muted = css.getPropertyValue('--muted').trim() || '#94a3b8';
+  var firstLive = -1, i, g;
+  for (i = 0; i < n; i++) if (rows[i].live) { firstLive = i; break; }
+  var anyReb = rows.some(function (r) { return !r.live; });
+  // the rebuilt band and the go-live marker
+  if (anyReb) {
+    var endReb = firstLive < 0 ? x(n - 1) : x(Math.max(0, firstLive - 1));
+    ctx.fillStyle = 'rgba(148,163,184,0.10)';
+    ctx.fillRect(PAD.left, PAD.top, Math.max(2, endReb - PAD.left), cH);
+    ctx.fillStyle = muted; ctx.font = '10px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('rebuilt, not counted', PAD.left + 4, PAD.top + 2);
+  }
+  if (anyReb && firstLive > 0) {
+    var gx = x(firstLive - 1);
+    ctx.save(); ctx.strokeStyle = muted; ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
+    ctx.beginPath(); ctx.moveTo(gx, PAD.top); ctx.lineTo(gx, PAD.top + cH); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = muted; ctx.font = 'bold 10px sans-serif'; ctx.textBaseline = 'top';
+    ctx.textAlign = gx > W - 60 ? 'right' : 'left';
+    ctx.fillText('go-live', gx + (gx > W - 60 ? -4 : 4), PAD.top + 14);
+  }
+  ctx.strokeStyle = 'rgba(148,163,184,0.15)'; ctx.lineWidth = 1;
+  ctx.fillStyle = muted; ctx.font = '10px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (g = 0; g <= 4; g++) {
+    var gv = minV + (maxV - minV) * g / 4, yy = y(gv);
+    ctx.beginPath(); ctx.moveTo(PAD.left, yy); ctx.lineTo(W - PAD.right, yy); ctx.stroke();
+    ctx.fillText(fmt(gv), PAD.left - 6, yy);
+  }
+  // index lines first (dotted), then the books on top
+  series.slice().sort(function (a, b) { return (b.index ? 1 : 0) - (a.index ? 1 : 0); }).forEach(function (sr) {
+    ctx.strokeStyle = sr.color;
+    if (sr.index) {
+      ctx.lineWidth = 1.5; ctx.setLineDash([2, 3]);
+      swtPath(ctx, sr.vals, x, y, 0, n - 1);
+      return;
+    }
+    ctx.lineWidth = 2.2;
+    var split = firstLive < 0 ? n - 1 : Math.max(0, firstLive - 1);
+    if (anyReb) { ctx.setLineDash([6, 4]); swtPath(ctx, sr.vals, x, y, 0, split); }
+    if (firstLive >= 0) { ctx.setLineDash([]); swtPath(ctx, sr.vals, x, y, anyReb ? split : 0, n - 1); }
+  });
+  ctx.setLineDash([]);
+  var idx = [], step = Math.max(1, Math.floor((n - 1) / (W < 500 ? 3 : 5)));
+  for (i = 0; i < n; i += step) idx.push(i);
+  if (idx[idx.length - 1] !== n - 1) { if (n - 1 - idx[idx.length - 1] < step / 2 && idx.length > 1) idx.pop(); idx.push(n - 1); }
+  if (xl) xl.innerHTML = idx.map(function (k) { return '<span>' + shDateShort(rows[k].date) + '</span>'; }).join('');
+  if (lg) lg.innerHTML = series.map(function (sr) {
+    var last = null, k;
+    for (k = sr.vals.length - 1; k >= 0; k--) if (sr.vals[k] !== null) { last = sr.vals[k]; break; }
+    return '<span><i class="swt-line' + (sr.index ? ' dot' : (firstLive < 0 ? ' dash' : '')) + '" style="border-top-color:' + shEsc(sr.color) +
+      ';background:none"></i>' + shEsc(sr.label) + (last === null ? '' : ' ' + fmt(last)) + '</span>';
+  }).join('');
+  _swtCharts[canvasId] = {rows: rows, series: series, left: PAD.left, cW: cW, n: n, fmt: fmt};
+}
+function swtPath(ctx, vals, x, y, a, b) {
+  var started = false, i;
+  ctx.beginPath();
+  for (i = a; i <= b; i++) {
+    var v = vals[i];
+    if (v === null || v === undefined || isNaN(v)) continue;
+    if (!started) { ctx.moveTo(x(i), y(v)); started = true; } else { ctx.lineTo(x(i), y(v)); }
+  }
+  ctx.stroke();
+}
+// Tap or hover: the values on that day, under the chart.
+function swtReadout(canvasId, readId, ev) {
+  var st = _swtCharts[canvasId], out = document.getElementById(readId), canvas = document.getElementById(canvasId);
+  if (!st || !out || !canvas) return;
+  var rect = canvas.getBoundingClientRect();
+  var cx = (ev.touches && ev.touches.length ? ev.touches[0].clientX : ev.clientX) - rect.left;
+  var i = st.n <= 1 ? 0 : Math.round((cx - st.left) / st.cW * (st.n - 1));
+  i = Math.max(0, Math.min(st.n - 1, i));
+  var r = st.rows[i];
+  out.innerHTML = '<b>' + shEsc(swtDay(r.date)) + (r.live ? '' : ' (rebuilt)') + '</b>: ' + st.series.map(function (sr) {
+    return '<span style="white-space:nowrap"><span class="swt-dot" style="background:' + shEsc(sr.color) + ';width:8px;height:8px"></span> ' +
+      shEsc(sr.label) + ' ' + (sr.vals[i] === null ? '—' : st.fmt(sr.vals[i])) + '</span>'; }).join(' · ');
+}
+function swtHook(canvasId, readId) {
+  var c = document.getElementById(canvasId);
+  if (!c || c.getAttribute('data-swt')) return;
+  c.setAttribute('data-swt', '1');
+  c.addEventListener('mousemove', function (e) { swtReadout(canvasId, readId, e); });
+  c.addEventListener('touchstart', function (e) { swtReadout(canvasId, readId, e); }, {passive: true});
+  c.addEventListener('touchmove', function (e) { swtReadout(canvasId, readId, e); }, {passive: true});
+}
+
+// 2 and 3. the equity curve and the fall from the peak
+function swtRenderCharts() {
+  var rows = swtCut(swtViewRows());
+  var note = document.getElementById('swtEqNote');
+  var f100 = function (v) { return (+v).toFixed(1); };
+  var fpc = function (v) { return (+v).toFixed(1) + '%'; };
+  swtHook('swtEqCanvas', 'swtEqRead');
+  swtHook('swtDDCanvas', 'swtDDRead');
+  document.getElementById('swtEqRead').innerHTML = '';
+  document.getElementById('swtDDRead').innerHTML = '';
+  if (rows.length < 2) {
+    swtChart('swtEqCanvas', 'swtEqX', 'swtEqLegend', [], [], f100, 230);
+    swtChart('swtDDCanvas', 'swtDDX', 'swtDDLegend', [], [], fpc, 160);
+    note.innerHTML = _swtView === 'live' ? 'The live lines start at go-live; the first point comes after the first decide run.' : '';
+    return;
+  }
+  swtChart('swtEqCanvas', 'swtEqX', 'swtEqLegend', rows, swtLines(rows, false), f100, 230);
+  swtChart('swtDDCanvas', 'swtDDX', 'swtDDLegend', rows, swtLines(rows, true), fpc, 160);
+  var hasReb = rows.some(function (r) { return !r.live; });
+  var same = swtLines(rows, false).filter(function (sr) { return sr.key === 'ns' || sr.key === 'swing_fresh'; });
+  var under = same.length === 2 && same[0].vals.every(function (v, i) { var w = same[1].vals[i]; return v === w || (v !== null && w !== null && Math.abs(v - w) < 1e-6); });
+  note.innerHTML = 'Every line is 100 at the close of ' + shEsc(swtDay(rows[0].date)) + (rows[0].live ? '' : ', the session before the first day') +
+    '. Solid: counted, from go-live. ' + (under ? 'No stretched buys lies under Swing (same start): the two are the same so far. ' : '') +
+    (hasReb ? 'Dashed, on the light band: the rebuilt history (not counted). ' : '') +
+    'Dotted: the two indices (price indices). Tap or move over a chart to read a day.';
+}
+
+// 4. monthly returns from the same day values (the last value of each month)
+function swtMonthRows() {
+  var rows = swtViewRows(), months = [], byM = {}, keys = SWT_KEYS.concat(['mc150']);
+  if (rows.length < 2) return [];
+  var prev = rows[0];
+  rows.slice(1).forEach(function (r) {
+    var m = r.date.slice(0, 7);
+    if (!byM[m]) { byM[m] = {month: m, start: prev, end: r, first: !months.length, lives: {}}; months.push(byM[m]); }
+    byM[m].end = r;
+    byM[m].lives[r.live ? 'live' : 'rebuilt'] = 1;
+    prev = r;
+  });
+  return months.map(function (m, i) {
+    var o = {month: m.month, first: m.first, latest: i === months.length - 1,
+             part: m.lives.live && m.lives.rebuilt ? 'rebuilt + live' : (m.lives.rebuilt ? 'rebuilt' : '')};
+    keys.forEach(function (k) {
+      var a = m.start[k], b = m.end[k];
+      o[k] = a && b ? (b / a - 1) * 100 : null;
+    });
+    return o;
+  });
+}
+function swtRenderMonthly() {
+  var el = document.getElementById('swtMonthly'), rows = swtMonthRows(), keys = SWT_KEYS.concat(['mc150']);
+  if (!rows.length) { el.innerHTML = '<div class="sh-note">No months yet.</div>'; return; }
+  el.innerHTML = '<table class="sh-tbl"><thead><tr><th>Month</th>' + keys.map(function (k) {
+    return '<th class="num"><span class="swt-dot" style="background:' + shEsc(swtColor(k)) + ';width:8px;height:8px"></span> ' + shEsc(swtName(k)) + '</th>';
+  }).join('') + '</tr></thead><tbody>' + rows.slice().reverse().map(function (r) {
+    var d = new Date(r.month + '-01T00:00:00');
+    var label = d.toLocaleDateString('en-IN', {month: 'short', year: 'numeric'});
+    return '<tr><td>' + shEsc(label) + (r.latest ? ' <span class="swt-part">so far</span>' : (r.first ? ' <span class="swt-part">part month</span>' : '')) +
+      (r.part ? ' <span class="swt-part">' + r.part + '</span>' : '') + '</td>' +
+      keys.map(function (k) { return '<td class="num" style="color:' + shPctCol(r[k]) + '">' + swtPct(r[k], 2) + '</td>'; }).join('') + '</tr>';
+  }).join('') + '</tbody></table><div class="sh-note">Each month from the last value of the month before (marked to market, open positions included).</div>';
+}
+
+// 5. open positions (the live books)
+function swtRenderPositions() {
+  var el = document.getElementById('swtPositions'), P = swtObjs(_swt.positions);
+  if (!P.length) {
+    el.innerHTML = '<div class="sh-note">' + (swtHasLive() ? 'No open positions in the test books.' :
+      'The live books start at go-live with no positions.') + '</div>';
+    return;
+  }
+  P.sort(function (a, b) { return SWT_KEYS.indexOf(a.book) - SWT_KEYS.indexOf(b.book) || (a.symbol > b.symbol ? 1 : -1); });
+  var yes = function (v) { return v === true || v === 'True' || v === 1 ? 'Yes' : 'No'; };
+  var table = '<div class="table-wrap sh-desk"><table class="sh-tbl"><thead><tr><th>Book</th><th>Stock</th><th>Sector</th><th>Entry date</th>' +
+    '<th class="num">Entry price</th><th class="num">Stop</th><th class="num">Price now</th><th class="num">Gain</th>' +
+    '<th class="num">Value</th><th class="num">Days held</th><th>Swing holds it too</th></tr></thead><tbody>' +
+    P.map(function (p) {
+      return '<tr><td><span class="swt-dot" style="background:' + shEsc(swtColor(p.book)) + ';width:8px;height:8px"></span> ' + shEsc(swtName(p.book)) +
+        '</td><td><b>' + shEsc(p.symbol) + '</b></td><td>' + shEsc(p.sector || '—') + '</td><td>' + shEsc(p.entry_date) +
+        '</td><td class="num">' + swtInr(p.entry_price) + '</td><td class="num">' + (swtNum(p.stop) === null ? 'EMA exit' : swtInr(p.stop)) +
+        '</td><td class="num">' + swtInr(p.price_now) + '</td><td class="num" style="color:' + shPctCol(p.gain_pct) + '">' + swtPct(p.gain_pct) +
+        '</td><td class="num">' + swtInr(p.value) + '</td><td class="num">' + (p.days_held === null || p.days_held === undefined ? '—' : p.days_held) +
+        '</td><td>' + yes(p.in_swing) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  var cards = '<div class="sh-cards sh-mob">' + P.map(function (p) {
+    return '<div class="sh-card" style="border-left:3px solid ' + shEsc(swtColor(p.book)) + '"><div class="sh-card-top"><div class="sh-card-sym">' +
+      shEsc(p.symbol) + '</div><div class="sh-card-big" style="color:' + shPctCol(p.gain_pct) + '">' + swtPct(p.gain_pct) + '</div></div>' +
+      '<div class="sh-card-row"><span>' + shEsc(swtName(p.book)) + '</span><span>' + shEsc(p.sector || '—') + '</span></div>' +
+      '<div class="sh-card-row"><span>Bought <b>' + shEsc(p.entry_date) + '</b> at <b>' + swtInr(p.entry_price) + '</b></span>' +
+      '<span>Now <b>' + swtInr(p.price_now) + '</b></span><span>Stop <b>' + (swtNum(p.stop) === null ? 'EMA exit' : swtInr(p.stop)) + '</b></span>' +
+      '<span>Value <b>' + swtInr(p.value) + '</b></span><span>Held <b>' + (p.days_held === null || p.days_held === undefined ? '—' : p.days_held) +
+      ' days</b></span><span>Swing holds it too <b>' + yes(p.in_swing) + '</b></span></div></div>';
+  }).join('') + '</div>';
+  el.innerHTML = table + cards;
+}
+
+// 6. closed trades, with filters and a CSV download
+function swtAllTrades() {
+  var live = swtObjs(_swt.trades).map(function (t) { t.part = 'live'; return t; });
+  if (_swtView !== 'rebuilt') return live;
+  var reb = swtObjs(_swt.rebuilt && _swt.rebuilt.trades).map(function (t) { t.part = 'rebuilt'; return t; });
+  return reb.concat(live);
+}
+function swtWhy(t) {
+  var r = String(t.exit_reason || '');
+  if (r.indexOf('Stop') === 0) return 'Stop';
+  if (r.indexOf('EMA') >= 0) return 'EMA exit';
+  if (r.toLowerCase().indexOf('gate') >= 0 || r.indexOf('MA21') >= 0 || r.toLowerCase().indexOf('regime') >= 0) return 'Market gate';
+  return r || 'Other';
+}
+function swtRenderFilters() {
+  var el = document.getElementById('swtFilters'), T = swtAllTrades(), whys = {}, months = {};
+  T.forEach(function (t) { whys[swtWhy(t)] = 1; if (t.exit_date) months[String(t.exit_date).slice(0, 7)] = 1; });
+  if (_swtF.why !== 'all' && !whys[_swtF.why]) _swtF.why = 'all';
+  if (_swtF.month !== 'all' && !months[_swtF.month]) _swtF.month = 'all';
+  var opt = function (v, label, cur) { return '<option value="' + shEsc(v) + '"' + (v === cur ? ' selected' : '') + '>' + shEsc(label) + '</option>'; };
+  el.innerHTML = '<select class="swt-sel" aria-label="Book" onchange="swtSetF(\'book\', this.value)">' + opt('all', 'All books', _swtF.book) +
+    SWT_KEYS.map(function (k) { return opt(k, swtName(k), _swtF.book); }).join('') + '</select>' +
+    '<select class="swt-sel" aria-label="Win or loss" onchange="swtSetF(\'res\', this.value)">' + opt('all', 'Wins and losses', _swtF.res) +
+    opt('win', 'Wins', _swtF.res) + opt('loss', 'Losses', _swtF.res) + '</select>' +
+    '<select class="swt-sel" aria-label="Exit reason" onchange="swtSetF(\'why\', this.value)">' + opt('all', 'Every exit reason', _swtF.why) +
+    Object.keys(whys).sort().map(function (w) { return opt(w, w, _swtF.why); }).join('') + '</select>' +
+    '<select class="swt-sel" aria-label="Exit month" onchange="swtSetF(\'month\', this.value)">' + opt('all', 'Every month', _swtF.month) +
+    Object.keys(months).sort().reverse().map(function (m) {
+      return opt(m, new Date(m + '-01T00:00:00').toLocaleDateString('en-IN', {month: 'short', year: 'numeric'}), _swtF.month); }).join('') + '</select>' +
+    '<label class="swt-chk"><input type="checkbox"' + (_swtF.one ? ' checked' : '') + ' onchange="swtSetF(\'one\', this.checked)"> Only in one book</label>' +
+    '<button class="swt-btn" type="button" onclick="swtDownloadCsv()">Download CSV</button>';
+}
+function swtSetF(k, v) {
+  _swtF[k] = v;
+  try { swtRenderTrades(); } catch (e) { if (window.console) console.warn('Swing tests: trades', e); }
+}
+function swtFiltered() {
+  return swtAllTrades().filter(function (t) {
+    if (_swtF.book !== 'all' && t.book !== _swtF.book) return false;
+    var p = swtNum(t.pnl_inr);
+    if (_swtF.res === 'win' && !(p > 0)) return false;
+    if (_swtF.res === 'loss' && !(p !== null && p <= 0)) return false;
+    if (_swtF.why !== 'all' && swtWhy(t) !== _swtF.why) return false;
+    if (_swtF.month !== 'all' && String(t.exit_date || '').slice(0, 7) !== _swtF.month) return false;
+    if (_swtF.one && swtNum(t.books_with_it) !== 1) return false;
+    return true;
+  }).sort(function (a, b) {
+    if (a.exit_date !== b.exit_date) return a.exit_date < b.exit_date ? 1 : -1;
+    if (a.symbol !== b.symbol) return a.symbol > b.symbol ? 1 : -1;
+    return SWT_KEYS.indexOf(a.book) - SWT_KEYS.indexOf(b.book);
+  });
+}
+function swtRenderTrades() {
+  var el = document.getElementById('swtTrades'), T = swtFiltered();
+  _swtTradeRows = T;
+  var all = swtAllTrades().length;
+  if (!all) {
+    el.innerHTML = '<div class="sh-note">' + (_swtView === 'live' && !swtHasLive() ? 'No closed trades yet: the live books start at go-live.' :
+      'No closed trades yet.') + '</div>';
+    return;
+  }
+  if (!T.length) { el.innerHTML = '<div class="sh-note">No trades match these filters (' + all + ' in all).</div>'; return; }
+  var yes = function (v) { return v === true || v === 'True' || v === 1 ? 'Yes' : 'No'; };
+  var more = T.length > 25 ? '<button class="swt-btn" type="button" onclick="swtToggleTrades()">' +
+    (_swtShowAllTrades ? 'Show the latest 25' : 'Show all ' + T.length) + '</button>' : '';
+  var nAll = T.length;
+  if (!_swtShowAllTrades) T = T.slice(0, 25);
+  var runCell = function (t) {
+    if (swtWhy(t) !== 'Stop') return '—';
+    if (swtNum(t.price_at_run) === null) return 'not saved';
+    return swtInr(t.price_at_run) + (swtNum(t.booked_vs_run_pct) === null ? '' : ' <span class="sh-reason">(' + swtPct(t.booked_vs_run_pct, 2) + ')</span>');
+  };
+  var table = '<div class="table-wrap sh-desk"><table class="trade-table swt-tt"><thead><tr><th>Book</th><th>Symbol</th><th>Sector</th>' +
+    '<th>Entry</th><th>Entry Date</th><th>Exit</th><th>Exit Date</th><th>Hold</th><th>Qty</th><th>P&amp;L%</th><th>P&amp;L ₹</th>' +
+    '<th>R</th><th>Exit Reason</th><th>Stop</th><th>Price at the run</th><th>RS</th><th>Also in Swing?</th></tr></thead><tbody>' +
+    T.map(function (t) {
+      return '<tr><td><span class="swt-dot" style="background:' + shEsc(swtColor(t.book)) + ';width:8px;height:8px"></span> ' + shEsc(swtName(t.book)) +
+        (t.part === 'rebuilt' ? ' <span class="swt-part">rebuilt</span>' : '') + '</td><td><b>' + shEsc(t.symbol) + '</b></td><td>' +
+        shEsc(t.sector || '—') + '</td><td>' + swtInr(t.entry_price) + '</td><td>' + shEsc(t.entry_date) + '</td><td>' + swtInr(t.exit_price) +
+        '</td><td>' + shEsc(t.exit_date) + '</td><td>' + (t.hold_days === null || t.hold_days === undefined ? '—' : t.hold_days + 'd') + '</td><td>' +
+        (t.shares === null || t.shares === undefined ? '—' : t.shares) + '</td><td style="color:' + shPctCol(t.pnl_pct) + '">' + swtPct(t.pnl_pct, 2) +
+        '</td><td style="color:' + shPctCol(t.pnl_inr) + '">' + (swtNum(t.pnl_inr) === null ? '—' : shInr(t.pnl_inr, true)) + '</td><td>' +
+        swtFix(t.r_multiple, 2) + '</td><td>' + shEsc(t.exit_reason || '—') + '</td><td>' + swtInr(t.stop_price) + '</td><td>' + runCell(t) +
+        '</td><td>' + shEsc(t.rs_tier || '—') + '</td><td>' + yes(t.in_swing) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  var cards = '<div class="sh-cards sh-mob">' + T.map(function (t) {
+    return '<div class="sh-card" style="border-left:3px solid ' + shEsc(swtColor(t.book)) + '"><div class="sh-card-top"><div class="sh-card-sym">' +
+      shEsc(t.symbol) + (t.part === 'rebuilt' ? ' <span class="swt-part">rebuilt</span>' : '') + '</div><div class="sh-card-big" style="color:' +
+      shPctCol(t.pnl_pct) + '">' + swtPct(t.pnl_pct, 2) + '<small>' + (swtNum(t.pnl_inr) === null ? '' : shInr(t.pnl_inr, true)) + '</small></div></div>' +
+      '<div class="sh-card-row"><span>' + shEsc(swtName(t.book)) + '</span><span>' + shEsc(t.sector || '—') + '</span><span>' + shEsc(t.exit_reason || '—') + '</span></div>' +
+      '<div class="sh-card-row"><span><b>' + shEsc(t.entry_date) + '</b> → <b>' + shEsc(t.exit_date) + '</b></span><span>' + swtInr(t.entry_price) + ' → ' +
+      swtInr(t.exit_price) + '</span><span>Qty <b>' + (t.shares === null || t.shares === undefined ? '—' : t.shares) + '</b></span><span>R <b>' +
+      swtFix(t.r_multiple, 2) + '</b></span><span>Stop <b>' + swtInr(t.stop_price) + '</b></span>' +
+      (swtWhy(t) === 'Stop' ? '<span>At the run <b>' + runCell(t) + '</b></span>' : '') + '<span>Also in Swing? <b>' + yes(t.in_swing) + '</b></span></div></div>';
+  }).join('') + '</div>';
+  el.innerHTML = '<div class="sh-note" style="margin:0 0 8px">' + nAll + ' of ' + all + ' trades' +
+    (_swtView === 'rebuilt' ? ' (rebuilt and live)' : '') + '. "Price at the run": for a stop sale, the price at the 2:40 pm run, and how far ' +
+    'the booked stop price was from it.' + (nAll > T.length ? ' Showing the latest ' + T.length + '.' : '') + '</div>' + table + cards + more;
+}
+function swtToggleTrades() {
+  _swtShowAllTrades = !_swtShowAllTrades;
+  try { swtRenderTrades(); } catch (e) { if (window.console) console.warn('Swing tests: trades', e); }
+}
+function swtCsvCell(v) {
+  if (v === null || v === undefined) return '';
+  var s = String(v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function swtCsv(rows) {
+  return [SWT_TRADE_COLS.join(',')].concat(rows.map(function (t) {
+    return SWT_TRADE_COLS.map(function (c) { return swtCsvCell(c === 'book' ? swtName(t.book) : t[c]); }).join(',');
+  })).join('\r\n') + '\r\n';
+}
+function swtDownloadCsv() {
+  var blob = new Blob([swtCsv(_swtTradeRows)], {type: 'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'swing_tests_trades_' + (swtPricesDay() || 'latest') + (_swtView === 'rebuilt' ? '_with_rebuilt' : '') + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
+}
+
+// 7. where the books differed
+function swtRenderDiffs() {
+  var el = document.getElementById('swtDiffs'), D = swtObjs(_swt.differences).map(function (r) { r.part = 'live'; return r; });
+  var total = _swt.differences_total || D.length;
+  if (_swtView === 'rebuilt' && _swt.rebuilt && _swt.rebuilt.differences) {
+    D = swtObjs(_swt.rebuilt.differences).map(function (r) { r.part = 'rebuilt'; return r; }).concat(D);
+    total += _swt.rebuilt.differences_total || 0;
+  }
+  if (!D.length) {
+    el.innerHTML = '<div class="sh-note">' + (swtHasLive() || _swtView === 'rebuilt' ? 'No differences: the three books bought and sold the same stocks.' :
+      'Nothing yet: the live books start at go-live.') + '</div>';
+    return;
+  }
+  D = D.slice().reverse();
+  var shown = _swtShowAllDiffs ? D : D.slice(0, 30);
+  var cell = function (v) { return shEsc(v === null || v === undefined ? '—' : v); };
+  var table = '<div class="sh-table-wrap sh-desk"><table class="sh-tbl swt-dt"><thead><tr><th>Date</th><th>Stock</th><th>Buy or sell</th>' +
+    SWT_KEYS.map(function (k) { return '<th><span class="swt-dot" style="background:' + shEsc(swtColor(k)) + ';width:8px;height:8px"></span> ' +
+      shEsc(swtName(k)) + '</th>'; }).join('') + '<th>Why</th></tr></thead><tbody>' +
+    shown.map(function (r) {
+      return '<tr><td>' + shEsc(r.date) + (r.part === 'rebuilt' ? ' <span class="swt-part">rebuilt</span>' : '') + '</td><td><b>' + shEsc(r.symbol) +
+        '</b></td><td>' + cell(r.kind) + '</td>' + SWT_KEYS.map(function (k) { return '<td>' + cell(r[k]) + '</td>'; }).join('') +
+        '<td class="sh-reason">' + cell(r.why) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  var cards = '<div class="sh-cards sh-mob">' + shown.map(function (r) {
+    return '<div class="sh-card"><div class="sh-card-top"><div class="sh-card-sym">' + shEsc(r.symbol) +
+      (r.part === 'rebuilt' ? ' <span class="swt-part">rebuilt</span>' : '') + '</div><div class="sh-reason">' + shEsc(r.date) + ' · ' + cell(r.kind) + '</div></div>' +
+      SWT_KEYS.map(function (k) { return '<div class="sh-card-row"><span><span class="swt-dot" style="background:' + shEsc(swtColor(k)) +
+        ';width:8px;height:8px"></span> ' + shEsc(swtName(k)) + ': <b>' + cell(r[k]) + '</b></span></div>'; }).join('') + '</div>';
+  }).join('') + '</div>';
+  el.innerHTML = table + cards + (D.length > 30 ? '<button class="swt-btn" type="button" onclick="swtToggleDiffs()">' +
+    (_swtShowAllDiffs ? 'Show the latest 30' : 'Show all ' + D.length) + '</button>' : '') +
+    (total > D.length ? '<div class="sh-note">The file keeps the latest ' + D.length + ' of ' + total + '; all are in trade-alerts.</div>' : '');
+}
+function swtToggleDiffs() {
+  _swtShowAllDiffs = !_swtShowAllDiffs;
+  try { swtRenderDiffs(); } catch (e) { if (window.console) console.warn('Swing tests: differences', e); }
+}
+
+// 8. heat and money used
+function swtHeatRows() {
+  var parts = [], byDate = {}, dates = [];
+  if (_swtView === 'rebuilt' && _swt.rebuilt && _swt.rebuilt.heat) parts.push([_swt.rebuilt.heat, false]);
+  parts.push([_swt.heat || {}, true]);
+  parts.forEach(function (p) {
+    SWT_KEYS.forEach(function (k) {
+      swtObjs(p[0][k]).forEach(function (r) {
+        if (!byDate[r.date]) { byDate[r.date] = {date: r.date, live: p[1]}; dates.push(r.date); }
+        byDate[r.date][k] = r;
+      });
+    });
+  });
+  dates.sort();
+  return dates.map(function (d) { return byDate[d]; });
+}
+function swtRenderHeat() {
+  var rows = swtHeatRows(), pc = function (v) { return (+v).toFixed(1) + '%'; };
+  var line = function (field) {
+    return SWT_KEYS.map(function (k) {
+      return {key: k, color: swtColor(k), label: swtName(k), index: false,
+        vals: rows.map(function (r) { return r[k] ? swtNum(r[k][field]) : null; })};
+    });
+  };
+  swtChart('swtHeatCanvas', 'swtHeatX', 'swtHeatLegend', rows, rows.length ? line('heat_pct') : [], pc, 140);
+  swtChart('swtUsedCanvas', 'swtUsedX', 'swtUsedLegend', rows, rows.length ? line('stocks_pct') : [], pc, 140);
+  var el = document.getElementById('swtHeatTbl');
+  if (!rows.length) { el.innerHTML = '<div class="sh-note">No days yet.</div>'; return; }
+  var last = rows[rows.length - 1];
+  el.innerHTML = '<table class="sh-tbl"><thead><tr><th>On ' + shEsc(shDateShort(last.date)) + '</th><th class="num">Heat</th>' +
+    '<th class="num">Stocks</th><th class="num">Sleeve</th><th class="num">Size</th></tr></thead><tbody>' +
+    SWT_KEYS.map(function (k) {
+      var r = last[k] || {};
+      return '<tr><td><span class="swt-dot" style="background:' + shEsc(swtColor(k)) + ';width:8px;height:8px"></span> ' + shEsc(swtName(k)) +
+        '</td><td class="num">' + swtPct(r.heat_pct).replace('+', '') + '</td><td class="num">' + swtPct(r.stocks_pct).replace('+', '') +
+        '</td><td class="num">' + swtPct(r.sleeve_pct).replace('+', '') + '</td><td class="num">' +
+        (swtNum(r.size_mult) === null ? '—' : '× ' + (+r.size_mult).toFixed(2)) + '</td></tr>';
+    }).join('') + '</tbody></table><div class="sh-note">Heat (open risk): what the open positions would lose if every stop were hit, as % of the book ' +
+    '(No stretched + tight stop risks 0.70% a trade, the others 1.40%). Only No stretched + tight stop is held to the cash it has.</div>';
+}
+
+// 9. is it behaving like the backtest?
+function swtRenderBehaviour() {
+  var el = document.getElementById('swtBehaviour'), b = _swt.behaviour || {}, n = b.trades || 0, need = b.need || 40;
+  var ready = n >= need;
+  el.innerHTML = '<div class="swt-note"><b>No stretched + tight stop</b>: first look at ' + need + ' closed trades — behaviour only, no verdict on return. ' +
+    (ready ? 'Now measured on its latest ' + need + ' closed trades.' : n + ' of ' + need + ' closed trades so far; the "now" column is shown for interest until then.') +
+    '</div><div class="sh-table-wrap"><table class="sh-tbl"><thead><tr><th>Measure</th><th class="num">Normal range</th><th class="num">Middle</th>' +
+    '<th class="num">Now</th><th>In range?</th></tr></thead><tbody>' + (b.rows || []).map(function (r) {
+      var now = swtNum(r.now), inR = now !== null && now >= r.low && now <= r.high;
+      var sgn = r.key === 'avg_result';
+      var f = function (v) { return sgn ? swtPct(v, 1) : swtFix(v, 1) + '%'; };
+      return '<tr><td>' + shEsc(r.label) + '</td><td class="num">' + f(r.low) + ' to ' + f(r.high) + '</td><td class="num">' + f(r.middle) +
+        '</td><td class="num">' + (now === null ? '—' : (sgn ? swtPct(now, 1) : swtFix(now, 1) + '%')) + '</td><td>' +
+        (!ready || now === null ? '<span class="sh-reason">after ' + need + ' trades</span>' :
+          '<span class="sh-pill ' + (inR ? 'ok' : 'mid') + '">' + (inR ? 'in range' : 'outside') + '</span>') + '</td></tr>';
+    }).join('') + '</tbody></table></div><div class="sh-note">' + shEsc(b.source || '') + '</div>';
+}
+
+// 10. how it will be judged, with progress
+function swtProg(label, have, need, suffix) {
+  var h = swtNum(have) || 0, pct = need ? Math.max(0, Math.min(100, h / need * 100)) : 0;
+  return '<div class="swt-prog"><div class="swt-prog-top">' + label + '<span>' + (Math.round(h * 10) / 10) + ' of ' + need + (suffix || '') +
+    '</span></div><div class="swt-prog-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div></div>';
+}
+function swtRenderJudging() {
+  var el = document.getElementById('swtJudging'), j = _swt.judging || {}, t = j.ns_tight || {}, s = j.ns || {}, st = _swt.stretched || {};
+  var gap = swtNum(t.stop_booked_vs_run_pct);
+  var spells = (st.spells || []).map(function (p, i) {
+    return '<tr><td>' + (i + 1) + '</td><td>' + shEsc(p.first) + '</td><td>' + shEsc(p.last) + '</td><td class="num">' + p.sessions +
+      '</td><td class="num">' + swtPct(p.highest_pct, 1) + '</td><td>' + (p.ended ? 'ended' : 'under way') + '</td></tr>';
+  }).join('');
+  el.innerHTML =
+    '<div class="swt-judge" style="border-left-color:' + shEsc(swtColor('ns_tight')) + '"><h4><span class="swt-dot" style="background:' +
+      shEsc(swtColor('ns_tight')) + '"></span>No stretched + tight stop</h4>' +
+      swtProg('Closed trades', t.trades, t.trades_needed || 200) + swtProg('Months since go-live', t.months, t.months_needed || 18) +
+      '<ul class="swt-rules"><li>First look at 40 closed trades: behaviour only (the table above), no verdict on return.</li>' +
+      '<li>Judged after at least 200 closed trades and 18 months, whichever comes later.</li>' +
+      '<li>Against Swing (same start), after tax, it must show: a return at least 2 points a year higher; a higher Calmar; a worst fall ' +
+      'no more than 2 points deeper; and booked stop prices on average no more than 0.5% better than the price at the run' +
+      (gap === null ? '' : ' (so far ' + swtPct(gap, 2) + ')') + '.</li>' +
+      '<li>If it does, it earns a new locked test, not a live change. Its backtest stays a fail.</li>' +
+      '<li>Stop and ask MJ if its fall from the peak goes beyond ' + swtFix(t.alarm_fall_pct || 17.4, 1) + '% (now ' + swtPct(t.current_fall_pct) +
+      ', worst so far ' + swtPct(t.worst_fall_pct) + ').</li><li>MJ may end it early only to drop it, never to adopt it early.</li></ul>' +
+      '<div class="swt-note">' + shEsc(j.luck || '') + '</div></div>' +
+    '<div class="swt-judge" style="border-left-color:' + shEsc(swtColor('ns')) + '"><h4><span class="swt-dot" style="background:' +
+      shEsc(swtColor('ns')) + '"></span>No stretched buys</h4>' +
+      swtProg('Stretched spells ended', s.spells_done, s.spells_needed || 3, st.in_spell ? ' (one under way)' : '') +
+      '<ul class="swt-rules"><li>Judged after the third separate stretched spell has ended and the buys made in those spells have closed.</li>' +
+      '<li>The buys it skipped must have done worse than Swing\'s other buys: so far ' + (s.skipped_buys || 0) + ' skipped buy' +
+      ((s.skipped_buys || 0) === 1 ? '' : 's') + ' closed' + (s.skipped_buys_still_open ? ', ' + s.skipped_buys_still_open + ' still open' : '') +
+      (swtNum(s.skipped_avg_pct) === null ? '' : ', average ' + swtPct(s.skipped_avg_pct, 2)) +
+      (swtNum(s.other_avg_pct) === null ? '' : '; Swing\'s other buys ' + swtPct(s.other_avg_pct, 2)) + '.</li>' +
+      '<li>Its worst fall must be no deeper than Swing\'s: ' + swtPct(s.worst_fall_pct) + ' against ' + swtPct(s.swing_worst_fall_pct) + ' so far.</li>' +
+      '<li>A stretched day: the Midcap 150 more than ' + swtFix(st.limit_pct === undefined ? 9 : st.limit_pct, 0) + '% above its 50-day EMA at the ' +
+      '2:40 pm run. ' + (st.stretched_days || 0) + ' stretched day' + ((st.stretched_days || 0) === 1 ? '' : 's') + ' since go-live.</li></ul>' +
+      (spells ? '<div class="sh-table-wrap"><table class="sh-tbl"><thead><tr><th>Spell</th><th>First day</th><th>Last day</th><th class="num">Sessions</th>' +
+        '<th class="num">Highest above the EMA</th><th>Status</th></tr></thead><tbody>' + spells + '</tbody></table></div>' :
+        '<div class="swt-note">No stretched spell since go-live yet.</div>') + '</div>' +
+    '<div class="swt-note">The rules were fixed at go-live and do not change while the tests run. The rebuilt history is never used to judge them.</div>';
+}
+
+window.addEventListener('resize', function () {
+  if (!_swt) return;
+  clearTimeout(_swtResizeT);
+  _swtResizeT = setTimeout(function () {
+    try { swtRenderCharts(); swtRenderHeat(); } catch (e) { if (window.console) console.warn('Swing tests: redraw', e); }
+  }, 150);
+});
+// ─── end SWING TESTS ─────────────────────────────────────────────────────────
 
 // ─── Benchmarks on every equity chart (benchmarks.json, built nightly) ─────
 // NSE's daily closes of the Nifty Midcap 150 and Smallcap 250 (price indices:

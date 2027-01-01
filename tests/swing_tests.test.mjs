@@ -11,7 +11,7 @@
 // monthly table, the trade filters and the CSV download; names escaped; no
 // green or red for a book's line; a missing file said in the section with
 // the rest of the tab untouched; the warnings (the 17.4% fall, failed runs, a
-// failed check, a slow run); and the sw.js VERSION bump. With a real
+// failed check, a slow run, a held-back day); and the sw.js VERSION bump. With a real
 // swing_tests.json it draws every part from that file too.
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -267,6 +267,21 @@ const H = fixture();
 H.check = { ok: false, warning: "No stretched buys differs before the first stretched day" };
 await fresh(H);
 ok(/Check failed/.test(el("swtWarns").innerHTML) && /CHECK/.test(el("swtStatusA").innerHTML), "a failed check is shown in the section and the status line");
+const HD = fixture();
+HD.held = { since: "2027-01-06", days: ["2027-01-06"], as_of: "2027-01-06", reasons: ["No stretched + tight stop: 1 closed trade changed (AAA <b>x</b> — gone)"] };
+await fresh(HD);
+const WH = el("swtWarns").innerHTML;
+ok(/Held back on 6 Jan 2027<\/b>: the new replay changed the past/.test(WH) && /Reason: No stretched \+ tight stop: 1 closed trade changed/.test(WH) &&
+   /&lt;b&gt;x&lt;\/b&gt;/.test(WH) && /last good file, with prices as of/.test(WH) && !/Telegram/.test(WH),
+  "a held day: the section says held back, with the date and the reason (escaped)");
+ok(/HELD/.test(el("swtStatusA").innerHTML) && /not updated on 6 Jan 2027/.test(el("swtStatusA").innerHTML), "a held day: the status line in All books says so");
+HD.held.days = ["2027-01-06", "2027-01-07"];
+await fresh(HD);
+ok(/Held back on 6 Jan 2027 and 7 Jan 2027<\/b> \(2 days in a row\)/.test(el("swtWarns").innerHTML) && /One Telegram notice has gone out/.test(el("swtWarns").innerHTML),
+  "two held days in a row: both dates, and the Telegram notice mentioned");
+HD.held = null;
+await fresh(HD);
+ok(!/Held back/.test(el("swtWarns").innerHTML) && !/HELD/.test(el("swtStatusA").innerHTML), "nothing held: no held warning");
 const E = fixture();
 E.daily = null; E.sessions_live = 0; E.as_of = null; E.books.forEach((b) => { b.summary = {}; });
 E.trades = { cols: TC, rows: [] }; E.positions = { cols: [], rows: [] }; E.differences = { cols: [], rows: [] }; E.heat = {};

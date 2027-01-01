@@ -8834,6 +8834,17 @@ function swtPricesDay() {
   if (_swt.as_of) return _swt.as_of;
   return _swt.rebuilt ? _swt.rebuilt.end : null;
 }
+// The publish check held the books back (shadow/swingtests.py record_held):
+// null when nothing is held.
+function swtHeld() {
+  var hd = _swt ? _swt.held : null;
+  return hd && hd.days && hd.days.length ? hd : null;
+}
+function swtHeldDays(hd) {
+  var n = hd.days.length;
+  if (n === 1) return swtDay(hd.days[0]);
+  return (n > 2 ? swtDay(hd.days[0]) + ' … ' : swtDay(hd.days[0]) + ' and ') + swtDay(hd.days[n - 1]);
+}
 
 function swtRender() {
   var miss = document.getElementById('swtMissing');
@@ -8900,7 +8911,9 @@ function swtCardA(key) {
 }
 function swtStatusText() {
   var st = _swt.stretched || {}, c = _swt.check || {}, parts = [];
-  var differs = swtNsDiffers();
+  var differs = swtNsDiffers(), hd = swtHeld();
+  if (hd) parts.push('<span class="sh-pill warn">HELD</span> The test books were not updated on ' + swtHeldDays(hd) +
+    ': the new replay changed the past. See the Swing tests section');
   if (c.ok === false) parts.push('<span class="sh-pill warn">CHECK</span> No stretched buys did not match Swing before the first stretched day');
   else if (differs) parts.push('<b>No stretched buys:</b> different from Swing since its first stretched day' +
     (c.first_stretched_day ? ' (' + shEsc(shDateShort(c.first_stretched_day)) + ')' : '') + ' — see its card');
@@ -8930,6 +8943,12 @@ function swtRenderTop() {
     (swtNum(h.last_run_s) === null ? '' : '<span>Last run ' + Math.round(h.last_run_s) + ' s</span>') +
     '<span>' + (d.go_live ? 'Go-live ' + swtDay(d.go_live) + ' · ' + (d.sessions_live || 0) + ' session' +
       ((d.sessions_live || 0) === 1 ? '' : 's') + ' counted' : 'Go-live: the first 2:40 pm run after the change goes live') + '</span>';
+  var hd = swtHeld();
+  if (hd) warns.push('<b>Held back on ' + swtHeldDays(hd) + '</b>' + (hd.days.length > 1 ? ' (' + hd.days.length + ' days in a row)' : '') +
+    ': the new replay changed the past, so the books were not updated. ' +
+    (hd.reasons && hd.reasons.length ? 'Reason: ' + hd.reasons.map(shEsc).join('; ') + '. ' : '') +
+    'This is the last good file, with prices as of ' + swtDay(swtPricesDay()) + '. It stays held until the replay agrees with ' +
+    'the saved days again, or the change is looked into.' + (hd.days.length > 1 ? ' One Telegram notice has gone out.' : ''));
   var j = (d.judging && d.judging.ns_tight) || {};
   if (j.alarm) warns.push('<b>No stretched + tight stop has fallen more than ' + swtFix(j.alarm_fall_pct, 1) +
     '% from its peak</b> (worst ' + swtPct(j.worst_fall_pct) + '). The rules say: stop and ask MJ.');
